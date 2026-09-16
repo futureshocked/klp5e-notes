@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - DRC and cleanup — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - DRC and cleanup</h1>
+<h2 id="sec:c08-drc">DRC and cleanup</h2>
+<p>Go ahead and run the DRC. Go to Tools, then “Design Rules Checker”, with “Refill all zones before performing DRC” and “Test for parity between PCB and schematic” both ticked. Refill first.</p>
+<p>The board comes back with two items: one error and one warning (Figure 8.48). There is nothing unconnected, and nothing wrong with parity. This is a good result.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-drc-one-error.png" style="width:100.0%" /></p>
+<p>Figure 8.48: The DRC returns two items. The arrow points at the more interesting one. “Thermal relief connection to zone incomplete (layer F.Cu; zone min spoke count 2; actual 1)”. The <code>GND</code> pour reaches pad 13 of <code>U1</code> with one spoke where the board asks for (minimum) two. Underneath it, “Silkscreen clipped by board edge” against <code>H4</code>’s reference field, a silkscreen matter that belongs in the silkscreen pass. Note the two tabs that read zero. Every net on the board is now copper, and the schematic and the board agree pin for pin.</p>
+<p>As you can see, pad 13 is <code>GND</code>, in the middle of the top pin row, with pin 12 carrying <code>VM</code> on one side and pin 14 carrying <code>VINT</code> on the other, both 0.20 mm away and neither of them ground. The pour has no way in from either side, because the copper it would need to get there belongs to two other nets. It can reach the pad from the outer end and nowhere else, which is one spoke, and no amount of refilling will find a second. So, pad 13 is left with a single spoke.</p>
+<p>A via of its own is not possible either. There is no room for one inside a 0.65 mm pad row, the same constraint that forced every neck-down in the routing section. So the pad was tied instead by a 0.30 mm track running straight down into the exposed pad, the best ground on this board.</p>
+<p>We now have a situation where the pad is well-connected but the check fails. The design rule requiring pads to have at least two spokes is a proxy that works well in most cases. Here, though, the proxy and the intention behind it have come apart. The pad is attached better than two spokes would have attached it, but this route cannot be assessed properly by the spoke count rule.</p>
+<p>There are three things you can do about a violation you have decided is not a defect.</p>
+<ol type="1">
+<li><strong>Exclude the marker.</strong> Right-click it and choose to exclude it. This is the quickest, but the worst. I admit that it’s the one I have used most often, because it’s just a click. Excluding the violation hides the problem instead of solving it. The violation disappears from the list and the reason for excluding it is recorded nowhere at all, so the next person to open this board, including you in a year, sees a clean DRC and never learns that a decision was made.</li>
+<li><strong>Write the exception down as a custom rule.</strong> A rule states the condition it applies to, and the comment above it states the reasoning, in the file that travels with the project. This is normally the right answer, and it is the one this chapter reached for first. On current KiCad it is unavailable, for a reason the subsection below sets out.</li>
+<li><strong>Change the board so the check passes.</strong> Not always possible, but it is the best of the three.</li>
+</ol>
+<p>The fix in this case is to change a setting specific to pad 13. The check is about thermal relief, so stop asking for thermal relief on that pad. Double-click pad 13 to open Pad Properties, go to the <strong>Connections</strong> tab, and under “Connection to Copper Zones” change <strong>“Pad connection”</strong> from “From parent footprint” to <strong>Solid</strong> (Figure 8.49). Refill, and the error is gone.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-custom-pad-connection-to-zone.png" style="width:100.0%" /></p>
+<p>Figure 8.49: One pad, configured to behave differently from the rest. The control is “Pad connection”. It is on the <strong>Connections</strong> tab, under the “Connection to Copper Zones” group heading. Set “Pad connection” to <code>Solid</code>.</p>
+<p>That is not a way of silencing the check. It is the same decision the last section made at the exposed pad, applied to the other ground pin, and it adds copper instead of hiding the absence of it. The single 0.3 mm spoke is replaced by the pad’s whole outer end merging into the pour. The check stops firing because there is nothing left to complain about.</p>
+<p>Remember, not all pads are the same. This is the more useful lesson, so take it out of the specific case. A footprint arrives looking like one indivisible object, sixteen pads and an exposed pad that you place, rotate and route as a unit. But in reality, it is not indivisible. Every pad in it is an object with its own properties, and almost all of them can be set for that one pad and nothing else.</p>
+<p>The dialogue in Figure 8.49 demonstrates this idea. Find the “Pad connection” dropdown. Next to it sits “Thermal Relief Overrides”, where relief gap, spoke width and spoke angle are left blank on this pad. Blank does not mean zero; it means inherit. A pad can take its relief geometry from the zone that fills it, or it can state its own and ignore the zone entirely. The Clearance Overrides tab next door does the same for clearance, mask and paste.</p>
+<p>You have already used this earlier on this board without naming it. <code>U1</code>’s exposed pad carries a Solid connection because the footprint you drew in Chapter 2 set it on that pad. The twelve thermal vias deliberately do not, and that is why the pour gave them reliefs and cut the pad off, and why a zone could catch them. Pad 13 now carries its own. Three pads on one chip, three different answers, each appropriate on a case-by-case basis.</p>
+<p>The order of precedence runs the opposite way to how people usually assume, so here it is plainly:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Level</th>
+<th>Where it is set</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pad</td>
+<td>“Pad connection”, Connections tab of Pad Properties</td>
+<td><code>From parent footprint</code></td>
+</tr>
+<tr>
+<td>Footprint</td>
+<td>“Pad connection to zones”, Pad Connections tab of Footprint Properties</td>
+<td><code>From zone setting</code></td>
+</tr>
+<tr>
+<td>Zone</td>
+<td>“Pad connections”, Copper Zone Properties</td>
+<td>the mode itself</td>
+</tr>
+</tbody>
+</table>
+<p>Read that table from the top down. The pad’s own setting wins because it has a higher priority. The footprint’s setting applies only to pads left on <code>From parent footprint</code>, and the zone’s setting applies only where the footprint in turn is left on <code>From zone setting</code>. A zone never overrules a pad that has stated its own connection mode; it supplies the setting for pads that have not stated one. That is why the <code>U1-GND-pads</code> zone was able to change the twelve thermal vias. Each via was left on <code>From parent footprint</code>, the footprint left them on <code>From zone setting</code>, and so the zone was the first level in the chain that had a setting of its own to apply.</p>
+<p>Treating pads differently is the feature that you can use when differentiation is an appropriate answer to a design problem.</p>
+<p>There is an obvious way to record this decision in the project itself, which is a custom rule that tells the DRC to accept one spoke on this pad. On the versions of KiCad this book was written against, that rule cannot be used, for a reason that has nothing to do with the rule. The aside below has the detail and a way to test whether your own version still suffers from it.</p>
+
+<blockquote>
+<p><strong>A bug: a spoke rule can disable your clearance rules.</strong> The rule you would want to write is this one, and it looks entirely reasonable:</p>
+<pre><code>(rule &quot;U1 pad 13 reaches ground by track&quot;
+  (constraint min_resolved_spokes (min 1))
+  (condition &quot;A.memberOfFootprint(&#39;U1&#39;) &amp;&amp; A.Pad_Number == &#39;13&#39;&quot;)
+)</code></pre>
+<p>Adding any <code>min_resolved_spokes</code> constraint to a <code>.kicad_dru</code> stops <strong>every custom <code>clearance</code> constraint in that file from being applied</strong>, board-wide. Here the pad-13 error clears and the “U1 fine-pitch breakout” relaxation dies with it, so all six escapes fall back to the <code>Power</code> class’s 0.30 mm and the board goes from one error to thirty-eight. Only <code>clearance</code> is affected; <code>track_width</code> and <code>silk_clearance</code> go on working. Nothing warns you, and, even worse, the failure looks like success. I confirmed it on the releases current as I write, 10.0.5 and 10.0.6, down to a spoke rule whose condition matches nothing on the board at all, and it is a bug I have not seen reported.</p>
+<p>Test your own version on a throwaway copy of the project. Raise the “U1 fine-pitch breakout” clearance from 0.15 mm to something large, say 0.80 mm, and run the DRC. You should get a flood of clearance violations, which proves the custom constraint is being applied. Now add the spoke rule above and run it again. If the flood remains, your version is fixed and you can use the rule. If the count collapses, and the violations that remain name the netclass rather than the rule, the bug is still there.</p>
+</blockquote>
+<p>A rules file that parses is not the same as a rules file that works. After any change to your custom rules, re-run DRC and confirm that the violations you expected to keep are still being reported. A rule that quietly disables a check is worse than no rule.</p>
+<p>The graphical Design Rule Editor is useful not only in creating rules, but also in testing them. Open it from Tools, then “Design Rule Editor”. It reads the same file the Custom Rules page writes, so the rules from board setup are already in its tree, though you will need to find them. Putting one of them on trial against the board takes three steps (Figure 8.50):</p>
+<ol type="1">
+<li>Type <code>U1</code> into the filter box above the tree. The tree narrows to the rules whose names match, which is how you find your own rule in a list that also carries every built-in constraint.</li>
+<li>Select “U1 fine-pitch breakout” under Electrical, Clearance, Minimum clearance. The panel on the right fills in with that rule’s constraint and, under “Where conditions match”, with its condition: Object A, Within Area, <code>U1_breakout</code>.</li>
+<li>Click “Show Matches”. The button responds with a count of matches, and KiCad highlights them on the board behind the dialogue.</li>
+</ol>
+<p>The highlight is the proof you need that the rule works. In Figure 8.50 the arrow runs from the button to the highlighted copper that matches the rule. The highlighted items are <code>U1</code>’s pads and the six escapes leaving them. The capacitor pads across the top of the frame, marked <code>VINT</code>, <code>GND</code>, <code>VM</code> and <code>VCP</code>, and the thick copper joining them, are not among them.</p>
+<p>There are two limits on that dialogue. One rule in its tree carries one constraint, which is why the two-constraint breakout rule was written as text in the first place. But, more important:</p>
+<blockquote>
+<p><strong>Your comments are destroyed by saving this dialogue.</strong> At the time I am writing these lines, the following is true (the behaviour may be different by the time you read this): the editor builds the rules from its own model, but that model has no support for freestanding comments. Therefore, every <code>#</code> line of comments that exists in the Custom Rules box is deleted from KiCad’s copy of the rules when you click the “Save” button of the dialogue. So, be careful when you use the graphical design rules editor. Keep the project in version control, or at least keep a copy of your custom rules in a text editor before you run the graphical rules editor.</p>
+</blockquote>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-symbol-show-matches.png" style="width:85.0%" /></p>
+<p>Figure 8.50: Use the graphical rules editor to test your custom rules. The filter box (❶) narrows a long tree to the rules whose names match. Here, typing <code>U1</code> narrows the list down to the rule to test. Selecting the rule (❷) fills the right-hand panel with its constraint and its condition. It also shows that the single rule you wrote appears twice, once here under Electrical, Clearance, Minimum clearance, and again under Highspeed design, Routing width. It appears once per constraint, and that is why a rule carrying two of them had to be written as text. Finally, “Show Matches” (❸), shows the match count of the rule. The arrow points where those matches are.</p>
+<p>“Show Matches” lights whole objects, not only the parts of them that fall inside the area, so a track that merely clips the area is highlighted along its full length. <code>BIN1</code> is example of this here. It leaves <code>U1</code> inside the hatched area and stays lit all the way out to pin 7 of the header, off the right-hand edge of Figure 8.50 and well past anything the hatching covers.</p>
+<p>The rule behaves the same way. <code>intersectsArea</code> is true for any object that touches the area, and the relaxed clearance then applies to that whole object, wherever the rest of it runs. This rule names no layer, so that includes the back copper.</p>
+<p>You can see this for yourself. Make a throwaway copy of the project; one you can delete afterwards, and never work on the real one for a test like this. In the copy, raise the breakout clearance from 0.15 mm to 0.80 mm and re-run DRC. Violations now appear outside the hatched area. There should be violations between the <code>AOUT1</code> escape and <code>R2</code>’s ground pad, 1.35 mm below the area’s edge, and on a 22 mm <code>nSLEEP</code> track that only passes underneath on the back layer. At the real setting of 0.15 mm, DRC reports no violations, because relaxing a minimum cannot create a violation.</p>
+<p>The relaxation therefore reaches further than the rectangle suggests. Those six escapes may come within 0.15 mm of anything, anywhere along their length, and not only in the millimetre around <code>U1</code>.</p>
+<p>Re-run the check and the board reports zero errors and one warning (Figure 8.51): <code>H4</code>’s reference designator clipped by the board edge. This violation is real, but I have decided not to fix it or ignore it for the time being. This is a silkscreen problem and the silkscreen pass is the next section. Its twin <code>H3</code> was tidied earlier, so the pair is asymmetric until then.</p>
+<p>This is an example of a warning you have looked at, understood, and scheduled for later rather than acted on, and there is a good reason for leaving it.</p>
+<p>It is a good practice to record the decision on the board. Two of the decisions behind this clean report may not be obvious to anyone (perhaps even you) reviewing the project in the future:</p>
+<ol type="1">
+<li>Pad 13 is set to <code>Solid</code>, when all other pads use default connections.</li>
+<li>The spoke rule is not in the rules file.</li>
+</ol>
+<p>A passing DRC looks the same whether those decisions were made deliberately or never made at all, so you have the option to record the reasoning behind these decisions as a text comment on the board itself. A block of text on the <code>User.Comments</code> layer, sitting beside <code>U1</code>, is the best place for it (Figure 8.51). That layer is dedicated to documentation. It is stored inside the <code>.kicad_pcb</code> file, so it cannot be separated from the board it explains, unlike what may happen to a README, a wiki page or an email. And it appears in the layout editor beside the part it describes, which will help the person looking at the board understand it in place.</p>
+<p>Keep it short, and point to the project <code>README.md</code> for the full reasoning.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-drc-no-error.png" style="width:100.0%" /></p>
+<p>Figure 8.51: The same check, re-run after changing one setting on one pad. Violations (1), with Errors 0 and Warnings 1, and the item that remains is “Silkscreen clipped by board edge” against the reference field of <code>H4</code>. Unconnected Items and Schematic Parity still read zero. The text to the left is added on the <code>User.Comments</code> layer.</p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

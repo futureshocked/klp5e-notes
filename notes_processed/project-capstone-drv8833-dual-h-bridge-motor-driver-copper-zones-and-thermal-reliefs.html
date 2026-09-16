@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - Copper zones and thermal reliefs — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - Copper zones and thermal reliefs</h1>
+<h2 id="sec:c08-zones">Copper zones and thermal relief</h2>
+<p><code>GND</code> is the last net left. This net carries the motor current back to the power supply. On a signal board a ground pour is largely a convenience. Here it does two jobs at once: it is the return path for up to 3 A, and it is the copper that the heat leaving <code>U1</code> has to move into.</p>
+<p>We will create two zones. The first is the regular ground pour, which fills both layers. The second is a small fill that sits over <code>U1</code>’s ground pads, and exists to overrule the first one there:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Name</th>
+<th>Layers</th>
+<th>Net</th>
+<th>Priority</th>
+<th>Pad connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Main ground pour</td>
+<td><code>GND</code></td>
+<td><code>F.Cu</code> and <code>B.Cu</code></td>
+<td><code>GND</code></td>
+<td>0</td>
+<td>thermal relief, 0.3 mm spokes</td>
+</tr>
+<tr>
+<td>Over <code>U1</code>’s ground pads</td>
+<td><code>U1-GND-pads</code></td>
+<td><code>F.Cu</code> and <code>B.Cu</code></td>
+<td><code>GND</code></td>
+<td>1</td>
+<td><strong>solid</strong>, no spokes</td>
+</tr>
+</tbody>
+</table>
+<p>Name them as you draw them. A zone’s name is optional, but the design rules check reports violations against zones by name, and therefore these names will help you identify the source of a violation if one is reported by the DRC.</p>
+<p>Draw the main pour as a single object. Take the “Add Filled Zone” tool from the right-hand toolbar, and when the properties dialogue opens, tick both <code>F.Cu</code> and <code>B.Cu</code> in the layers list, choose <code>GND</code> as the net, and trace a rectangle that encloses the whole board, running a millimetre or so outside the outline (Figure 8.38).</p>
+<p>Drawing the fill outside the board makes this process easier. The fill is clipped by the copper-to-edge clearance rule, which board setup put at 0.5 mm, so the copper stops 0.5 mm short of <code>Edge.Cuts</code> wherever the outline runs and follows the 2 mm filleted corners exactly. Draw the fill rectangle by eye, a millimetre or so clear of the outline the whole way round, and the fill discards the overhang for you. Measure the result and the copper stops 0.5 mm inside the edge to within the fill’s own resolution, on the straights and around the filleted corners alike.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-main-GND-pour.png" style="width:85.0%" /></p>
+<p>Figure 8.38: One zone object, two layers. <code>F.Cu</code> and <code>B.Cu</code> are both ticked in the layers list. The front and back pours are drawn once, carry one net, and cannot drift apart when a setting changes later. Follow the arrow to the top-left corner of the board, because the outline it points at is the zone’s and not the board’s. It is a square corner sitting about a millimetre outside the filleted edge, the overhang the paragraph above asks for and the fill throws away. “Minimum width” at 0.2 mm is the thinnest neck of copper the pour is allowed to keep. “Pad connections” is on “Thermal reliefs” with a 0.5 mm gap and 0.3 mm spokes, and the next section takes those two numbers apart. “Remove islands” is on “Always”. “Clearance” says 0, meaning it is a zone stating no preference, so the larger of its own figure and the net class’s applies, and this pour ends up on the <code>Power</code> class’s 0.30 mm.</p>
+<p>Pay attention to the four settings in that dialogue. Leave “Pad connections” on “Thermal reliefs” with 0.3 mm spokes, the hand-soldering choice and the right default for every ordinary ground pad on this board. Leave “Minimum width” at 0.2 mm, the narrowest neck of copper the fill may keep, so that anything thinner is dropped as the zone fills. Set “Remove islands” to “Always”, so that any piece of the fill which reaches no <code>GND</code> pad is deleted instead of left floating. And leave the zone’s own clearance where the class puts it. Remember that <code>GND</code> matches the <code>*GND</code> pattern and is therefore in the <code>Power</code> class, so it carries that class’s 0.30 mm and not the 0.20 mm the logic nets use. Leaving it alone shows up in the dialogue as a clearance of 0, which reads alarmingly and means the opposite of what it looks like. It is not a zone allowed to touch its neighbours. It is a zone stating no preference, and where a zone and its net class disagree, KiCad uses the larger of the two.</p>
+<p>Now fill it. Press “B”, and then go and look at <code>U1</code>.</p>
+<h3 id="sec:c08-thermal-starve">The problem: thermal reliefs starve the pads that need copper most</h3>
+<p>A thermal relief does not connect a pad to a pour. It connects a pad to a pour through four narrow bridges of copper, and cuts away everything else within the relief gap. On an ordinary ground pad that is the right trade-off. A pad connected to a large pour cannot be heated enough to solder, because the pour carries the heat away as fast as an iron delivers it and the joint never reaches temperature. Four 0.3 mm spokes, though, let the pad heat up while still connecting it electrically, so hand-soldering is possible.</p>
+<p>At <code>U1</code> that trade is not what we want (Figure 8.39). <code>U1</code>’s ground is not a single pad. It is the exposed pad, 3.4 by 5.0 mm on the front and 2.8 by 4.4 mm on the back, plus the twelve plated vias through it. There are fourteen separate pads all carrying the same pad number and the same net.</p>
+<p>The footprint you drew in Chapter 2 already uses a solid connection on the exposed pad itself. It does not mandate for solid connections on the twelve vias, because those are separate pads and they were left to inherit from the board. This is the part I did not anticipate. The pour hands each of the twelve its own 0.5 mm relief gap, and at a 1.27 mm pitch those gaps are wider than the space between them. They merge into one scalloped cut that runs right round the outside of the pad, and the copper inside is left attached at its four corners only. The exposed pad got the solid connection it required, and then twelve small holes cut it off from the plane anyway.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-problem-pad-thermal-reliefs.png" style="width:85.0%" /></p>
+<p>Figure 8.39: The problem, with the front copper switched off so that the back plane can be seen. The rectangle in the middle is <code>U1</code>’s back-side heatsink pad, solidly connected as per the footprint design. Around it, the twelve relief gaps belonging to the twelve vias have merged into one continuous cut, and the arrows mark the four corners where the copper inside is still attached to the plane outside it. This is what thermal relief does to a via field, as opposed to a single pad.</p>
+<p>Two things are wrong with this situation.</p>
+<ul>
+<li><strong>Heat.</strong> That pad is the only route out of the die. Recall the numbers from the section on sizing the net class. The DRV8833 is rated at 1.5 A per bridge in this package and 500 mA in the TSSOP, which is the same silicon without an exposed pad. That extra ampere per bridge comes from the exposed pad, and the pad delivers it only when it is connected to copper that can carry the heat away.</li>
+<li><strong>Current.</strong> The exposed pad is also the star point, the single node where every motor return current converges before it reaches the ground pour. Up to 3 A comes back through it, and the four corner bridges cannot carry that current.</li>
+</ul>
+<h3 id="sec:c08-override-zone">The solution: a second zone that fills solid, at a higher priority</h3>
+<p>The solution is to keep thermal reliefs everywhere else on this board, because they are appropriate for hand-soldering, but overrule them at <code>U1</code> only. To achieve this, we will introduce a second zone on the same net that covers <code>U1</code>’s ground pads and fills solid.</p>
+<p>The KiCad mechanism that will help us here is zone priority. Two zones on the same layer are filled in priority order, highest first, and a lower-priority zone keeps clearance to what the higher one has already filled. So a small high-priority zone drawn over the pads behaves as a local override. Inside its outline its own settings decide, and the main pour fills around it.</p>
+<p>Instead of using a zone, we could set each of the vias to Solid by hand, but this would require twelve separate edits. Drawing one shape that instructs all contained vias to use solid connections catches all twelve at once.</p>
+<p>You should keep in mind that the solid connection makes the pad harder to hand-solder. Three things make it acceptable here. First, the datasheet is unambiguous that the pad must be soldered to the board for the part to reach its rating. A pad you can solder easily but which does not conduct heat is a failure anyway. In this case, and in general, the quality of the assembly is more important than convenience to hand-solder. Second, the solder mask window over that pad is 2.46 mm by 2.31 mm against 3.4 mm by 5.0 mm of copper beneath it, which is how you drew it in Chapter 2, so the joint you are actually making is smaller than the pad looks. And, third, Chapter 11, Assembling the Board: Reflow or Hand Soldering, offers a hand method that needs no spokes at all. It involves flooding the pad from the underside through the via field, with the board the other way up.</p>
+<h3 id="sec:c08-override-draw">Drawing the override zone and giving it priority</h3>
+<p>We will draw the override zone in four steps: draw the zone over <code>U1</code>’s ground pads, set it to fill solid, raise it above the main pour, and refill the board.</p>
+<p>Here are the details:</p>
+<ol type="1">
+<li><strong>Draw the zone.</strong> Take “Add Filled Zone” again and trace a rectangle over <code>U1</code>’s exposed pad and its whole via field. On this board that is 6.1 by 4.0 mm, which is the pad plus about a millimetre all round. Size it to cover the pads you want to change and nothing else. It does not need to reach the pin rows, and it should not reach the bypass capacitors.</li>
+<li><strong>Set it up.</strong> In the Copper Zone Properties dialogue that opens, type <code>U1-GND-pads</code> as the zone name, choose <code>GND</code> as the net, tick both <code>F.Cu</code> and <code>B.Cu</code>, and set “Pad connections” to <strong>Solid</strong> (Figure 8.40). Leave “Remove islands” on “Always” as before.</li>
+<li><strong>Give it priority.</strong> Priority is not in that dialogue in KiCad 10. Open the Zone Manager, from the Tools menu or from the “Open Zone Manager…” button in the zone properties, find <code>U1-GND-pads</code> in the list, and drag it above <code>GND</code>. Higher in the list means higher priority (Figure 8.41). Then click <strong>OK</strong>. The Zone Manager holds your changes until you do, and none of the other buttons will commit them. If you have used KiCad 9 or earlier you may be looking for a Priority number in the properties dialogue and not find it; it is now the list order, and it is also available as a number in the properties panel if you prefer to type it.</li>
+<li><strong>Refill.</strong> Press “B”. KiCad does not refill a zone automatically.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-copper-zone-u1-pads.png" style="width:85.0%" /></p>
+<p>Figure 8.40: The second zone set up. Edit these three fields: the name, the net, and “Pad connections” set to “Solid” (not “Thermal reliefs”). Both copper layers are ticked, so this one object overrules the main pour on the front and the back at once. There is no Priority field in this dialogue in KiCad 10. The thermal relief gap and spoke width are still shown and still editable, but they no longer apply to anything inside this zone, because a solid connection has no spokes to size.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-zone-manager-showing-priority.png" style="width:85.0%" /></p>
+<p>Figure 8.41: Where zone priority can be changed. The order of this list is the priority order. <code>U1-GND-pads</code> sits above <code>GND</code>, so it fills first and the main pour fills around it. The four buttons under the list move a zone up, down, to the top or to the bottom, and the fifth assigns priorities automatically by comparing how many connected items each overlapping pair has. Both zones carry the same net and the same two layers. Without one, this list would show two rows both reading <code>GND</code>.</p>
+<h3 id="sec:c08-via-check">Check the new via connections</h3>
+<p>Refill and look at the same pad again (Figure 8.42). The scalloped cut is gone, the copper runs unbroken from the pad out into the plane on both layers, and every other ground pad on the board still has its spokes.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-u1-pads-solid-reliefs.png" style="width:85.0%" /></p>
+<p>Figure 8.42: The same pad after the second zone fills. Front copper and back copper both run straight into the pad with no gap and no spokes, and the twelve vias sit in solid copper instead of each sitting in a hole of its own. Compare it against Figure 8.39 and the difference is not subtle. This is one zone, two settings and a drag in a list.</p>
+<p>The 3D viewer is the better check, though, because it renders what the fabricator will actually make (Figures 8.43 and 8.44).</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-3d-solid-connections-gnd-fill-u1-pads.png" style="width:85.0%" /></p>
+<p>Figure 8.43: The underside, rendered in 3D. The twelve barrels come through into ground copper that is not interrupted anywhere. That is what a solid connection looks like. Figure 8.39 shows the same twelve vias in the same back copper before the second zone existed, and the scalloped cut that ran round all of them there is not present here.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-3d-solid-connections-gnd-fill-u1-pads-top.png" style="width:85.0%" /></p>
+<p>Figure 8.44: The same pad from the front, and a preview of the hand method in Chapter 11, Assembling the Board: Reflow or Hand Soldering. The gold rectangle is the single solder mask window over the exposed pad, 2.46 by 2.31 mm, and it is the only place the mask lets you reach that pad from above. The two grey rectangles sitting inside it are the split paste apertures, and they are what the stencil is cut to. One window and two dabs of paste. There are six barrels inside the gold rectangle, and six more outside it. Everything gold around the window is solid ground.</p>
+<p>Then check the whole board. A pour is the one piece of copper you did not draw, so you should inspect it carefully. There are two things to look for.</p>
+<p>The first is islands. Every wide power track cuts a channel through the fill, and the four bridge outputs run from the middle of the board to the bottom edge, a long cut in a small board. A piece of fill that touches no <code>GND</code> pad at all has already been deleted by “Remove islands”. The piece to worry about is the one that touches just one pad, because it survives as it is not considered an island by KiCad. But, such an island looks like part of the ground plane, but carries nothing.</p>
+<p>Go looking for such islands deliberately. Refill, then follow the fill around each wide track and confirm it closes up again on the far side. Both of this board’s pours do, and Figures 8.45 and 8.46 are where you can see that. If yours arrives in several pieces, either move whatever is cutting it apart or stitch the pieces down to the back plane, which is whole.</p>
+<p>The second thing to look for is ground pads the pour cannot reach at all (Figure 8.45). Look at the supply row first, because the <code>VM</code> trunk runs straight through it at 1.50 mm and takes the front copper with it. <code>Q1</code>, <code>R4</code>, <code>C2</code>, <code>C3</code> and <code>C4</code> all have ground pads stranded on the wrong side of that run, and <code>D1</code> has one over on the right. The fix here is a short track to a via, dropping each of them onto the back plane where there is nothing in the way.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-added-GND-vias.png" style="width:100.0%" /></p>
+<p>Figure 8.45: Four ground vias, and one pad that is unconnected. The arrows on the left mark the supply row’s ground pads, tied together by a small front-copper network and dropped onto the back plane through three vias; the arrow on the right is <code>D1</code>’s, which gets a via of its own. All four are 0.8 mm on a 0.4 mm drill, because <code>GND</code> matches <code>*GND</code> and is therefore in the <code>Power</code> class. So is the copper joining them, at 0.8 mm (logic net vias are 0.25 mm). The “Power minimum width” rule from board setup puts a floor of 0.80 mm under every Power-class track, and <code>GND</code> is one. The arrow at the bottom is <code>U1</code> pin 13, the chip’s other ground pin, sitting in the middle of a 0.65 mm pad row with nowhere to put a via. It runs a short track straight down into the exposed pad instead (incidentally, the best ground on the board).</p>
+<p>Press “B” again after every change. Look at each layer on its own, with the other hidden. Figures 8.45 and 8.46 are the two finished pours, and the difference between them describes this board’s layout in one picture: the front dedicates its copper to current, and the back is a plane with five logic runs and a few holes in it.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-gnd-pour-top.png" style="width:100.0%" /></p>
+<p>Figure 8.46: The front pour, the layer where the copper has to work around obstacles. Every track you drew cuts a channel through the fill, and the four bridge outputs cut the longest ones, running from the middle of the board down to <code>J2</code> and <code>J3</code>. It still comes out as one large connected piece, because those channels stop at the terminals and the fill closes up again below them.</p>
+<p>Now compare the ground pads with each other. <code>J1</code> pin 2, <code>C1</code> pin 2, <code>R2</code> pin 2, <code>R3</code> pin 2 and <code>J4</code> pin 2 each sit in a ring of bare board with four narrow spokes bridging it. These are thermal reliefs, good for hand-soldering. <code>U1</code> in the middle has none. Its pad and its twelve vias sit in unbroken copper, because the second zone overrules the first one there. On this board, in one net, we have implemented two deliberately different answers to the question of how to connect vias to the GND fill.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-gnd-pour-bottom.png" style="width:100.0%" /></p>
+<p>Figure 8.47: The back pour. It consists of a large pour in one piece, with almost no interruptions. This view is not mirrored, so <code>H3</code> is still top left, and it lines up part for part with Figure 8.46. Five things break the plane. The four mounting holes, which carry no net and so get no copper. The through-hole pads of <code>J1</code> to <code>J4</code>, <code>Q1</code> and <code>C1</code>, each with its clearance ring, and the ground ones among them with reliefs of their own. The two long sweeps of back copper carrying <code>AIN1</code>, <code>AIN2</code> and <code>nSLEEP</code> across to <code>J4</code>, and the two short hops taking <code>VINT</code> and <code>VCP</code> under the <code>VM</code> trunk. And <code>U1</code>’s via field, which is not a break.</p>
+<p>Keeping the current-carrying copper on the front has equipped the board with a return path that has almost no inductance and almost no resistance, and every ground pad on the board reaches it either directly or through one via. It is also why the four vias in Figure 8.45 were placed. The front fill is good, the back is better. A ground pad stranded on the front by the <code>VM</code> trunk should be connected to the back.</p>
+<p>A pour must not starve a pad of the spokes the design settings ask for. Remember the minimum thermal relief spoke count of 2 that arrived with NextPCB’s constraints at Figure 8.16, and which the caption said the zone section would return to. That number is a floor. A pad whose relief manages only one spoke, because a track or a neighbouring pad has taken the space where the second one would go, is connected to ground by a single thin bridge of copper.</p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

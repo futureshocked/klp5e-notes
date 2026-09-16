@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - Schematic — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - Schematic</h1>
+<h2 id="sec:c08-schematic">Schematic: The Canonical Eight-Step Pass</h2>
+<p>You know this workflow. It is the eight-step schematic pass from Volume 1’s Chapter 5, and the same one we used for the LED matrix:</p>
+<ol type="1">
+<li><strong>Create the project and schematic.</strong> Create a directory for the design and open the editor.</li>
+<li><strong>Place symbols.</strong> Drop a symbol for each part in the circuit.</li>
+<li><strong>Annotate.</strong> Give every part a unique reference designator.</li>
+<li><strong>Set component values.</strong> Tell each part what it actually is.</li>
+<li><strong>Wire and label.</strong> Connect the pins, and name the connections that matter.</li>
+<li><strong>Assign footprints.</strong> Tell each symbol which physical part it will become.</li>
+<li><strong>Electrical rules check.</strong> Ask KiCad to find your mistakes while they are still free to fix.</li>
+<li><strong>Hand off to layout.</strong> Save, and pass the design to the PCB Editor.</li>
+</ol>
+<p>Sixteen parts is a small sheet. However, four of the wires on this sheet require more attention than the rest. I will flag each as we reach it.</p>
+<p>Here is the sheet you are working toward (Figure 8.5). Keep it open as a reference.</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08_schematic-annotated_v10.png" style="width:100.0%" /></p>
+<p>Figure 8.5: The finished sheet, in seven pieces. The motor supply arrives at <code>J1</code> (1) through the protection MOSFET <code>Q1</code> and the bulk capacitor <code>C1</code>, with <code>D1</code> as a power indicator. The control header <code>J4</code> (2) brings in the four logic inputs, the sleep pin and the fault line. The driver stage (3) is <code>U1</code> with its three bypass capacitors, one drawn above each of the supply pins it serves, and this is the group Chapter 9 captures as a design block. <code>R1</code> (4) is the nFAULT pull-up, and it sits with the header rather than with the stage, for a reason we come to shortly. The motor outputs leave through the screw terminals <code>J2</code> and <code>J3</code> (5), and the two sense resistors (6) carry the motor current back to ground. The four mounting holes (7) carry no net and appear here only so that the bill of materials knows about them.</p>
+<p><strong>Step 1, create the project and set up its net classes.</strong> Create the project, open the Schematic Editor, and set the page and title block. A4 is enough for this sheet.</p>
+<p>Then, before you place anything, define the net classes. Chapter 3 suggested doing this first (and that’s what we did in the warm-up project). The reason behind this suggestion is that a class you define after creating a net that needs it, is one you have to remember to apply. On the flip side, if you already have a class defined, it will be applied as soon as you add a matching net. So, open Schematic Setup, go to the Net Classes page, and build three classes (Figure 8.6).</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-netclasses.png" style="width:100.0%" /></p>
+<p>Figure 8.6: The Net Classes page with all three classes built and all four patterns written. The upper table is in priority order, Power, Sense, and Default, which decides who wins when a net matches more than one pattern. It is also showing only its graphic columns, which is how KiCad opens the page; the track, clearance and via numbers from the table below go in columns that are hidden until you ask for them. The panel on the right, which resolves the selected pattern <code>*VM*</code> into the nets it catches, is empty, because at this point in the build there are no nets on the sheet for a pattern to catch.</p>
+<p>Three classes, where Chapter 3 and the warm-up project each used two:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Class</th>
+<th>Track</th>
+<th>Clearance</th>
+<th>Via / drill</th>
+<th>Members</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Default</code></td>
+<td>0.25 mm</td>
+<td>0.20 mm</td>
+<td>0.60 / 0.30 mm</td>
+<td>everything else</td>
+</tr>
+<tr>
+<td><code>Sense</code></td>
+<td>0.60 mm</td>
+<td>0.20 mm</td>
+<td>0.60 / 0.30 mm</td>
+<td><code>*ISEN</code></td>
+</tr>
+<tr>
+<td><code>Power</code></td>
+<td>1.50 mm</td>
+<td>0.30 mm</td>
+<td>0.80 / 0.40 mm</td>
+<td><code>*VM*</code>, <code>*GND</code>, <code>*OUT*</code></td>
+</tr>
+</tbody>
+</table>
+<p>Four of those columns are not on the page when you open it. Schematic Setup shows a class’s graphic properties by default, which are its wire thickness, its bus thickness, its colour and its line style, and it hides the design-rule columns that carry the track width, the clearance and the two via sizes. Right-click the header row and switch them on, which is the same move Chapter 3 made in Board Setup, and the three rows can be filled in from the table above. The two dialogues write to the same place, so a number you enter here is the number Board Setup shows you later.</p>
+<p>The next section explains where every one of those numbers comes from, including why there are three classes and not two. For now, notice two things about the patterns.</p>
+<p>The first is that a pattern is a wildcard match, not a name. <code>*VM*</code> has a wildcard at both ends. This board has a net called <code>VM_IN</code>, upstream of the protection MOSFET, and <code>*VM</code> would mean “ends with VM” and would miss it. The net carrying the most current on the whole board would then sit on the <code>Default</code> class at 0.25 mm, and nothing anywhere would tell you.</p>
+<p>KiCad will show you what a pattern catches. Select it, and the panel to the right of the pattern list fills with the nets it currently matches. Right now that panel is empty for all four patterns because you have not drawn anything yet. Come back to this page when the sheet is wired, select <code>*VM*</code>, and count what appears. The list should contain two nets.</p>
+<p>The second is that <code>Power</code> and <code>Sense</code> have their graphic columns filled in, not left blank. You met this in the warm-up project, where the power rails came out violet at 10 mil. Do the same here, and give <code>Sense</code> its own colour at a weight between the two. When you have finished wiring, the sheet shows you the current path by line weight alone, drawing a heavy wire for the motor supply and the bridge outputs, medium for the two sense returns, and thin for everything a controller drives.</p>
+<p><strong>Step 2, place the symbols.</strong> Place the driver stage first, before anything else, and place it as a group (Figure 8.7).</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-1-place-symbols.png" style="width:85.0%" /></p>
+<p>Figure 8.7: The driver stage, dropped and not yet annotated. Eight parts: <code>U1</code> in the middle, its three bypass capacitors in a row above, the two screw terminals stacked to its right, and the two sense resistors out beyond them. Every designator still reads <code>U?</code>, <code>C?</code>, <code>J?</code> or <code>R?</code>, which is what an unannotated sheet looks like. The capacitors sit above the chip but are not yet over the pins they bypass, and that is fine at this stage; they move onto their own pins when you wire the group (Figure 8.12).</p>
+<p>The ‘driver stage’ is the DRV8833 together with the parts that would have to be duplicated if you added a second chip. The duplicate should include its three bypass capacitors, its two sense resistors, and its two motor terminals. Everything else on this board exists once no matter how many motors you drive, and it goes around the outside.</p>
+<p>In Chapter 9 we will take this same group, capture it as a design block, and stamp a second copy to make a four-motor driver. A group that is drawn as a group can be captured in one selection, while a group whose members are scattered across the sheet by function cannot. So place the eight parts of the stage together, leave clear space around them, and put the supply input, the indicator and the control header outside that space.</p>
+<p>The arrangement follows from the symbol you drew in Chapter 1, which was drawn with this in mind. <code>DRV8833_PD</code> puts the five logic inputs on its left edge, the four bridge outputs with the two sense pins and nFAULT on its right, the three supply pins that need bypass capacitors along the top, and GND with the exposed pad along the bottom. So the three bypass capacitors go above the chip, each one directly over the pin it bypasses. The two motor terminals go to the right, beside the outputs that feed them. The two sense resistors go below and right, between the sense pins and ground. Anything arriving from a controller comes in from the left.</p>
+<p>R1, the nFAULT pull-up, sits with the control header on the outside of the group. nFAULT is an open-drain output<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>, which means it can pull its line down but never drive it up, and a resistor to the logic rail is what puts it back up again when there is no fault. Two chips can therefore share one pull-up. Either chip can pull the common line low, and therefore one resistor can serve both. Duplicating R1 with the group would be wrong, so it stays outside from the beginning.</p>
+<p>With the stage placed, add the parts that exist once (Figure 8.8). The supply input <code>J1</code> goes at the top left with the protection MOSFET <code>Q1</code>, its gate resistor <code>R4</code>, and the bulk capacitor <code>C1</code>. Beside them sit the indicator <code>D1</code> and its series resistor <code>R5</code>, hanging off the same VM rail. At the bottom left goes the control header <code>J4</code>, with <code>R1</code> beside it. Add four mounting holes wherever suits you; they carry no net and appear on the sheet only so that the bill of materials knows about them.</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-2-place-all-symbols.png" style="width:100.0%" /></p>
+<p>Figure 8.8: The whole sheet placed, and still unannotated. Sixteen components, plus the four mounting holes that carry no net. The driver stage sits on the right with clear space around it, which is the space Chapter 9 needs when it drags a selection box around the group. Everything that exists once, no matter how many motors the board drives, is out on the left: the supply input and its protection at the top, the control header and the fault pull-up below it, and the four mounting holes along the bottom.</p>
+<p><strong>Step 3, annotate.</strong> Run “Annotate Schematic” and let KiCad number everything. There is nothing unusual to do here on a sheet this size, which is a pleasant change from the warm-up project, where annotation had to run twice.</p>
+<p>Then check the reference designator (it will save you confusion later). The reference designators in the parts list below are the ones the rest of this chapter, and the whole of Chapter 9, refer to by name. Yours will almost certainly come out differently, and there is no annotation setting that will fix that. KiCad numbers by position, and the numbering I use is not positional. <code>J1</code> is the supply input on the left, <code>J2</code> and <code>J3</code> are the motor terminals over on the right, and <code>J4</code> is the header back on the left again.</p>
+<p>So either accept your own numbering and translate as you read, or rename the handful that matter to match mine, which will make Chapter 9 easier to follow (Figure 8.9). Renaming a designator is a single edit in the Symbol Fields Table.</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-3-annotated.png" style="width:100.0%" /></p>
+<p>Figure 8.9: The same sheet with question marks resolved. These are the designators the rest of this chapter and the whole of Chapter 9 use, and they are the ones I renamed by hand after annotation. <code>J1</code> is the supply input on the left, <code>J2</code> and <code>J3</code> are the motor terminals on the right, and <code>J4</code> is the header back on the left again. KiCad’s own numbering will have given you something else, so take care to manually rename them to match what you see in this figure.</p>
+<p><strong>Step 4, set component values.</strong> Open the Symbol Fields Table and fill the whole board in one pass, rather than clicking each symbol in turn (Figure 8.10). Here is every part on the board:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Ref</th>
+<th>Value</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>DRV8833</td>
+<td>Your Chapter 1 symbol, with your Chapter 2 footprint already attached</td>
+</tr>
+<tr>
+<td>C1</td>
+<td>100 µF 25 V</td>
+<td>Bulk, polarised, radial through-hole, beside J1</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>10 µF 25 V</td>
+<td>X7R or X5R. VM bypass, hard against pin 12</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>0.01 µF 16 V</td>
+<td>X7R. VCP to VM</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>2.2 µF 16 V</td>
+<td>X7R. VINT to GND</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>10 k</td>
+<td>nFAULT pull-up to the logic rail</td>
+</tr>
+<tr>
+<td>R2, R3</td>
+<td>0.20 Ω 1 % 0.5 W</td>
+<td>The sense resistors, in 1206. The sheet shows this as <code>0R2</code></td>
+</tr>
+<tr>
+<td>R4</td>
+<td>100 k</td>
+<td>Q1 gate pull-down</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>1 k</td>
+<td>D1 series resistor</td>
+</tr>
+<tr>
+<td>Q1</td>
+<td>SUD45P03-09</td>
+<td>P-channel MOSFET, TO-252, reverse-polarity protection</td>
+</tr>
+<tr>
+<td>D1</td>
+<td>LED</td>
+<td>Power indicator</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>Conn_01x02</td>
+<td>Motor supply in, 5.08 mm screw terminal</td>
+</tr>
+<tr>
+<td>J2, J3</td>
+<td>Conn_01x02</td>
+<td>Motors A and B, the same terminal as J1</td>
+</tr>
+<tr>
+<td>J4</td>
+<td>Conn_01x08</td>
+<td>Control header, 2.54 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-4-values-added.png" style="width:100.0%" /></p>
+<p>Figure 8.10: The sheet with the table above applied to it. The sense resistors read <code>0R2</code> instead of “0.2 Ω”, which is the R-notation KiCad and most supplier use. The connectors’ values have changed from the library’s own names to <code>Conn_01x02</code> and <code>Conn_01x08</code>. The tolerance and the power rating from the table are not on the sheet; these are a purchasing decision, and they belong in the bill of materials.</p>
+<p>Three of those values are decisions. These are the bulk capacitor C1, the sense resistors R2 and R3, and the power rating of those resistors. Each one is reasoned from the datasheet, but none of them is a number you can copy straight out of it.</p>
+<p>The <strong>bulk capacitor</strong>, C1, is not one you can find in the datasheet. Section 9.1 (of the datashee) lists what it depends on, which includes the peak current, the inductance of your supply leads, how much ripple you will accept, and whether the motor is being braked, and then says that system-level testing is what settles it. So 100 µF is a conventional judgement for a board in this current class. However, the voltage rating is not a judgement. The same section asks for a rating above the operating voltage, because a decelerating motor pushes energy back into the supply, and VM already reaches 10.8 V. A 25 V part is rated at more than twice that, which leaves room for the spikes a braking motor sends back.</p>
+<p>The <strong>sense resistors</strong>, R2 and R3, come out of section 8.2.2.2 of the datasheet, which gives the chopping current as <code>R = 0.2 V / I</code> and works the example itself. For a 1 A limit, 0.2 Ω. A 1 A limit suits the small motors this board is for, and it sits below the DRV8833’s own 1.5 A rating, so the current limit acts before the chip’s protection does.</p>
+<p>Their power rating is not so obvious. Dissipation is <code>I²R</code>, so at the 1 A limit each resistor dissipates 0.2 W, and a 1206 thick-film resistor is commonly rated 0.25 W. That leaves twenty per cent of headroom and no allowance for derating<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a>, and section 8.2.2.3 of the datasheet asks for margin specifically when the board is shared with other components that generate heat, like this board does. So, specify the 0.5 W part.</p>
+<p>While we are here, look again at the “1 %” in that table row. It is the resistor’s <strong>tolerance</strong>, which is a separate specification from its resistance. The 0.20 Ω is the value the part is meant to have, and the 1 % is how far the manufacturer allows the real part to stray from that value, so a resistor out of this batch measures somewhere between 0.198 Ω and 0.202 Ω. Tolerance this tight costs very little on a modern part, and it is worth buying.</p>
+<p>However, this 1% does not apply to the current that flows through this resistor. The limit depends on two things. The chip works by comparing the voltage across the sense resistor against a trip voltage<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a> generated inside the chip, and the datasheet specifies that trip voltage as 160 mV minimum, 200 mV typical and 240 mV maximum, a spread of plus or minus twenty per cent. Divide each of those by 0.20 Ω, and the current limit on any particular chip could be anywhere between 0.8 A and 1.2 A. The resistor is the precise half of a measurement whose overall accuracy is set by the chip. This pairing is common in electronics.</p>
+<p><strong>Step 5, wire and label.</strong> This is where we’ll have to make decisions, so we will take the sheet in three pieces: the supply path, the driver stage, and the control side.</p>
+<p>The <strong>supply path</strong> runs from J1 through Q1 to the rest of the board, and it contains the first decision (Figure 8.11).</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-5-wiring-power-in.png" style="width:85.0%" /></p>
+<p>Figure 8.11: The supply input wired, with the first decision visible in the pin numbers. <code>J1</code> pin 1 carries <code>VM_IN</code> into pin 2 of <code>Q1</code>, which is the drain, and pin 3, the source, leaves as the board’s <code>VM</code> rail. <code>R4</code> holds the gate at ground on the net named <code>GATE</code>, and <code>C1</code>, along with <code>D1</code> and its series resistor <code>R5</code>, hangs off <code>VM</code>. The net classes are already doing their work: <code>VM_IN</code> and <code>VM</code> are drawn heavy and violet because <code>*VM*</code> caught them both, while <code>GATE</code> is thin and stays on Default.</p>
+<p>Wire J1 pin 1 to Q1’s <strong>drain</strong>, and take Q1’s <strong>source</strong> onward as the board’s VM rail. Put R4 from Q1’s gate to ground. Label the incoming side <code>VM_IN</code> and the outgoing side <code>VM</code>.</p>
+<p>That is backwards from the way you have seen a P-channel MOSFET wired before, which is deliberate. In the warm-up project, <code>Q1</code> was a load switch and its source went to the incoming supply. Here the same kind of device is doing a different job, and the difference is the body diode.</p>
+<p>Every MOSFET has a diode built into it, formed by the junction between its drain and its body, and in a P-channel device that diode conducts from drain to source. Now follow what happens with the drain on the incoming side. If you connect the supply correctly, then the diode is forward biased<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a>, so the VM rail comes up through it. The gate is then a full VM below the source, which turns the MOSFET hard on, and the channel carries the current at a few tens of milliohms instead of the diode’s several hundred millivolts. If you connect the supply backwards, then the diode is reverse biased and blocks, while the gate and source sit together near ground so that the MOSFET never turns on. Nothing conducts, and nothing is damaged.</p>
+<p>If you wire Q1 the other way round, with the source on the incoming side, it will look correct, but it provides no protection. With the supply reversed, board ground is now the highest potential on the board, the body diode is forward biased from the VM rail towards the input, and current flows backwards through every part on the board. The circuit would pass the electrical rules check, pass the design rules check, and work perfectly on the bench until the first time somebody reversed the supply, which is what this arrangement protects against.</p>
+<p>There is no Zener diode across the gate, as most reference designs have, because this board does not need it. The gate sits at ground and the source at VM, so the gate-source voltage is simply VM, which reaches 10.8 V at most. The SUD45P03-09 is rated plus or minus 20 V, symmetrically, so there is nothing for a clamp<a data-jump="fn5" tabindex="0" class="footnote-ref note-jump" id="fnref5" role="doc-noteref"><sup>5</sup></a> to do. Notice that the rating has to hold in <em>both</em> directions: with the supply reversed the gate-source voltage goes positive by up to VM, which is the case people forget to check. On a 24 V board, the same circuit needs the Zener.</p>
+<p>The <strong>driver stage</strong> is the easy part of the sheet, because it is mostly the datasheet’s own application circuit (Figure 8.12). First, wire the three bypass capacitors. C2 from VM to ground, as close to pin 12 as the drawing allows; C3 between VCP and VM, which is the one that surprises people because both of its ends are supply nets; and C4 from VINT to ground. Section 10.1 asks for exactly these three, with these values, “as close to the pins as possible” in each case.</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-6-wiring-driver.png" style="width:85.0%" /></p>
+<p>Figure 8.12: The driver stage wired, and now each capacitor sits over the pin it serves. <code>C2</code> runs from <code>VM</code> to ground, <code>C4</code> from <code>VINT</code> to ground, and <code>C3</code> bridges <code>VCP</code> to the <code>VM</code> rail, which is the one with a supply net at both ends. The bridge outputs go out to <code>J2</code> and <code>J3</code> in heavy violet, the two sense returns leave through <code>R2</code> and <code>R3</code> in the medium weight the <code>Sense</code> class gives them, and both pin 13 and pin 17, the exposed pad, land on ground.</p>
+<p>Then wire the outputs. AOUT1 and AOUT2 go to J2, BOUT1 and BOUT2 go to J3. AISEN goes to R2 and BISEN goes to R3, and the other end of each resistor goes to ground. GND on pin 13 and the exposed pad on pin 17 both go to ground.</p>
+<p>Pin 17 is the exposed pad, and it must be wired. It is a real pin on your symbol, it carries a net, and it is the only path the heat has out of the package. A schematic that leaves it unconnected will pass the electrical rules check with a warning you can dismiss, but produces a board whose pad has no net, and gives you a chip that overheats under load for reasons that are invisible on the drawing. When you have finished wiring, all seventeen pins must be connected.</p>
+<p>The control side holds the last two decisions (Figure 8.13). J4 brings eight signals in from whatever microcontroller drives the board, in this order:</p>
+<pre><code>1  VLOGIC    2  GND    3  nSLEEP   4  nFAULT
+5  AIN1      6  AIN2   7  BIN1     8  BIN2</code></pre>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-7-wiring-control.png" style="width:85.0%" /></p>
+<p>Figure 8.13: The control side uses seven labels, a ground symbol and one resistor. Pin 2 gets the symbol rather than a typed <code>GND</code>, for the reason the end of this step gives. <code>R1</code> runs from <code>nFAULT</code> on pin 4 up to <code>VLOGIC</code> on pin 1, and pin 1 goes nowhere else on the board, which is the whole reason a logic rail is brought in at all. Pin 2 is the only heavy wire in the group, because it is ground and <code>*GND</code> puts it in the <code>Power</code> class; everything the controller drives stays thin.</p>
+<p>The DRV8833 has no logic supply pin at all, because it does not need one. Its input thresholds are absolute rather than proportional to a supply, at 2.5 V for nSLEEP and 2.0 V for the rest, so a 3.3 V or a 5 V controller drives it directly with nothing in between.</p>
+<p>So why bring a logic rail onto the board?</p>
+<p>Because of nFAULT. Being open-drain, it can pull its line low but never drive it high, so it needs a pull-up resistor to reach a logic high. Whichever rail that resistor connects to is the voltage the controller’s input pin sees whenever there is no fault, and it has to be a voltage that controller is built for. A 3.3 V controller must see 3.3 V on the fault line, not 5 V. Three rails on this board could hold that line high, and only one of them is right.</p>
+<ol type="1">
+<li><strong>Pin 1 of the header, the controller’s own logic rail.</strong> Different controllers run on different logic rails, so this board takes the rail from the controller itself. <code>R1</code> goes from <code>nFAULT</code> to pin 1 of the header, and pin 1 connects to nothing else on the board.</li>
+<li><strong><code>VINT</code>, on pin 14. Do not!</strong> It is tempting because it is a supply that already exists here. The datasheet’s pin table calls VINT an internal supply bypass, and specifies it with a 2.2 µF capacitor to ground. It is a bypass point for the chip’s own internal regulator, not a rail to hang external loads on, and its voltage is not the controller’s either.</li>
+<li><strong><code>VM</code>. This one can destroy the controller.</strong> The datasheet looks as if it permits it. Section 7.3.4 says that nSLEEP “can be pulled up to the supply (VM)”. That applies to nSLEEP alone, which has a clamp inside the chip to hold the voltage down. nFAULT has no clamp, so a fault-free board would present up to 10.8 V to a controller input rated for 3.3 V.</li>
+</ol>
+<p>Finally, label the nets. Nineteen of them get names, and you have to be careful, because Chapter 9 stamps a second copy of this stage and a design block reproduces its labels exactly as written. That is something you will do in the next chapter. For now, name them as the datasheet names the pins, and use the plain forms: <code>VM_IN</code>, <code>VM</code>, <code>AOUT1</code>, <code>AOUT2</code>, <code>BOUT1</code>, <code>BOUT2</code>, <code>AISEN</code>, <code>BISEN</code>, <code>VCP</code>, <code>VINT</code>, <code>VLOGIC</code>, <code>nFAULT</code>, <code>nSLEEP</code>, <code>AIN1</code>, <code>AIN2</code>, <code>BIN1</code>, <code>BIN2</code> and <code>GATE</code>. <code>GND</code> is the nineteenth. Use the ground symbol from the power library wherever a pin goes to ground, as you have on every board so far. A typed <code>GND</code> label on a power input pin leaves the rules checker unable to tell that the rail is genuinely fed.</p>
+<p>The twentieth net runs between R5 and the LED’s anode, and doesn’t need a name. Nothing in this chapter, in the bill of materials or in Chapter 9 ever refers to it, so KiCad’s own <code>Net-(D1-A)</code> serves perfectly well. Not every net in a schematic needs a name.</p>
+<p><strong>Step 6, assign footprints.</strong> Most of this is a lookup, and the Symbol Fields Table is again quicker than the assignment dialogue for a board this size (Figure 8.14).</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-8-footprints.png" style="width:100.0%" /></p>
+<p>Figure 8.14: The Symbol Fields Table with every footprint assigned. Parts that share a value and a footprint are grouped into one row, which is why <code>H1-H4</code>, <code>J1-J3</code> and <code>R2, R3</code> each appear once with a quantity beside them; the triangle at the left of a grouped row opens it. <code>U1</code>’s row is the one to look at, because it is the only line on the board pointing into a library you wrote, and it is also the only line carrying an MPN and a supplier link, which the bill of materials will want later.</p>
+<p>U1 and Q1 arrive ready to use, no additional work needed. U1 arrives with its footprint already attached. Q1 arrives with its footprint attached too, because <code>SUD45P03-09</code> is a real manufacturer’s part in KiCad’s own library and whoever drew it filled in the same field.</p>
+<p>The three screw terminals take the same footprint. The rest are ordinary: 0603 for the small resistors and the two small capacitors, 1206 for the sense resistors, 0805 for the LED and the 10 µF, a radial through-hole can for C1, and a 2.54 mm pin header for J4.</p>
+<p><strong>Step 7, run the electrical rules check.</strong> Aim for zero errors and zero warnings, and expect to get there in two passes rather than one (Figure 8.15).</p>
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-9-erc-clean.png" style="width:85.0%" /></p>
+<p>Figure 8.15: The second pass. “Violations (0)”, and a zero against both Errors and Warnings. Behind the dialogue are the two symbols that took it there, ringed: a <code>PWR_FLAG</code> on the <code>VM</code> rail, and another on <code>GND</code>. As in the warm-up project, the “Ignored Tests (4)” tab beside the violations is worth opening once. Those four are KiCad’s own defaults and this project has not touched them, but a check you have switched off reports nothing whether the sheet is right or wrong.</p>
+<p>The first pass will report that a power input pin is not driven by any power output pin, once for <code>VM</code> and once for <code>GND</code>. This is not a mistake in the wiring. Both rails arrive on this board through a connector, and as far as the checker is concerned a connector pin is not a source of power, so it cannot see anything driving them. Add a <code>PWR_FLAG</code> symbol to each rail and the complaint goes away. Two flags, one on <code>VM</code> and one on <code>GND</code>.</p>
+<p><code>VLOGIC</code> will not complain, because it is an ordinary named net rather than a power net, and nothing on this board is powered from it except R1. Leave it that way.</p>
+<p><strong>Step 8, hand off to layout.</strong> Save the schematic, and before you open the PCB Editor, do one more thing that is not in the eight steps and should be. Export the netlist and read it.</p>
+<p>In the Chapter 7 project, I encountered a defect where a tidy horizontal wire from one driver’s <code>DOUT</code> to the next one’s <code>DIN</code> passed straight through a third pin on its way across, four separate links became one net, and four chips ended up wired in parallel listening to the same signal. The sheet looked correct in the editor and the rules checker said nothing, because that is not something that the rules checker checks for. The ERC has no way of knowing what you meant to draw. The netlist is the only artefact that puts your intention and KiCad’s reading of the sheet side by side, so it is the only place a wire that connects the wrong two things, correctly, will show up.</p>
+<p>Export the netlist with “File”, then “Export”, then “Netlist…”, leave the format on the KiCad tab, and save the file into the project folder as <code>net.net</code>. It is plain text and you open it in any editor. Scroll down to the nets segment, which contains one block per net, like this:</p>
+<pre><code>(net
+    (code &quot;3&quot;)
+    (name &quot;/AISEN&quot;)
+    (class &quot;Sense,Default&quot;)
+    (node
+        (ref &quot;R2&quot;)
+        (pin &quot;1&quot;)
+        (pintype &quot;passive&quot;)
+    )
+    (node
+        (ref &quot;U1&quot;)
+        (pin &quot;3&quot;)
+        (pinfunction &quot;AISEN_3&quot;)
+        (pintype &quot;passive&quot;)
+    )
+)</code></pre>
+<p>This block reads like this: the net called <code>AISEN</code> is in the Sense class, and the only two things on it are pin 1 of R2 and pin 3 of U1. The leading slash in <code>/AISEN</code> is the sheet path, which every label you typed picks up because this design has one sheet; <code>GND</code> appears without one because it comes from a power symbol rather than from a label. And the two <code>PWR_FLAG</code> symbols you added in step 7 are nowhere in the file. Neither are the ground symbols. They are virtual parts that exist for the rules checker, and KiCad leaves them out of the netlist entirely, so their absence is correct rather than a missing connection.</p>
+<p>This board has twenty nets, and there are three things to look for.</p>
+<ol type="1">
+<li><strong>Twenty nets.</strong> Nineteen are the names from step 5, and the twentieth is KiCad’s <code>Net-(D1-A)</code> between R5 and the LED. Any additional nets that you do not recognise are almost always one or more wires whose end landed a fraction of a millimetre off a pin, leaving a stub with one node on it.</li>
+<li><strong><code>VM_IN</code> and <code>VM</code> are two nets, not one.</strong> <code>/VM_IN</code> should hold only J1 pin 1 and Q1 pin 2, and <code>/VM</code> should hold Q1 pin 3 along with C1, C2, C3, R5 and U1 pin 12. If a stray wire has bridged across Q1, the two collapse into a single net, the reverse-polarity protection is gone, and nothing else in the process will tell you.</li>
+<li><strong>All seventeen of U1’s pins should appear only once.</strong> Search the file for <code>(ref "U1")</code> and you should get eighteen hits: one in the component list at the top, and seventeen among the nets. Pin 17 is the one to look for by name, because it is the exposed pad, and a pad that is missing here or that sits on a net called <code>unconnected-(U1-PAD-Pad17)</code> is the failure described in step 5, invisible everywhere except this file.</li>
+</ol>
+<p>While you are here, look at the <code>class</code> field. This is the only place that proves the four assignment patterns did what you intended when you wrote them into Schematic Setup: <code>/VM_IN</code> reads <code>Power,Default</code> because <code>*VM*</code> matched it, and if the pattern had been <code>*VM</code> instead, it would read <code>Default</code> alone and the highest-current net on the board would be routed at 0.25 mm.</p>
+<p>Reading the file straight through once is worth doing because it gives you a complete picture of the schematic. Think of it as the schematic’s source code. After that, the project ships the same <code>tools/checknet.py</code> from Chapter 7, with its assertions rewritten for this board. Run it from the project directory:</p>
+<pre><code>python3 tools/checknet.py net.net --nets --u1-pins --classes</code></pre>
+<p>Each option checks one of the three things above, and a passing run says so:</p>
+<pre><code>  OK   19 named nets + 1 auto-named, exactly the nets step 5 names
+  OK   all 17 U1 pins wired exactly once, pad included
+  OK   *VM* / *GND / *OUT* / *ISEN resolved every net to its intended class</code></pre>
+<p>Run it with no options and it prints every net and the pins on it, one net per line, which is the fastest way to see the whole board at once.</p>
+<p>A clean electrical rules check is not the same thing as a correct schematic. Chapter 7 ended on that lesson, and this chapter ends on it too, in a different disguise. Now let’s set up the board.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>An <strong>open-drain output</strong> has a single transistor inside the chip, connected between the output pin and ground, with no connection to a positive supply. When the transistor is on, it pulls the line down to ground, and when it is off, it leaves the line unconnected, or ‘open’; the name comes from the transistor’s drain terminal being left this way. Because the pin can only pull down and never drive up, the line needs a pull-up resistor to a supply rail to reach a logic high. That pull-down-only behaviour is also what lets several open-drain outputs share a single line and a single resistor, as Chapter 9 does with its two fault signals.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><strong>Derating</strong> is the practice of running a part below its rated maximum, keeping spare capacity for conditions worse than those the rating was measured under. A resistor’s power rating is stated at a particular ambient temperature, commonly 70 °C, and above that temperature the permitted dissipation falls, reaching zero at the part’s maximum operating temperature. On a board shared with heat sources the resistor runs hotter than the rating assumes, so its true allowance is smaller than the number in the datasheet.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>A <strong>trip voltage</strong> is the fixed threshold at which a protection or control circuit acts, borrowing the same word as a fuse or circuit breaker that ‘trips’ when its limit is reached. Inside the DRV8833 a comparator watches the voltage on the sense pin, and the moment it reaches the trip voltage the chip switches the bridge so the motor current falls back. The chip then repeats this cycle as often as needed to hold the current at its limit, and that repeated switching is the ‘chopping’ in the chopping limit.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>To ‘bias’ a diode is to put a voltage across it, and the bias is called <strong>forward</strong> when the voltage pushes in the diode’s conducting direction, so that current flows with only a small drop of a few hundred millivolts. The opposite is reverse bias, where the voltage pushes the other way and the diode blocks, passing nothing but a tiny leakage current. This paragraph walks the body diode through both states, one for each way the supply can be connected.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>A <strong>clamp</strong> is a circuit that puts a ceiling on a voltage, holding the node it protects at or below a set level no matter what the rest of the circuit does. The usual part for the job is a Zener diode, which conducts once the voltage across it reaches its rated value, diverting the excess current and stopping the voltage from rising further. Here the clamp in question would be a Zener across Q1’s gate and source, limiting the voltage the gate oxide ever sees.<a data-jump="fnref5" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - Layout Routing — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - Layout Routing</h1>
+<h2 id="sec:c08-routing">Routing the Power and Signal Nets</h2>
+<p>Start by routing the highest current tracks first. The wide tracks are the ones with no room to manoeuvre, and if you leave them until last you will find their path already occupied by a logic net. Route the copper that has more restrictions first.</p>
+<p>The whole board fits in one table, in the order to work through it:</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Order</th>
+<th>Net or nets</th>
+<th>Class</th>
+<th>Width</th>
+<th>Layer</th>
+<th>Where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>VM_IN</code></td>
+<td><code>Power</code></td>
+<td>1.50 mm</td>
+<td>front</td>
+<td><code>J1</code> pin 1 to <code>Q1</code>’s drain. Short and wide</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>VM</code></td>
+<td><code>Power</code></td>
+<td>1.50 mm</td>
+<td>front</td>
+<td><code>Q1</code>’s source out to <code>C1</code>, <code>C2</code>, <code>C3</code> and <code>R5</code>, then up to <code>U1</code> pin 12</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>AOUT1</code>, <code>AOUT2</code></td>
+<td><code>Power</code></td>
+<td>1.50 mm</td>
+<td>front</td>
+<td><code>U1</code> pins 2 and 4 down to <code>J2</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>BOUT1</code>, <code>BOUT2</code></td>
+<td><code>Power</code></td>
+<td>1.50 mm</td>
+<td>front</td>
+<td><code>U1</code> pins 7 and 5 down to <code>J3</code> pins 2 and 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>AISEN</code>, <code>BISEN</code></td>
+<td><code>Sense</code></td>
+<td>0.60 mm</td>
+<td>front</td>
+<td><code>U1</code> pins 3 and 6 to <code>R2</code> and <code>R3</code>, in the same pass as rows 3 and 4</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>VCP</code>, <code>VINT</code></td>
+<td><code>Default</code></td>
+<td>0.25 mm</td>
+<td>both</td>
+<td>pins 11 and 14 to <code>C3</code> and <code>C4</code>, ducking under the <code>VM</code> trunk</td>
+</tr>
+<tr>
+<td>7</td>
+<td>logic, <code>GATE</code> and the LED net</td>
+<td><code>Default</code></td>
+<td>0.25 mm</td>
+<td>both</td>
+<td>the easy ones, last</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>GND</code></td>
+<td><code>Power</code></td>
+<td>a pour</td>
+<td>both</td>
+<td>the next section</td>
+</tr>
+</tbody>
+</table>
+<p>In row 7, the LED’s anode runs from <code>R5</code> pin 2 to <code>D1</code> pin 2 and carries no label, so KiCad names it itself. You will see it as <code>Net-(D1-A)</code> in the ratsnest and in the netlist. Route it with the rest of row 7.</p>
+<p>Every net that carries current stays on the front, rows 1 to 5, all the way from the terminal to the pad, and none of them changes layer anywhere on this board. Rows 6 and 7 are logic at 0.25 mm, and five of those nets do finish on the back: <code>VCP</code>, <code>VINT</code>, <code>nSLEEP</code>, <code>AIN1</code> and <code>AIN2</code>, each through a single via at either end. The back is still a ground plane with a few cuts in it.</p>
+<p>Rows 1 to 5 carry current, and their widths are calculated for the current they are expected to convey, so they go down together. Set the track width to 1.50 mm from the “Pre-defined Sizes” menu you filled in during board setup, and route <code>VM_IN</code> and <code>VM</code> first, then the four bridge outputs, then the two sense returns. When they are all down, the board looks like Figure 8.31.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-power-routes.png" style="width:100.0%" /></p>
+<p>Figure 8.31: The current-carrying copper. (1) <code>VM_IN</code> arrives at <code>J1</code> and makes one short wide hop into <code>Q1</code>’s drain tab. (2) <code>VM</code> leaves <code>Q1</code>’s source and runs as one trunk out to <code>C1</code>, back across to <code>R5</code> and <code>D1</code>, and down through <code>C2</code> and <code>C3</code> into <code>U1</code> pin 12, so that every part on the rail sits on the trunk. (3) <code>J3</code> carries <code>BOUT2</code> on pin 1 and <code>BOUT1</code> on pin 2. (4) Six nets escape <code>U1</code>’s bottom row at 0.65 mm pitch and fan out to <code>R2</code>, <code>R3</code>, <code>J2</code> and <code>J3</code> without one of them crossing another. The ratsnest is switched off here so that the copper can be seen on its own. Everything not drawn is logic, which we will draw next. The hatched rectangle around the chip is a rule area.</p>
+<p>Half of the parts are not where I first put them. I moved them while I was drawing these tracks, and the numbers in the placement table are where they finished, so if you typed that table you already have them. Here’s what changed:</p>
+<ul>
+<li><code>Q1</code> and <code>R4</code> are both turned through 180° and shifted a little to the left, which puts the MOSFET’s drain tab facing <code>J1</code> and its source facing the board, so <code>VM_IN</code> and <code>VM</code> both run straight across the supply row instead of doubling back.</li>
+<li><code>R5</code> moved several millimetres to the left and <code>D1</code> came in beside it and turned round, so the LED pair now sits on the <code>VM</code> trunk with the anode already facing its resistor.</li>
+<li><code>C2</code> is flipped, and <code>C3</code> and <code>C4</code> nudged by a few tenths of a millimetre, so that each capacitor presents its supply pad to the side the rail arrives from.</li>
+<li><code>R2</code> and <code>R3</code> both dropped 0.75 mm away from the chip, opening up the room the six escapes need before they can widen.</li>
+<li><code>R1</code> left the right-hand column altogether and went to sit in the channel beside <code>J4</code>, rotated to stand along it.</li>
+</ul>
+<p>Only four of those ten sit on a Power net. The other six moved so that something else could run directly. Think of a placement as a proposal that you test when you start the routing. You should feel free to make thoughtful changes to the placement if it yields tangible benefits for the drawing of the tracks.</p>
+<p>A 1.50 mm track cannot arrive at <code>U1</code> because it is too wide to fit. As you may remember from earlier, <code>U1</code>’s pads are 0.45 mm wide on a 0.65 mm pitch, which leaves 0.20 mm of bare board between neighbours, and there is simply nowhere for one and a half millimetres of copper to land. So every Power-class net narrows twice on its way in. It runs at 1.50 mm, drops to 0.80 mm on the approach, and drops again to 0.30 mm for the last hop onto the pad (Figure 8.32). Both intermediate widths are on the “Pre-defined Sizes” menu.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-power-route-detail-top.png" style="width:85.0%" /></p>
+<p>Figure 8.32: <code>VM</code> arriving at pin 12. The wide run comes in from the right at 1.50 mm, steps down to 0.80 mm for 1.80 mm as it turns towards the package, and takes the last 1.03 mm at 0.30 mm onto the pad itself. The two width changes have two different causes. The first is the neighbouring pads, where 0.80 mm leaves only 0.025 mm to each of them, so it cannot go all the way in. The second is the pad itself, where 0.45 mm of copper is what the package offers, and no track wider than that can land square on it. Notice also that <code>C2</code> and <code>C3</code> both sit on the run, so the current passes through their pads on its way to the chip.</p>
+<p>Now the other side of the package, where the same two narrowings have to happen (Figure 8.33). <code>U1</code>’s bottom row carries <code>AOUT1</code>, <code>AISEN</code>, <code>AOUT2</code>, <code>BOUT2</code>, <code>BISEN</code> and <code>BOUT1</code> across eight pads at 0.65 mm pitch. All six are current-carrying nets that need to be wide. They cannot all widen at once, because at 0.65 mm pitch there is no room to widen near the pads. So the escapes leave the row in parallel, diverge, and only then step up.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-power-route-detail-bottom.png" style="width:85.0%" /></p>
+<p>Figure 8.33: Six escapes from one row. The four bridge outputs leave at 0.30 mm, run parallel until they are clear of one another, then step to 0.80 mm and to 1.50 mm on their way to the terminals. The two sense returns do the same thing one step shorter, from 0.30 mm to the <code>Sense</code> class’s 0.60 mm. Nothing here crosses anything else because of the pin order of <code>J3</code> and the position of <code>R2</code> and <code>R3</code>, both of which were changed to allow for this clean routing.</p>
+<p>Keep the narrow sections short. A track’s current-carrying capacity depends on the length of its narrow section as much as on its width. A millimetre of 0.30 mm copper produces very little heat; ten millimetres of it produces enough to matter. About a millimetre is the target, and <code>VM</code> reaches it at 1.03 mm. The six escapes from the bottom row cannot, because nets leaving one row at 0.65 mm pitch have to move apart before any of them has room to widen, so they run 1.56 to 2.01 mm at 0.30 mm. Two millimetres of 0.30 mm copper still gives a temperature rise of a fraction of a degree, so that length is an acceptable cost here. Do not accept it without measuring, though. This is why the placement put the bypass capacitors and the sense resistors as close to their pins as it did. Move them further from their pins and the necks grow with them.</p>
+<p>Two custom rules from board setup decide whether this pattern passes DRC. Here they are again, as you typed them into the Custom Rules page:</p>
+<pre><code>(rule &quot;Power minimum width&quot;
+    (constraint track_width (min 0.8mm) (opt 1.5mm) (max 2.2mm))
+    (condition &quot;A.hasNetclass(&#39;Power&#39;)&quot;)
+)
+
+(rule &quot;U1 fine-pitch breakout&quot;
+    (constraint track_width (min 0.2mm))
+    (constraint clearance (min 0.15mm))
+    (condition &quot;A.intersectsCourtyard(&#39;U1&#39;)&quot;)
+)</code></pre>
+<p>“Power minimum width” puts a floor of 0.80 mm under every Power-class track, so the 0.80 mm approach section clears that floor and a power net left thin in the open does not. “U1 fine-pitch breakout” sits below it in the file and therefore wins wherever both apply, and it relaxes width to 0.20 mm and clearance to 0.15 mm for whatever its condition selects. That relaxation is what lets the 0.30 mm last hop onto the pad pass.</p>
+<p>The rule is scoped<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> by <code>A.intersectsCourtyard('U1')</code>, so both relaxations apply to copper that touches <code>U1</code>’s courtyard and to nothing else. That courtyard is the boundary you drew around the footprint back in Chapter 2. Its edge sits 0.25 mm past the ends of the pads, which puts it 1.00 mm out from the centre of each pad row. The courtyard therefore permits a neck of just one millimetre.</p>
+<p>Compare that with the necks you have just drawn. <code>VM</code> arrives from the top of the chip, runs 1.03 mm at 0.30 mm, and widens right on the courtyard boundary, so the courtyard covers it with nothing to spare. The six escapes below the chip cannot be that short, because they have to separate before any of them can widen. They run 1.56 to 2.01 mm. Between a third and a half of each one, 0.48 mm on the shortest and 1.01 mm on the longest, lies outside the only region on this board where a Power-class track is permitted to go below 0.80 mm. Despite the fact that the copper is correct, the rule calls it a violation.</p>
+<p>A courtyard belongs to the footprint and not to the board. It is drawn to stop neighbouring parts colliding, and, in this case, it happens to fall near the region we want. Another problem with the courtyard is that it can change if someone edits the footprint. What this rule needs is a boundary chosen for this specific board’s escapes, one we can see while we route them. KiCad has an object that is exactly that, called a ‘rule area’. A rule area is a shape you draw on the board and give a name, which a custom rule can then aim at. Take “Add Rule Area” from the right-hand toolbar, draw a rectangle over <code>U1</code> and its escapes, and in the properties dialogue that opens name it <code>U1_breakout</code>, tick <code>F.Cu</code> (and nothing else), and leave every one of the five “Keep out” boxes clear (Figure 8.34). A rule area with no keepouts ticked keeps nothing out and changes nothing about the board. It exists only as a named region for a rule to point at, and that is all this one is for.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-U1-breakout-zone.png" style="width:100.0%" /></p>
+<p>Figure 8.34: The rule area being drawn. The name is what matters most in this dialogue, because we use that name in a custom rule. <code>F.Cu</code> is ticked alone, since every net this rule concerns is on the front and there is no reason to relax anything on the back. Every “Keep out” box is clear so you can still draw tracks in this area. The hatched outline behind the dialogue is what a rule area looks like once drawn. Unlike a courtyard, you can see it, select it and drag its corners.</p>
+<p>Size it as the courtyard plus the room the escapes actually need, which on this board is 0.45 mm at each side, 0.70 mm above the package and 1.00 mm below it. That margin is the same length of neck this section is willing to accept, but drawn as a shape. Drawn that way it holds all six escape necks, with a quarter of a millimetre to spare on the one that reaches furthest. Check what the area does not cover as well as what it does. This one stops between 0.43 and 0.48 mm short of every pad on <code>C2</code>, <code>C3</code>, <code>C4</code>, <code>R2</code> and <code>R3</code>. The boundary decides which objects the rule selects.</p>
+<p>Then change the rule’s condition to name the area, and click “Check Rule Syntax” (Figure 8.35):</p>
+<pre><code>(rule &quot;U1 fine-pitch breakout&quot;
+    (constraint track_width (min 0.2mm))
+    (constraint clearance (min 0.15mm))
+    (condition &quot;A.intersectsArea(&#39;U1_breakout&#39;)&quot;)
+)</code></pre>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-U1-breakout-zone-custom-rule.png" style="width:100.0%" /></p>
+<p>Figure 8.35: The same rule, aimed at the area shape you drew. Only the condition changed; both constraints are as they were in board setup. Note also that this is still the text editor and not the graphical Design Rule Editor. That tool’s condition picker does offer rule areas, so it could have written this condition, but a rule in its tree carries one constraint and this one carries two.</p>
+<p><code>intersectsArea</code> is tested in exactly the same way as <code>intersectsCourtyard</code>, against the track’s copper and on whole segments, so the change does not make the test any sharper. It fixes the part you can do something about, which is where the boundary sits. It is now a rectangle you drew for this board’s escapes, and not a footprint property that follows <code>U1</code> around and changes whenever someone edits it. The condition also keeps the advantage the courtyard version had: it names a place, so it needs no editing when the board gains another power net, which is the problem that killed the original net-name version.</p>
+<p>If a Power-class net has to change layer, give it two vias. No net on this board needed to, and that is what the front-copper plan was aiming at. But should you find a power net that has no route on the front, place a pair of vias side by side. Consult the via-size calculation in the net class section (Figures 8.21 and 8.22). A 0.40 mm barrel with 25 microns of plating through a 1.6 mm board carries 2.31 A at a 10 °C rise. That is less than <code>VM</code> asks of it, and equivalent to only about 0.97 mm of 1 oz track, so a single via under a 1.50 mm run is equivalent to a narrowing of the track. Two vias in parallel fix the issue.</p>
+<p>One power net did cross, but the fix is straigh-forward. Rows 3 and 4 are not quite symmetrical. The DRV8833’s bottom row is mirrored about its centre: reading left to right it goes <code>AOUT1</code>, <code>AISEN</code>, <code>AOUT2</code>, then <code>BOUT2</code>, <code>BISEN</code>, <code>BOUT1</code>. Channel A therefore leaves the chip in the same left-to-right order as <code>J2</code>’s two terminals and routes straight down. Channel B does not. If you wire <code>J3</code> pin 1 to <code>BOUT1</code> and pin 2 to <code>BOUT2</code>, as the obvious reading of the schematic suggests, then the two nets have to cross somewhere between the chip and the connector, which on a single layer means sending one of them on a long detour around the outside of <code>J3</code>.</p>
+<p>A crossing like that can be absorbed in three places, which are the copper, the placement and the schematic. The copper is the expensive one, and here it would have meant about twenty extra millimetres of 1.50 mm track passing underneath a connector body. The placement cannot help either, because <code>J2</code> and <code>J3</code> both have to open towards the board edge. That leaves the schematic, and it is the cheapest of the three. Change the wiring so that <code>J3</code> is wired with <code>BOUT2</code> on pin 1 and <code>BOUT1</code> on pin 2, which gives its symbol its pins in the reverse order to <code>J2</code>’s (Figure 8.36). As a result, back in the layout editor, both bridge outputs run straight down. The only cost is that motor B’s two leads are the other way round from motor A’s, so for a DC motor it turns the other way for the same input. Record the reversal on the silkscreen and in the assembly instructions, so that the person wiring the board can see it. It is callout 3 in Figure 8.31, where <code>J3</code>’s pads read <code>BOUT2</code> then <code>BOUT1</code> while <code>J2</code>’s read <code>AOUT1</code> then <code>AOUT2</code>.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-schematic-j3-repined.png" style="width:85.0%" /></p>
+<p>Figure 8.36: The change, made in the schematic editor. <code>J2</code>’s pins run 1 then 2 down the page and take <code>AOUT1</code> then <code>AOUT2</code>, matching the order those nets leave the package in. <code>J3</code>’s run 2 then 1, so <code>BOUT1</code> from pin 7 lands on terminal 2 and <code>BOUT2</code> from pin 5 lands on terminal 1, and this keeps the two wires from crossing each other in the layout editor.</p>
+<p>Generally, a connector’s pin order is one of the easiest things on a board to change and one of the most expensive to work around in copper, so when a route needs a detour, check the connector before you accept the detour. Make the change in the schematic, re-run “Update PCB from Schematic”, and the ratsnest tells you at once whether the crossing has gone.</p>
+<p><code>AISEN</code> and <code>BISEN</code> are row 5, at the <code>Sense</code> class width of 0.60 mm, and they should be routed in this pass, because they carry motor current. They are short runs from pins 3 and 6 across to <code>R2</code> and <code>R3</code> sitting just below, and they escape through the same crowded row as the four bridge outputs, so they have to be drawn while there is still room to draw them.</p>
+<p>They need the same treatment on the way in as the power nets do. So each one leaves the pad at 0.30 mm, holds that for a little under two millimetres while it gets clear of its neighbours, and steps up to 0.60 mm for the rest of the way (Figure 8.33). The “U1 fine-pitch breakout” area covers the narrow part exactly as it covers the power nets, and the 0.60 mm section beyond it is wide enough that no rule has anything to say about it.</p>
+<p>Look at the clearance on the way out. <code>AISEN</code> runs down between <code>AOUT1</code> and <code>AOUT2</code>, both of them <code>Power</code> class at 0.30 mm clearance, and on the first attempt at this board it had only 0.44 mm of room to widen into where it needed 0.60. Nudging <code>AOUT1</code> a tenth of a millimetre out of the way was the fix. A fanout<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> like this runs out of room at the widening step, not at the escape itself.</p>
+<p>These two nets are on neither of the other two classes. <code>Default</code> at 0.25 mm carries about 0.86 A at the temperature rise this board designs to, and these nets see the full bridge current of 1.5 A. <code>Power</code> at 1.50 mm would be wider than the 1206 pads they arrive at. The <code>Sense</code> class exists because neither of the other two describes what these two nets do.</p>
+<p><code>VCP</code> and <code>VINT</code> are the two shortest connections on the board, from pins 11 and 14 up to <code>C3</code> and <code>C4</code> sitting directly above them, and they are the first place where the back layer is useful. The gap between the capacitor row and <code>U1</code>’s top pin row is not empty. The 1.50 mm <code>VM</code> trunk runs along it, on its way from <code>Q1</code> to pin 12, and both of these nets have to get past it.</p>
+<p>There is no way round on the front. <code>VM</code> is Power class at 0.30 mm clearance and it is the widest copper on the board, so there is no gap to squeeze a logic track through between it and the pads it passes. Each of these two nets drops to the back through a via, crosses beneath the trunk, and comes back up. If your own board does the same, nothing has gone wrong. If you find yourself routing either of them the long way round the outside of <code>C3</code>, stop and use the layer you have.</p>
+<p>Everything left conveys only a few milliamps. The four direction inputs, <code>nSLEEP</code>, <code>nFAULT</code>, <code>VLOGIC</code> and <code>GATE</code> are all on <code>Default</code> at 0.25 mm (Figure 8.37). They are the easy ones, and that why we are leaving them last.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-signals-routed.png" style="width:100.0%" /></p>
+<p>Figure 8.37: Every net on the board (minus <code>GND</code>). The front carries all the current. The <code>VM</code> trunk across the top, the six escapes from <code>U1</code>’s bottom row fanning out to <code>R2</code>, <code>R3</code>, <code>J2</code> and <code>J3</code>, and the finer logic between the header and the chip. The back carries five nets. <code>AIN1</code> and <code>AIN2</code> leave <code>J4</code> pins 5 and 6, drop under the <code>BIN</code> pair and come up at <code>U1</code> pins 16 and 15. <code>nSLEEP</code> takes the same route round to pin 1 at the opposite corner. <code>VINT</code> and <code>VCP</code> take two much shorter routes, under the <code>VM</code> trunk.</p>
+<p><code>J4</code> runs up the right-hand edge with pin 1 at the bottom, so its eight signals arrive in the order <code>VLOGIC</code>, <code>GND</code>, <code>nSLEEP</code>, <code>nFAULT</code>, <code>AIN1</code>, <code>AIN2</code>, <code>BIN1</code>, <code>BIN2</code> reading from the bottom up. <code>BIN1</code> and <code>BIN2</code> are the two nearest the top of the header and they connect to pins 9 and 10 on the right-hand end of <code>U1</code>’s top row, so those two are short hops on the front. <code>nFAULT</code> runs nearly straight across to pin 8, also on the front. <code>AIN1</code> and <code>AIN2</code> have to cross the <code>BIN</code> pair to reach pins 16 and 15 at the far end of the same row, <code>nSLEEP</code> reaches pin 1 at the opposite corner of the package, and <code>VLOGIC</code> runs the length of the board up to <code>R1</code>.</p>
+<p>Re-ordering the header will not help, because the problem is in the package and not in the connector. <code>nSLEEP</code> and <code>nFAULT</code> sit on the opposite row from <code>AIN</code> and <code>BIN</code>, so whichever order you choose for the header, some logic has to cross the chip to reach the other side of it.</p>
+<p>There were two ways to make this work. The first is the channel the placement left: <code>J4</code> is set in from the board edge so that 4.32 mm of board runs down its right-hand side, and <code>VLOGIC</code> takes that route the length of the board up to <code>R1</code>. The second is the back layer, and that is where <code>AIN1</code>, <code>AIN2</code> and <code>nSLEEP</code> went.</p>
+<p><code>R1</code>, the <code>nFAULT</code> pull-up, sits in that channel opposite the header’s lower pins, because the only two nets it touches are <code>nFAULT</code> and <code>VLOGIC</code> and both arrive at <code>J4</code> pins a few millimetres away. It narrows the channel where it stands, and these are the gaps it leaves:</p>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R1</code> to the board edge</td>
+<td>1.73 mm</td>
+</tr>
+<tr>
+<td><code>R1</code> itself, across the channel</td>
+<td>1.55 mm</td>
+</tr>
+<tr>
+<td><code>R1</code> to <code>J4</code></td>
+<td>1.00 mm</td>
+</tr>
+</tbody>
+</table>
+<p>The channel is at its full 4.32 mm above and below <code>R1</code>, so there is room for the runs that have to pass.</p>
+<p>Every net on the board is now copper except one. <code>GND</code> is not routed at all because a ground return that carries motor current does not belong on a track. Instead, we’ll assign GND to copper zones.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>To scope a rule</strong> is to limit which objects it applies to. In KiCad the scope is the rule’s <code>condition</code> clause, where <code>A</code> names the object DRC is testing. The two rules above are scoped in two different ways: “Power minimum width” selects by net class, and the breakout rule selects by geometry. Chapter 3’s version of the breakout rule selected by net name.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>A <strong>fanout</strong> is the pattern of short copper where the nets leaving a dense pad group separate from one another. Each track leaves its pad at the width the pitch allows, runs out parallel to its neighbours, then steps up to the width the rest of the board uses. The individual pieces already have names here, an escape for the hop off the pad and a ‘neck-down’ for the change of width, but the fanout is the whole pattern and the room it needs.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

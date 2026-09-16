@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - Layout and placement — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - Layout and placement</h1>
+<h2 id="sec:c08-placement">Layout: Placement and the Board Outline</h2>
+<p>The board is set up and empty. Before we can do the placement, we have to bring the parts in from the schematic, draw the board outline, and position each part within the board. To a large extend, the placement (i.e. where each component will be positioned on the board) is dictated by user interface considerations (wire to and from the motor and the power source), the optimisation of the routing, and the cooling requirements of the driver module.</p>
+<p><strong>Bring the parts across.</strong> Use “Tools” then “Update PCB from Schematic”. Twenty footprints are imported in one loose cluster beside the sheet, tied together by the ratsnest (Figure 8.23). There are twenty footprints rather than sixteen, because the four mounting holes are on the schematic as symbols and are also imported. Unlike in previous projects, in this one I decided to put these mounting holes in the schematic as a matter of good practice. A mounting hole (or any other component) that exists only on the board is one you might forget to check.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-import-parts-from-schematic.png" style="width:85.0%" /></p>
+<p>Figure 8.23: Twenty footprints, dropped in a loose cluster after running “Update PCB from Schematic”.</p>
+<p>Let’s continue to draw the outline. Chapter 7, the LED matrix warm-up, described this process in detail in its section on board and layout, so here I will be brief. The board of this project will be a simple rectangle with rounded corners. Switch to the 1 mm grid, make <code>Edge.Cuts</code> the active layer, take the rectangle tool from the right-hand toolbar and draw a rectangle 52 mm wide and 48 mm tall on clear canvas beside the parts. If the drag does not finish on exactly 52 by 48, select the rectangle, press “E” and type the corner coordinates rather than nudging the edges towards them.</p>
+<p>Then do the following actions, in order. First, put the grid origin on the rectangle’s top-left corner, with “Place” then “Grid Origin”<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</p>
+<p>Second, round the corners. Select the rectangle, right-click, choose “Shape Modification” then “Fillet Lines” and enter a 2 mm radius. Filleting replaces the rectangle with four lines and four arcs. Aside from the aesthetic aspect, this operation removes the sharp corner you just clicked, so you will not be able to use the (now missing) corner to position components relative to it. Instead, we will use the new grid origin.</p>
+<p>Confirm the origin (never assume!), with “Edit” then “Grid Origin…” (Figure 8.24). As Chapter 7’s Figure 7.34 explains, that dialogue reports page coordinates, so your two numbers will not match mine and do not need to. What they must match is the rectangle’s own “Start X” and “Start Y”, exactly.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-outline.png" style="width:85.0%" /></p>
+<p>Figure 8.24: The origin confirmed. The arrow runs from the grid origin marker, sitting on the outline’s top-left corner, down to the dialogue that reports where that corner falls on the page (120 mm across and 80 mm down). Those two numbers are mine and yours will be different, because they describe where you happened to draw the rectangle on the sheet. What matters is that they are the rectangle’s own “Start X” and “Start Y” to the last decimal place. The 52 and 48 mm dimension lines are drawn on <code>User.Comments</code>, a documentation layer and not a fabrication one, so they appear on nothing the factory receives and cost nothing to keep.</p>
+<p>Every position in the table below is measured from that corner, so the origin has to be exactly on it. Top-left is also the corner that agrees with the numbers you are about to type. KiCad counts Y downwards from the top of the sheet, and the positions in the table are already in that frame, so nothing needs converting. The outline is now ready to receive the parts.</p>
+<p>Let’s look at where 52 by 48 mm came from. Unlike Chapter 7’s outline, this outline requires you to be more deliberate with its size. It is the smallest rectangle that holds the single driver stage with its two screw terminals reaching the bottom edge, the shared supply parts along the top, and the control header down the right side, with every courtyard clear of its neighbours and at least 0.5 mm of copper-to-edge everywhere. The two tightest parts are <code>Q1</code>, whose copper stops 2.10 mm from the edge, and the mounting holes at 1.90 mm. Both are comfortably clear of the 0.5 mm minimum NextPCB asks for.</p>
+<p>The <code>DRV8833_PD</code> symbol from Chapter 1 arranges its pins by function, in order to make the schematic readable. The logic inputs run down the left edge, the bridge outputs and sense pins down the right, and the supply pins along the top. The HTSSOP-16 package arranges the same sixteen pins by silicon, that is, by the real physical package. The two arrangements have almost nothing in common:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Package side</th>
+<th>Pins, in physical order</th>
+<th>What sits there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One side</td>
+<td>1 <code>nSLEEP</code>, 2 <code>AOUT1</code>, 3 <code>AISEN</code>, 4 <code>AOUT2</code>, 5 <code>BOUT2</code>, 6 <code>BISEN</code>, 7 <code>BOUT1</code>, 8 <code>nFAULT</code></td>
+<td>all four bridge outputs and both sense pins, plus two logic pins</td>
+</tr>
+<tr>
+<td>The other</td>
+<td>9 <code>BIN1</code>, 10 <code>BIN2</code>, 11 <code>VCP</code>, 12 <code>VM</code>, 13 <code>GND</code>, 14 <code>VINT</code>, 15 <code>AIN2</code>, 16 <code>AIN1</code></td>
+<td>all four supply pins together, plus four logic pins</td>
+</tr>
+</tbody>
+</table>
+<p>By taking this table into account, we can make two placement decisions. The first is that the four supply pins are contiguous. <code>VCP</code>, <code>VM</code>, <code>GND</code> and <code>VINT</code> are pins 11 to 14, adjacent, in that order, so all three bypass capacitors can be placed on one side of the package, in pin order, instead of being distributed around it the way the schematic drawing suggests. The second is that all the motor current leaves the opposite face, because the four bridge outputs and both sense pins are pins 2 to 7, also contiguous. The high-current copper and the supply copper cannot collide, because the package has already separated them.</p>
+<p>So <code>U1</code> goes on the board at 90°. That puts the supply pins along the top of the package and every ampere of motor current along the bottom (Figure 8.25), and it settles nearly everything else on this board.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08_package-at-90_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.25: The sixteen pins the schematic arranges by function, arranged here by silicon. Turned 90°, the package puts its four supply pins in a single run along the top, <code>VINT</code>, <code>GND</code>, <code>VM</code> and <code>VCP</code> at pins 14 down to 11. That is why all three bypass capacitors sit in a row above the chip in that order instead of being distributed around it. Every bridge output and both sense pins fall in a second run along the bottom, pins 2 to 7, and that is why the two sense resistors and both motor terminals sit below. The two runs are on opposite faces of the package, so the motor copper and the supply copper cannot meet. See which way each row counts: pin 1 lands at the bottom left, so the bottom row reads up from 1 to 8 while the top row reads down from 16 to 9.</p>
+<p>Which pin lands on which side is the reverse of what the schematic suggests. Turning the package 90° anticlockwise sends pin 1 to the bottom-left and pin 16 to the top-left, so the bottom row reads up from 1 to 8 across the board while the top row reads down from 16 to 9. Along the top, reading left to right, the four supply pins run <code>VINT</code>, <code>GND</code>, <code>VM</code>, <code>VCP</code>. Along the bottom, motor A’s three pins take the left half and motor B’s take the right, with each sense pin beside its own bridge.</p>
+<p>Everything else follows from that arrangement. <code>J2</code> goes bottom left and <code>J3</code> bottom right, <code>R2</code> left and <code>R3</code> right, and no motor net crosses another. On the supply side the capacitors run <code>C4</code> for <code>VINT</code> on the left, <code>C2</code> for <code>VM</code> in the middle and <code>C3</code> for <code>VCP</code> on the right, the reverse of the order they appear in on the sheet.</p>
+<p>Place the forced parts first, then lock them. <code>U1</code> goes down first, as the rest of the components depend on it. Select it, open “Position Relative To…” from the right-click “Position” submenu or with “Shift+P”, choose the grid origin as the reference point, and type 26.00 across and 21.00 down (Figure 8.26). If the dialogue offers a distance and an angle instead, clear the “Use polar coordinates” checkbox below the fields. Set the rotation to 90° in the footprint’s properties, then lock the part with “L”.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-position-relative-to.png" style="width:85.0%" /></p>
+<p>Figure 8.26: <code>U1</code> placed by typing instead of by dragging. For the reference location option, opt for “Use Grid Origin”. With that set, the two offsets are counted from the top-left corner of the board and not from the corner of the sheet. Set “X” to 26 and “Y” to 21. Leave “Use polar coordinates” clear at the bottom.</p>
+<p>Every other part on the board goes down the same way, by typing. These are the numbers, all measured across and down from the grid origin on the top-left corner:</p>
+<table>
+<thead>
+<tr>
+<th>Ref</th>
+<th>X</th>
+<th>Y</th>
+<th>Rotation</th>
+<th></th>
+<th>Ref</th>
+<th>X</th>
+<th>Y</th>
+<th>Rotation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>U1</code></td>
+<td>26.00</td>
+<td>21.00</td>
+<td>90°</td>
+<td></td>
+<td><code>J1</code></td>
+<td>16.60</td>
+<td>6.00</td>
+<td>180°</td>
+</tr>
+<tr>
+<td><code>C2</code></td>
+<td>26.25</td>
+<td>15.20</td>
+<td>180°</td>
+<td></td>
+<td><code>Q1</code></td>
+<td>26.50</td>
+<td>5.50</td>
+<td>180°</td>
+</tr>
+<tr>
+<td><code>C3</code></td>
+<td>30.00</td>
+<td>15.50</td>
+<td>0°</td>
+<td></td>
+<td><code>R4</code></td>
+<td>26.25</td>
+<td>12.00</td>
+<td>180°</td>
+</tr>
+<tr>
+<td><code>C4</code></td>
+<td>22.50</td>
+<td>15.50</td>
+<td>0°</td>
+<td></td>
+<td><code>C1</code></td>
+<td>36.90</td>
+<td>6.00</td>
+<td>0°</td>
+</tr>
+<tr>
+<td><code>R2</code></td>
+<td>22.40</td>
+<td>27.25</td>
+<td>180°</td>
+<td></td>
+<td><code>D1</code></td>
+<td>39.75</td>
+<td>12.00</td>
+<td>180°</td>
+</tr>
+<tr>
+<td><code>R3</code></td>
+<td>29.50</td>
+<td>27.25</td>
+<td>0°</td>
+<td></td>
+<td><code>R5</code></td>
+<td>36.25</td>
+<td>12.00</td>
+<td>0°</td>
+</tr>
+<tr>
+<td><code>J2</code></td>
+<td>16.50</td>
+<td>40.00</td>
+<td>0°</td>
+<td></td>
+<td><code>R1</code></td>
+<td>49.50</td>
+<td>28.50</td>
+<td>270°</td>
+</tr>
+<tr>
+<td><code>J3</code></td>
+<td>30.50</td>
+<td>40.00</td>
+<td>0°</td>
+<td></td>
+<td><code>J4</code></td>
+<td>45.91</td>
+<td>32.89</td>
+<td>180°</td>
+</tr>
+<tr>
+<td><code>H1</code></td>
+<td>4.00</td>
+<td>44.00</td>
+<td>0°</td>
+<td></td>
+<td><code>H3</code></td>
+<td>4.00</td>
+<td>4.00</td>
+<td>0°</td>
+</tr>
+<tr>
+<td><code>H2</code></td>
+<td>48.00</td>
+<td>44.00</td>
+<td>0°</td>
+<td></td>
+<td><code>H4</code></td>
+<td>48.00</td>
+<td>4.00</td>
+<td>0°</td>
+</tr>
+</tbody>
+</table>
+<p>Work down the order the table is grouped in. <code>U1</code> first, then the three bypass capacitors and the two sense resistors against their pins, then the two motor terminals, and only then the shared parts in the right-hand column. Each group depends on the one before it, and the first two groups have no freedom at all.</p>
+<p>Many of these positions are not where I first put the part. They are where the part finished, after working on the routing, and adjusting component placement accordingly. I have given you the finished figure instead of the first draft so that you type each part once. In the routing section I explain which footprints I had to move and why. It is also why one or two of the placement screenshots that follow do not quite agree with the table (I took them before I drew the copper).</p>
+<p>You may be wondering how close to place the capacitors. The bypass capacitors and the sense resistors are the parts where distance matters. These are the distances a 0.65 mm-pitch package leaves once the pads, the courtyards and the escape routes are accounted for, measured from each part’s centre to the pin it serves:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Pin it serves</th>
+<th>Distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C2</code></td>
+<td><code>VM</code></td>
+<td>2.90 mm</td>
+</tr>
+<tr>
+<td><code>C4</code></td>
+<td><code>VINT</code></td>
+<td>3.62 mm</td>
+</tr>
+<tr>
+<td><code>C3</code></td>
+<td><code>VCP</code></td>
+<td>3.99 mm</td>
+</tr>
+<tr>
+<td><code>R3</code></td>
+<td><code>BISEN</code></td>
+<td>4.20 mm</td>
+</tr>
+<tr>
+<td><code>R2</code></td>
+<td><code>AISEN</code></td>
+<td>4.26 mm</td>
+</tr>
+</tbody>
+</table>
+<p>With the block placed, the board looks like Figure 8.27.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-driver-block-placed.png" style="width:85.0%" /></p>
+<p>Figure 8.27: The driver stage placed and locked, with everything else still out in the cluster. <code>U1</code> sits at 90°, so its four supply pins run along the top of the body with <code>C4</code>, <code>C2</code> and <code>C3</code> in a row above them, and its bridge and sense pins run along the bottom with <code>R2</code> and <code>R3</code> beneath and the two motor terminals <code>J2</code> and <code>J3</code> on the board edge below that. No motor net has to cross the chip to reach where it is going.</p>
+<p>A footprint’s anchor is not its centre. KiCad writes a footprint’s position at its ‘anchor’, and library convention puts the anchor at pin 1 instead of in the middle of the body. For a 0603 resistor the two are the same point. For the following four footprints, here’s where the anchor sits:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Footprint</th>
+<th>Where the anchor sits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TerminalBlock_Phoenix_MKDS-1,5-2-5.08</code></td>
+<td>3.04 mm from the left edge, which is 2.55 mm left of centre</td>
+</tr>
+<tr>
+<td><code>PinHeader_1x08_P2.54mm_Vertical</code></td>
+<td>at pin 1, one <strong>end</strong> of a 21.3 mm part</td>
+</tr>
+<tr>
+<td><code>CP_Radial_D6.3mm_P2.50mm</code></td>
+<td>at the negative lead, 1.25 mm left of centre</td>
+</tr>
+<tr>
+<td><code>TO-252-2</code></td>
+<td>0.84 mm right of the body centre</td>
+</tr>
+</tbody>
+</table>
+<p>None of this has to be taken on trust, because KiCad draws the anchor on the canvas. Tick “Footprint Anchors” in the Objects tab of the appearance panel and every footprint shows a small cross at the point KiCad calls its position, sitting wherever the library put it rather than in the middle of the body (Figure 8.28).</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-anchor.png" style="width:85.0%" /></p>
+<p>Figure 8.28: The anchor, made visible. This is <code>J1</code> close up, with <code>GND</code> on pad 2 at the left and <code>VM_IN</code> on pad 1 at the right. The small cross inside pad 1’s hole (❶) is the anchor, and it is the one point on this footprint that the placement table’s 16.60 and 6.00 actually put anywhere. The dimension at ❷ measures 3.04 mm from that cross out to the courtyard edge, which is the first row of the table above. It runs to the right here rather than the left because <code>J1</code> sits at 180°, and that turns the offset end for end along with the part.</p>
+<p>The eight-pin header needs more care than the rest. If you place it at a position you think of as its middle, then half the part hangs off the board, which is what the first pass at this layout did. About 10 mm of the header ended up past the edge. The anchor is also why <code>J4</code> is rotated 180° in the table. The footprint’s pins run in the +Y direction from pin 1, and this board needs pin 1 at the bottom with the pins running up the right-hand edge.</p>
+<p>Now let’s look at the screw terminal. The Phoenix terminal block is not symmetrical about its pad row. Its body runs 5.2 mm to one side and 4.6 mm to the other, and the wire entry is on the deeper side. <code>J2</code> and <code>J3</code> sit on the bottom edge at 0°, so their wire entry already faces off the board and a screwdriver reaches them from outside. <code>J1</code> sits on the top edge, and is rotated by 180° so its wire entry faces out.</p>
+<p>Use the 3D viewer to see what the board with the user-accessible components looks like now (Figure 8.29). Ensure that the screw terminals are accessible from the outside of the board.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-3D-view-terminal-blocks.png" style="width:85.0%" /></p>
+<p>Figure 8.29: The placement in the 3D viewer, is very helpful for finding mechanical mistakes, like an incorrectly placed screw terminal. <code>J2</code> and <code>J3</code>, both at 0°, turn their wire openings towards you and off the bottom edge of the board. <code>J1</code>, at 180°, turns its blank back towards you, so its opening faces the top edge and a screwdriver reaches it just as easily.</p>
+<p>The mounting holes should go 4 mm in from each corner. The <code>MountingHole_3.2mm_M3</code> footprint carries a 6.9 mm courtyard. At 3 mm in from the corner that courtyard hangs 0.45 mm off the board, and only 1.4 mm of fibreglass separates the hole from the board edge. At 4 mm the courtyard is fully on the board and the material between hole and edge goes to 2.4 mm, which provides enough structural strength to survive a screw being tightened in a hurry.</p>
+<p>With the shared parts placed, the board is complete as far as placement is concerned (Figure 8.30). Motor wiring leaves the bottom edge, supply wiring leaves the top edge, and signal wiring leaves the right edge.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-all-parts-placed.png" style="width:100.0%" /></p>
+<p>Figure 8.30: Every part placed, and the board ready for copper. Supply arrives at <code>J1</code> on the top edge and passes through <code>Q1</code>, its gate resistor <code>R4</code> and the bulk capacitor <code>C1</code>. The driver stage holds the middle. The two motor terminals sit on the bottom edge. <code>D1</code>, <code>R5</code> and <code>R1</code> run down the right in one column with the control header <code>J4</code> outboard of them on the edge itself. The four mounting holes are 4 mm in from their corners. I took this screenshot just before I started the routing.</p>
+<p>Eight of these parts, <code>U1</code>, <code>C2</code>, <code>C3</code>, <code>C4</code>, <code>R2</code>, <code>R3</code>, <code>J2</code> and <code>J3</code>, are the driver stage, which we will reuse in Chapter 9. There, we’ll capture these parts as a design block and stamp out a second copy, so the block has to be a fixed, recorded piece of geometry. Placed as the table says, the stage measures 25.17 mm by 30.88 mm, so two of them side by side need 50.34 mm of board. In Chapter 9, we’ll need to change the size of the long side to accommodate the additional stage.</p>
+<p>Always double-check the placement before fixing it. Just as the schematic half shipped <code>tools/checknet.py</code>, the project ships <code>tools/checkplacement.py</code>. It is a standalone Python script, not a part of KiCad and not a user of KiCad’s API. It opens the board file and the footprint files as text and does its own arithmetic. What it knows about this board is the two tables you have just typed from. It then reads each part’s real footprint file from the library, transforms that footprint’s courtyard and pads through the placement exactly as KiCad would, and compares the result against those expected values. Close KiCad first, then run:</p>
+<pre><code>python3 tools/checkplacement.py --board ch08-drv8833.kicad_pcb \
+    --outline --fit --overlap --proximity</code></pre>
+<p>The script performs four checks. These tests cannot be done by eye, and doing them by hand would be tedious. <code>--outline</code> confirms the board is 52 by 48 with 2 mm corners and that the grid origin is on the corner and not merely near it. <code>--fit</code> confirms every courtyard is inside the outline and every copper pad is at least 0.5 mm from the edge. <code>--overlap</code> confirms no two courtyards intersect. And <code>--proximity</code> confirms the five distances in the table above, so that a later tidy-up cannot push a bypass capacitor away from the pin it was placed for. Writing tools of this kind is something you will take up in Volume 3, which covers KiCad’s Python capabilities, including the API. Incidentally, the <code>checkplacement.py</code> script does not use the KiCad API.</p>
+<p>At this point, the placement is done, and the thermal via field under <code>U1</code> came along with the footprint you drew in Chapter 2, already in place. That field has no copper to land on yet, because we have not yet done the ground pour. Before the ground pour, we will draw the tracks.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>The grid origin is the zero point that the grid is laid out from. Move it, and every grid dot moves with it. It is also the reference that “Position Relative To…” counts typed positions from. The page origin is the other, fixed zero, at the sheet’s top-left corner, and is what the coordinate readout measures from until you change it. Chapter 7 explains the four origins KiCad keeps, at Figure 7.32.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

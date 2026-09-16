@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LED Matrix - Schematic — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">LED Matrix - Schematic</h1>
+<h2 id="sec:c07-setup">Schematic: Setup</h2>
+<p><strong>Step 1, create the project.</strong> Create a new project, give it a name without spaces, and open the Schematic Editor onto its blank sheet. Set the page to A3 in Page Settings and fill in the title block, because this board will not fit comfortably on A4. Add the project’s <code>klp5e-ch07</code> symbol and footprint libraries to this project’s library tables while the sheet is still empty, so that the matrix is waiting in the chooser when you reach for it.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c07-setup" role="link" tabindex="0">Schematic: Setup</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-first-cell" role="link" tabindex="0">Building the First Cell</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-design-block" role="link" tabindex="0">Capturing the Cell as a Design Block</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-mcu" role="link" tabindex="0">MCU, Power, and Controls</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-stamping" role="link" tabindex="0">Stamping Out the Other Three</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-erc" role="link" tabindex="0">Annotate, Associate, and ERC</a>
+    </li>
+  </ul>
+</details>
+
+<p>Next, set up the net classes before there is anything on the sheet to apply them to. Open Schematic Setup, go to the Net Classes page, and build two classes (Figure 7.8).</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-netclasses.png" style="width:85.0%" /></p>
+<p>Figure 7.8: The Net Classes page with both classes defined. The upper table carries the classes themselves, and the <code>Power</code> row has its graphic columns filled in rather than left blank: a wire thickness of 0.254 mm, a deep violet colour swatch, and a line style set explicitly to Solid. The lower panel is where nets are attached to a class by pattern, and the panel on the right previews what the selected pattern currently matches, which here is the single net <code>+5V</code>.</p>
+<p>The <code>Power</code> nets carry the wide copper with a 1.00 mm track width, 0.30 mm clearance, and 0.80 mm vias with 0.40 mm drills. <code>Default</code> keeps the 0.25 mm track width you routed logic at in Chapters 3 and 4. Assign <code>+5V</code>, <code>GND</code> and <code>VBUS</code> to <code>Power</code> using the assignment patterns <code>*+5V</code>, <code>*GND</code> and <code>*VBUS</code>. <code>VBUS</code> inherits the same copper as <code>+5V</code> because it is the same current: it is the length of rail between the receptacle and the load switch, upstream of everything the switch controls. All three come from power symbols, so they arrive at the matcher as plain names without a sheet path in front of them, and the leading wildcard costs nothing while making the pattern robust if you later push the circuit down into a sub-sheet.</p>
+<p>To make the power nets easy to see in the schematic, fill in the graphic columns on the <code>Power</code> row as well. I made mine a deep violet at 10 mil (0.254 mm, which is what the dialogue displays), with the line style left explicitly on Solid.</p>
+<p>If what you see on your screen disagrees with mine in the book, check Preferences → Schematic Editor → Display Options. Here you’ll find a setting called <strong>Highlight netclass colours</strong>. With it switched on, the wire keeps the theme’s ordinary green and the net class colour is drawn as a halo around it instead of replacing it. It is switched off in the figures in this chapter, which is why the wires themselves are violet. If yours come out green with a violet glow, that setting is the reason, and either behaviour is fine as long as you know which one you are looking at.</p>
+<p>Finally, it is worth remembering that a net class track width is the width KiCad routes at by default, not a limit it enforces. Nothing stops you from putting a 0.2 mm track on the <code>+5V</code> net. The project closes that gap with a custom design rule, in the form the capstone uses:</p>
+<pre><code>(rule &quot;Power minimum width&quot;
+    (constraint track_width (min 0.8mm) (opt 1.0mm) (max 2.0mm))
+    (condition &quot;A.hasNetclass(&#39;Power&#39;)&quot;)
+)</code></pre>
+<p>That rule does not live in Schematic Setup with the net classes. It is typed into the board’s own Board Setup, on the “Custom Rules” page, and it will wait there until you reach the layout half of the chapter (Figure 7.9). With it in the project, a power track that is too thin will trigger a design rules violation rather than passing quietly.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-custom-drc-rule.png" style="width:85.0%" /></p>
+<p>Figure 7.9: The same rule entered on the “Custom Rules” page of Board Setup, under “Design Rules” in the left-hand tree. The editor checks the syntax as you type and reports “No errors found.” below the text, which is worth watching for, because a rule that will not parse is silently not applied. Note what the condition says: it selects by net class rather than by net name, so the rule keeps working when you add another power net later, as long as you assign it to <code>Power</code>.</p>
+<h2 id="sec:c07-first-cell">Building the First Cell</h2>
+<p>Now, we will draw the first design block which makes up one cell.</p>
+<p><strong>Step 2, place the symbols.</strong> Five symbols make a cell: the <code>MAX7219</code> driver, the <code>LED_Matrix_TA08-81GWA</code> from the book’s library, a resistor for <code>RSET</code>, and two capacitors for decoupling. Place the driver first and then the rest off it, with the matrix to its right so that the driver’s outputs face the matrix’s inputs, the resistor above and to the left, and the two capacitors to the left with room for their power symbols above and below (Figure 7.10).</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block.png" style="width:85.0%" /></p>
+<p>Figure 7.10: The five symbols of the first cell, placed and nothing else. No wires, no values, and every designator still a question mark: <code>U?</code>, <code>DS?</code>, <code>R?</code> and two <code>C?</code>. The arrangement is doing real work even at this stage. The driver’s sixteen outputs on its right face the matrix’s sixteen inputs on its left, in the same order, which is what turns the wiring step into sixteen straight lines instead of a knot.</p>
+<p><strong>Step 3, annotate.</strong> Give the five parts their reference designators, either by letting auto-annotation hand them out as you place, or with the Annotate Schematic tool afterwards (Figure 7.11). You should end up with <code>U1</code>, <code>DS1</code>, <code>R1</code>, <code>C1</code> and <code>C2</code>, and no question marks left anywhere.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-annotated.png" style="width:85.0%" /></p>
+<p>Figure 7.11: The same five symbols after annotation. <code>U?</code> has become <code>U1</code>, <code>DS?</code> has become <code>DS1</code>, and the passives are now <code>R1</code>, <code>C1</code> and <code>C2</code>. Their values are still the generic <code>R</code> and <code>C</code> that the symbols shipped with, because annotating a part says which one it is, not what it is. That is the next step.</p>
+<p><strong>Step 4, set the values.</strong> Three values to set, and each one is a decision rather than a formality (Figure 7.12):</p>
+<ul>
+<li><strong><code>R1</code>: <code>10k</code>.</strong> This is <code>RSET</code>, and it is the resistor that fixes the 40 mA per-segment ceiling the whole power budget was built on. The datasheet characterises the part at 9.53 kΩ; 10 kΩ is the nearest value everyone stocks and lands a little under 40 mA, which is the safe direction to miss in.</li>
+<li><strong><code>C1</code>: <code>100n</code>.</strong> The small ceramic that shorts the fast switching noise to ground close to the chip. A multiplexed driver supplies 320 mA from one digit to the next several thousand times a second, so this is not an optional garnish.</li>
+<li><strong><code>C2</code>: <code>10u</code>.</strong> The bulk reservoir that supplies those bursts locally, so that they are not drawn down the length of the board every time a digit changes.</li>
+</ul>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-valued.png" style="width:85.0%" /></p>
+<p>Figure 7.12: The cell with its three values set. <code>R1</code> now reads <code>10k</code>, <code>C1</code> reads <code>100n</code> and <code>C2</code> reads <code>10u</code>, in place of the generic <code>R</code> and <code>C</code> of the previous figure. Everything else on the canvas is exactly where it was.</p>
+<p><strong>Step 5, wire and label.</strong> The driver connects to the matrix through sixteen nets, and the choice of matrix symbol makes this step easy. The matrix symbol’s pins are ordered to match the driver’s right-hand side, so the sixteen connections are sixteen straight horizontal wires, drawn one under the next, with nothing crossing anything (Figure 7.13). If you find yourself drawing a diagonal or routing a wire around the outside of a symbol, stop and check which pin you are on, because at this point in the board a mistake is easy to fix, but if you only notice it later, the effort will be much greater.</p>
+<p>Then, wire the power and the control lines:</p>
+<ul>
+<li><code>V+</code> on pin 19 goes to <code>+5V</code>, and <strong>both</strong> ground pins, 4 and 9, go to <code>GND</code>. The MAX7219 has two ground pins and they are not alternatives; leaving one unconnected gives you a chip that half works in ways that are unpleasant to diagnose.</li>
+<li><code>ISET</code> on pin 18 goes through <code>R1</code> to <code>+5V</code>.</li>
+<li>Each capacitor sits between <code>+5V</code> and <code>GND</code> with its own pair of power symbols, right beside the driver it serves.</li>
+<li><code>CLK</code> and <code>LOAD</code> get labels of those names, because they are shared by all four drivers.</li>
+<li><code>DIN</code> and <code>DOUT</code> get no labels at all. Leave them as bare pins. This matters enormously and I will explain why in the next section, but the short version is that a label here would eventually short all four drivers together because these nets are used for the communication between the cells.</li>
+</ul>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-wired.png" style="width:85.0%" /></p>
+<p>Figure 7.13: The first cell, fully wired. The sixteen driver-to-matrix connections run as sixteen straight horizontal lines with nothing crossing anything. <code>CLK</code> and <code>LOAD</code> arrive on the left as labels, because those two signals are shared. <code>DIN</code> and <code>DOUT</code> at the bottom of the driver are still bare pins, drawn with the small open circle that means nothing is attached, and that is deliberate. The power wiring is the part to look at, though: every <code>+5V</code> and <code>GND</code> connection is violet and noticeably heavier than the green logic around it, without you having touched a single wire’s properties.</p>
+<p>This is the figure where the setup section shows its result. Back at step 1 you filled in a colour and a width for a class of nets that did not exist yet. Here, the first violet rail appears on the editor when you draw it, and from now on you will know whether a net belongs to the power class just by looking at the colour of its line.</p>
+<h2 id="sec:c07-design-block">Capturing the Cell as a Design Block</h2>
+<p>A design block has to live in a library, exactly as a symbol or a footprint does, so make one before you save anything. Open the Design Blocks panel, right-click anywhere in its library tree, and choose “New Library…” (Figure 7.14). I called mine <code>klp5e-ch07-blocks</code> and kept it with the project, because this block is specific to this board. A block you expect to reuse across projects would go into a library of its own, in the same way that Chapter 2’s footprint went into a global one.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-new-library.png" style="width:65.0%" /></p>
+<p>Figure 7.14: Creating the library from the Design Blocks panel’s context menu. “New Library…” is the entry to choose. The two libraries already listed behind the menu are ones I had from earlier work, and a fresh installation will show fewer, or none at all.</p>
+<p>With the library in place, select the whole cell, all five symbols with their wires, labels and power symbols, and save it as a design block. Give it a name that describes it, <code>MAX7219-Cell</code>, and a description. Once it is saved it will appear in the Design Blocks panel alongside the symbol and footprint libraries you are used to (Figure 7.15 and Figure 7.16).</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-save-selection-as-block.png" style="width:85.0%" /></p>
+<p>Figure 7.15: Saving the selection. The whole cell is selected on the canvas (❶), the destination library <code>klp5e-ch07-blocks</code> is highlighted in the panel (❷), and the context menu offers two ways to make a block (❸). “Save Selection as Design Block…” is the one to use here, because you want the five symbols you selected rather than the entire sheet. Note what is inside the selection box: the wires, the labels and the power symbols are all in it, not just the parts.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-cell-design-block-available.png" style="width:85.0%" /></p>
+<p>Figure 7.16: The saved block, ready to use. <code>MAX7219-Cell</code> now sits inside <code>klp5e-ch07-blocks</code> in the panel (❶), the description you gave it is shown below the list (❷), and the preview at the bottom shows the cell exactly as it was captured (❸). The description helps you capture the reason for capturing this block, and any other details that will be useful months or years later. Below the preview, leave “Place as group” ticked and “Keep annotations” clear, so that each copy arrives as one movable unit carrying question marks rather than duplicate designators.</p>
+<p>We will use the design block soon.</p>
+<p>An important characteristic of design blocks to remember is that <strong>a design block reproduces the labels it captured.</strong> Any net label inside the block is copied verbatim into every stamped instance, which means every instance ends up on the same net. For <code>CLK</code> and <code>LOAD</code> that is what you want, because all four drivers do share those two signals, and the block having them saves you drawing them four times. For <code>DIN</code> and <code>DOUT</code>, not so. Four copies of a block containing a label called <code>DIN</code> gives you four drivers with their data inputs wired together, and four copies of a <code>DOUT</code> label ties every output to every input. The chain would collapse into a single net, all four chips would be driven in parallel, and the schematic would look correct while describing a circuit that does not work. That is why <code>DIN</code> and <code>DOUT</code> were left as bare pins in the last section, and why the links between cells get their own unique names after the stamping rather than before it.</p>
+<h2 id="sec:c07-mcu">MCU, Power, and Controls</h2>
+<p>Before making copies, finish the parts of the board that exist only once, so that you can prove one channel works before you multiply it.</p>
+<p><strong>Steps 2 to 4 again, for the single parts.</strong> Place and annotate the Arduino Nano, the USB-C receptacle, the AO3401A, the SPDT slide switch, the two push buttons and the six resistors that go with them, then set their values (Figure 7.17): <code>5.1k</code> for <code>R7</code> and <code>R8</code>, <code>100k</code> for <code>R9</code>, <code>10k</code> for <code>R10</code>, and <code>10k</code> for the buttons’ pull-ups <code>R5</code> and <code>R6</code>.</p>
+<p>Wire the power input as described in the power section, in three steps:</p>
+<ol type="1">
+<li><strong>The receptacle.</strong> <code>J1</code>’s two <code>VBUS</code> contacts tie together and become the <code>VBUS</code> net. Its two <code>GND</code> contacts and its shield stake go to <code>GND</code>. <code>CC1</code> and <code>CC2</code> each reach <code>GND</code> through their own 5.1 kΩ resistor, <code>R7</code> and <code>R8</code>.</li>
+<li><strong>The load switch.</strong> <code>VBUS</code> goes to <code>Q1</code>’s source. <code>Q1</code>’s drain becomes the <code>+5V</code> rail that feeds everything else on the board. <code>R9</code> bridges gate to source, and <code>R10</code> runs from the gate to <code>SW1</code>’s common pin, which is pin 2 on both the symbol and the real part.</li>
+<li><strong>The switch.</strong> One of <code>SW1</code>’s two throw pins, pin 1, goes to <code>GND</code>. The other throw, pin 3, is left unconnected, deliberately, and you will tell KiCad so with a no-connect flag at the ERC step rather than wiring it to something to keep the checker quiet. Slide the switch one way and the common meets <code>GND</code>, which pulls the gate down through <code>R10</code> and turns the rail on. Slide it the other way and the common meets nothing, so <code>R9</code> holds the gate at <code>VBUS</code> and the rail is off.</li>
+</ol>
+<p>One thing about <code>SW1</code> is worth settling now to prevent confusion later. The symbol is a three-pin <code>SW_SPDT</code>, but the footprint you will assign in step 6 is the six-pad <code>SW_CK_JS202011AQN_DPDT_Angled</code>, because the C&amp;K part that fits this board is a two-pole switch. This board needs one pole, so the second pole’s three pads sit on the board with nothing on them. That is a deliberate choice rather than an oversight. The spare pads cost nothing, they raise no violation, and the part is the one you can actually buy. Order the DPDT part, not an SPDT one, or it will not fit the land pattern.</p>
+<p>Each button ties its Nano pin to ground when pressed, with a 10 kΩ pull-up holding that pin high the rest of the time.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-added-power-mcu.png" style="width:85.0%" /></p>
+<p>Figure 7.17: The parts that exist only once, placed and wired, with cell 1 visible at the top right for scale. The power input runs along the bottom: <code>J1</code> with <code>R7</code> and <code>R8</code> taking its two <code>CC</code> pins to ground, then <code>R9</code>, <code>R10</code> and <code>SW1</code> around <code>Q1</code>. Trace the load switch and you can see the point of it. <code>VBUS</code> arrives at <code>Q1</code>’s source and leaves its drain as <code>+5V</code>, both violet, while the only thing <code>SW1</code> touches is the gate side of <code>R10</code> in ordinary green. The 1.3 A never goes near the slide switch.</p>
+<p><strong>Step 5, wire the first channel.</strong> Connect the Nano to cell 1 (Figure 7.18). <code>CLK</code> on D13 and <code>LOAD</code> on D10 attach to the labels you already placed in the cell. <code>DIN</code> on D11 goes to <code>U1</code>’s <code>DIN</code> pin, and this is the first link of a chain you will extend later, so give it its own name, <code>DIN1</code>, rather than a generic one. The buttons get names too: <code>MODE</code> on D2 and <code>SELECT</code> on D3.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-one-channel-complete-wiring.png" style="width:85.0%" /></p>
+<p>Figure 7.18: One complete channel. <code>D11</code> on the Nano carries the label <code>DIN1</code>, and the same label sits on <code>U1</code>’s <code>DIN</code> pin at the top right, so the two are one net without a wire running between them. <code>LOAD</code> on <code>D10</code> and <code>CLK</code> on <code>D13</code> reach the cell the same way. This is a whole signal path, from a microcontroller pin to a driver pin, and it works before anything has been copied.</p>
+<p>Compare this figure with the previous one, and you will see that several parts have moved. The buttons and the load switch group are not where they were. Do not be surprised when that happens in your own sheet, and do not try to match my arrangement figure for figure. A schematic gets rearranged constantly as it fills up. What a symbol connects to is what matters, and where it sits is a matter of legibility, which is a judgement you keep revising.</p>
+<p>You now have one cell that is completely wired, from a microcontroller pin to a matrix pin, before you have made a single copy of anything.</p>
+<h2 id="sec:c07-stamping">Stamping Out the Other Three</h2>
+<p>Place the <code>MAX7219-Cell</code> block from the Design Blocks panel three more times (Figure 7.19), arranging the four cells in a 2×2 grid with the cell you already wired in the top left. Space them evenly, and leave a clear margin between them. Each cell carries power symbols above and below its capacitors, and if two cells overlap by even a small amount you can land one cell’s <code>GND</code> symbol on the next cell’s <code>+5V</code> symbol and short the supply to ground across the whole board.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-four-channel-complete-wiring.png" style="width:100.0%" /></p>
+<p>Figure 7.19: Four cells on the sheet, three of them placed in about as many seconds. Only the top-left cell reads <code>U1</code>, <code>DS1</code>, <code>R1</code>, <code>C1</code> and <code>C2</code>. The other three carry <code>U?</code>, <code>DS?</code>, <code>R?</code> and <code>C?</code>, because a stamped copy has no way of knowing which one it is until the whole sheet is annotated. Look at what did come across intact: every wire, every power symbol, and the <code>CLK</code> and <code>LOAD</code> labels. That is the whole of the previous section’s drawing, reproduced three times over, which is work you didn’t have to repeat.</p>
+<p><strong>Extend the cascade.</strong> With the copies placed, link them into a chain that runs top left to top right, top right to bottom left, and bottom left to bottom right. Every hop goes from one cell’s <code>DOUT</code> to the next cell’s <code>DIN</code>, and each gets its own label, <code>LINK1</code>, <code>LINK2</code> and <code>LINK3</code> (Figure 7.20). We now have three uniquely named nets, one per gap, which make this a chain rather than a bus. The copies still read <code>U?</code> at this point, which is why the chain is described by position; the annotation pass in the next section turns those four positions into <code>U1</code> through <code>U4</code> in that same order. Use labels rather than wires for these links, which keeps the schematic tidy.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-four-channel-cascade.png" style="width:100.0%" /></p>
+<p>Figure 7.20: The cascade, drawn as three pairs of labels rather than three long wires across the sheet. <code>LINK1</code> leaves the first cell’s <code>DOUT</code> (❶) and arrives at the second cell’s <code>DIN</code> (❷). <code>LINK2</code> does the same between the second and third (❸ and ❹), and <code>LINK3</code> between the third and fourth (❺ and ❻). Each name is used exactly twice, once at each end of one hop, which is what makes this a chain of four drivers rather than one net with four chips hanging off it. The last cell’s <code>DOUT</code> is left bare, because nothing follows it.</p>
+<p>One thing not to do yet is run the ERC. Until the copies’ <code>U?</code>, <code>DS?</code>, <code>R?</code> and <code>C?</code> designators are made unique, KiCad cannot tell three components from one component mentioned three times, and it will tell you so, with a banner warning that the results are incomplete and dozens of errors reporting correctly drawn wires as not connected to anything.</p>
+<h2 id="sec:c07-erc">Annotate, Associate, and ERC</h2>
+<p><strong>Step 3, again.</strong> Run the Annotate Schematic tool over the whole sheet, ordering the designators by position so that the cell in the top left is <code>U1</code> and the numbering follows the layout rather than the order in which you happened to stamp things (Figure 7.21). The three copies pick up <code>U2</code>, <code>U3</code> and <code>U4</code>, their matrices become <code>DS2</code> to <code>DS4</code>, and the capacitors run from <code>C1</code> through <code>C8</code>.</p>
+<p>Now run the ERC. This is the first check on the complete sheet, and it comes back with a long list of violations. Most of them are the Nano’s unused pins, and the rest are the <code>+5V</code> and <code>GND</code> rails, which carry no <code>PWR_FLAG</code> yet. Every one of them describes something you have not done rather than something you did wrong, which is how to read a violation list. It reports the state of the work as much as it reports genuine errors.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-four-channel-annotated.png" style="width:100.0%" /></p>
+<p>Figure 7.21: The sheet after re-annotation, with no question mark left anywhere. The four drivers are <code>U1</code> to <code>U4</code>, their matrices <code>DS1</code> to <code>DS4</code>, the current-setting resistors <code>R1</code> to <code>R4</code>, and the decoupling pairs <code>C1</code> through <code>C8</code>. Because the annotation was ordered by position, <code>U1</code> is the top-left cell and the numbering follows the reading order of the sheet, which is also the order in which <code>LINK1</code>, <code>LINK2</code> and <code>LINK3</code> pass the data along.</p>
+<p><strong>Step 6, assign footprints.</strong> Open the Footprint Assignment tool and pair each symbol with its physical part (Figure 7.22). The matrices take the footprint from the book’s library; everything else is standard:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Footprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DS1</code>–<code>DS4</code></td>
+<td><code>klp5e-ch07:LED_Matrix_TA08-81_20mm_8x8</code></td>
+</tr>
+<tr>
+<td><code>U1</code>–<code>U4</code></td>
+<td><code>Package_SO:SOIC-24W_7.5x15.4mm_P1.27mm</code></td>
+</tr>
+<tr>
+<td><code>R1</code>–<code>R10</code></td>
+<td><code>Resistor_SMD:R_0603_1608Metric</code></td>
+</tr>
+<tr>
+<td><code>C1</code>, <code>C3</code>, <code>C5</code>, <code>C7</code> (100n)</td>
+<td><code>Capacitor_SMD:C_0603_1608Metric</code></td>
+</tr>
+<tr>
+<td><code>C2</code>, <code>C4</code>, <code>C6</code>, <code>C8</code> (10u)</td>
+<td><code>Capacitor_SMD:C_0805_2012Metric</code></td>
+</tr>
+<tr>
+<td><code>A1</code></td>
+<td><code>Module:Arduino_Nano</code></td>
+</tr>
+<tr>
+<td><code>J1</code></td>
+<td><code>Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x-0190_6P_TopMnt_Horizontal</code></td>
+</tr>
+<tr>
+<td><code>Q1</code></td>
+<td><code>Package_TO_SOT_SMD:SOT-23</code></td>
+</tr>
+<tr>
+<td><code>SW1</code></td>
+<td><code>Button_Switch_THT:SW_CK_JS202011AQN_DPDT_Angled</code></td>
+</tr>
+<tr>
+<td><code>SW2</code>, <code>SW3</code></td>
+<td><code>Button_Switch_THT:SW_PUSH_6mm</code></td>
+</tr>
+</tbody>
+</table>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-four-channel-footprints.png" style="width:100.0%" /></p>
+<p>Figure 7.22: The Footprint Assignment tool with every symbol on the sheet paired. The middle column is the table above, made real. The four highlighted <code>U1</code> to <code>U4</code> rows are the ones that cost you the most effort, because the MAX7219 arrives with no footprint assigned, so <code>SOIC-24W_7.5x15.4mm_P1.27mm</code> has to be applied four times by hand. Look at the three “Footprint Filters” buttons in the toolbar and at the status line below, which reports what the right-hand panel is currently showing: here it lists 15916 footprints, the whole library. Switch the filters on and the symbol’s own <code>SOIC*7.5x15.4mm*P1.27mm*</code> filter cuts that list down to the package you actually want.</p>
+<p><strong>Steps 7 and 8, check and hand off.</strong> Take the remaining violations down to zero (Figure 7.23). Here is how to address the various ERC issues:</p>
+<ul>
+<li>Most of what is left is the Arduino Nano’s unused pins. Put a no-connect flag on each one you genuinely are not using. A no-connect flag is a statement that you considered the pin and chose to leave it alone, which is different from having forgotten it.</li>
+<li>Add a <code>PWR_FLAG</code> to <code>GND</code>. The board’s ground arrives through a USB-C receptacle, and a connector pin is not something KiCad recognises as a power source, so it warns that the net is not driven. The flag tells it that power really does enter here. <code>VBUS</code> needs the same treatment for the same reason.</li>
+</ul>
+<p>It is always worth adding useful annotations, just like you would add comments to a program. Add text notes to the sheet recording what the board expects of its supply, and why. Mine carry four lines: that <code>J1</code> must be fed from a regulated 5 V supply rated 1.5 A or more, that four MAX7219s at <code>RSET</code> = 10k draw about 1.3 A worst case, that the Nano’s <code>5V</code> pin bypasses its onboard regulator, and that <code>A1</code>’s USB socket is for programming, with both cables free to be connected at once. The person who builds this board in the future might be you, and the schematic is where they will look first for any documentation.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-schematic-complete-zero-erc.png" style="width:85.0%" /></p>
+<p>Figure 7.23: The Electrical Rules Checker. “Violations (0)”, and zero against both Errors and Warnings. Behind the dialogue you can see what took it there: a blue cross on each of the Nano’s unused pins, and the <code>PWR_FLAG</code> symbols on the rails. Note the “Ignored Tests (4)” tab beside the violations. It is worth opening once to see which checks are switched off in this project, because a test you have disabled reports nothing whether the board is right or wrong.</p>
+<p>Now that the sheet is full, go back to Schematic Setup for one last exercise. On the Net Classes page, add a new assignment pattern and type <code>*ROW*</code> into it. The “Nets matching” panel fills with thirty-two entries, every row net on the board at once (Figure 7.24). You are not going to keep this pattern, so delete the row once you have looked at it; the value is entirely in the looking.</p>
+<p>What that list is really telling you is how much work a part’s pin names do for you. The driver-to-matrix nets were not named by you. They took their names automatically from the matrix symbol’s pins, and because those pins are called <code>COL1</code> to <code>COL8</code> and <code>ROW1</code> to <code>ROW8</code>, thirty-two of them can now be described in one line of pattern. If the symbol’s pins had been called <code>1</code> to <code>16</code>, no pattern would be able to separate the rows from the columns, and giving those thirty-two nets a class of their own would mean selecting them by hand. This is why using a well-made part is important.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-ROW.png" style="width:85.0%" /></p>
+<p>Figure 7.24: One pattern, thirty-two matching nets. The <code>*ROW*</code> row has been added below the three power patterns and left on <code>Default</code>, since the objective is to look rather than to reclassify anything. The panel on the right lists what it matched, beginning <code>Net-(DS1-ROW1)</code> and running past the edge of the dialogue: eight rows on each of four matrices, all selected by five characters of pattern.</p>
+<p>One last thing before continuing with the layout is a reminder that <strong>a clean ERC is not proof that the schematic is correct.</strong> The ERC checks that pins are connected to something reasonable. It does not check that they are connected to the right thing. On a board with this many driver-to-matrix nets, the failures that are most likely to happen are a wire that ends a fraction of a millimetre off a pin, or a row swapped with a column. Neither produces an ERC violation. The way to check that is to export the netlist and read what it says: which nets exist, and what is on them. Export it with “File” then “Export” then “Netlist…”, and leave the format on the KiCad tab. What you get is a plain text file listing every net in the design and every pin on it. There is nothing proprietary about it, and you can open it in any editor.</p>
+<p>Reading ninety-odd nets by eye is slow, error-prone work, and it is exactly the kind of work a computer should be doing. So the project files include <code>tools/checknet.py</code>, a hundred-line Python script that reads the netlist and checks it against what this board is supposed to be. This script is not part of KiCad, and it doesn’t use the KiCad API. It simply opens a text file and reads it. I did not write it by hand. Instead, I described the checks I wanted the script to perform to Claude, an AI assistant from Anthropic, and it produced the script. I then checked and confirmed its work, which is the part that matters and the reason I am willing to include it in the book.</p>
+<p>I decided to create this script because of a real defect on this board. While wiring the cascade I ran a wire horizontally from one cell’s <code>DOUT</code> to the next cell’s <code>DIN</code>. Those two pins sit at the same height on opposite sides of the chip, so the wire passed straight through the next driver’s <code>DOUT</code> pin on its way across, and the four separate links became one net. All four drivers ended up wired in parallel, listening to the same signal. The sheet looked correct, the ERC reported nothing, and the board would have gone to the fabricator that way. The netlist is what found it.</p>
+<p>Run it from the project directory:</p>
+<pre><code>python3 tools/checknet.py net.net --cell 1     # repeat for cells 2, 3 and 4
+python3 tools/checknet.py net.net --cascade 4</code></pre>
+<p>The <code>--cell</code> form asserts that a cell’s sixteen SEG and DIG nets hold exactly two pins each, the driver’s and its own matrix’s, and that both of the driver’s ground pins are tied. The <code>--cascade</code> form follows the chain, checking that each <code>DOUT</code> reaches only the next chip’s <code>DIN</code>, that <code>CLK</code> and <code>LOAD</code> reach all four drivers, and that the four <code>DIN</code> nets are still four distinct nets rather than one. That last assertion is the one that would have caught the wire above. A passing run says so:</p>
+<pre><code>  OK   cell 1: 16 SEG/DIG nets exclusive to U1&lt;-&gt;DS1, both grounds tied
+  OK   cascade: DOUT-&gt;DIN chain over 4 cells, CLK/LOAD shared, DINs distinct</code></pre>
+<p>Run with no options at all, it prints every net and the pins on it, which is worth doing once for the picture it gives you.</p>
+
+<p><img src="/assets/klp5e-vol2/ch07/ch07-ledmatrix-checknet-passing.png" style="width:100.0%" /></p>
+<p>Figure 7.25: The five checks passing on the finished project. The four <code>--cell</code> runs are the ones that prove each driver reaches its own matrix and nothing else, sixteen nets at a time; the <code>--cascade</code> run is the one that proves the chain is a chain, rather than four drivers wired in parallel and looking perfectly correct on the sheet. This is the output the schematic has to produce before the layout is worth starting.</p>
+<p>This script is written for this board alone. The MAX7219 and matrix pin numbers are typed into it, so it is not a tool you can point at your next design. What to take from this is that KiCad’s exports are plain text, so any check you can describe in words you can also write down and run. Volume 3 takes this up properly, in the part on extending KiCad with Python.</p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

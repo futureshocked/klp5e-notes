@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Four Motor Driver - Design blocks — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Four Motor Driver - Design blocks</h1>
+<h2 id="sec:c09-design-block">Capturing the driver stage as a design block</h2>
+<p>You met design blocks in Chapter 7, where one cell of the LED matrix was drawn, saved into a library, and then stamped out three more times. We will follow the same process here.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c09-design-block" role="link" tabindex="0">Capturing the driver stage as a design block</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c09-second-stage" role="link" tabindex="0">Placing the second stage</a>
+    </li>
+  </ul>
+</details>
+
+<p>We will capture the driver stage exactly as Chapter 8 left it. The driver was placed to typed coordinates, routed in copper of three different widths, and proven by a design rules check and no outstanding work. That is the more common situation in real work, because the circuit you want to reuse is nearly always one that somebody has already taken as far as a board.</p>
+<p>A design block can be saved in two forms. Saved from the schematic alone, it holds the circuit and nothing else, so every copy you stamp arrives wired but unplaced. Saved from the schematic and from the board, it holds the circuit together with the copper that implements it, so the second stage arrives placed and routed. This chapter uses the second form.</p>
+<p>Eight parts are included in the block:</p>
+<ul>
+<li><code>U1</code>, the DRV8833.</li>
+<li><code>C2</code>, <code>C3</code> and <code>C4</code>, the three bypass capacitors, each sitting over the supply pin it serves.</li>
+<li><code>R2</code> and <code>R3</code>, the two sense resistors.</li>
+<li><code>J2</code> and <code>J3</code>, the two motor terminals.</li>
+</ul>
+<p>Everything else on the board stays outside. To decide which parts should be part of the block, ask whether a second chip would need one of its own. A second DRV8833 needs its own decoupling, its own sense resistors and its own terminals, so those go in. But it does not need a second supply connector, reverse-polarity MOSFET, bulk capacitor, power indicator or control header, which is why <code>J1</code>, <code>Q1</code>, <code>C1</code>, <code>R4</code>, <code>D1</code>, <code>R5</code> and <code>J4</code> all stay where they are. The four mounting holes stay out for the same reason: they belong to the board rather than to a stage.</p>
+<p><code>R1</code> needs more thinking, because it is a resistor sitting on a net that belongs to the stage. It is the <code>nFAULT</code> pull-up, and Chapter 8 put it beside the control header rather than beside the chip on purpose. <code>nFAULT</code> is an open-drain output, which can pull its line down but never drive it up, so two chips are able to share one line and one resistor between them. If you copy <code>R1</code> into the block, then the four-motor board gets two pull-ups on one net, which halves the resistance and achieves nothing else. Chapter 8 kept it outside from the first placement so that this section would not have to take it back out.</p>
+<p><strong>Make the library before you save anything.</strong> A design block lives in a library, similarly to how a symbol or a footprint are included in libraries. Open the panel with “View”, then “Panels”, then “Design Blocks”, right-click anywhere in its library tree and choose “New Library…”. I called mine <code>klp5e-ch09-blocks</code> and added it to the project library table, which keeps this chapter’s files together with the project you copied at the start.</p>
+<p>For this block, you could consider adding the new library in the global projects table. Chapter 7’s block was one cell of one particular matrix board, useful nowhere else. But the one we are working on here is a complete DRV8833 stage, and if you ever build another board around this chip, the block is what you will want to reuse. If that is your situation, put it in a global library instead and nothing else in the section changes. Remember what Chapter 8 said about <code>${KIPRJMOD}</code> when it asked you to copy the project: a library kept with the project travels with it, but a global one does not.</p>
+<p>A design block library is a folder rather than a file, and its name carries the suffix <code>.kicad_blocks</code>. Inside it, each block is a folder of its own holding a <code>.kicad_sch</code> file and, once you have done the second half of this section, there will also be a <code>.kicad_pcb</code> file beside it. There is nothing proprietary in either of them. If you want to see what you have captured, open the folder and read them.</p>
+<p>Go ahead to capture the schematic half. Drag a selection box around the eight parts, taking in the wires, the labels and the ground symbols with them. Chapter 8’s placement was arranged to make this drag possible. The stage was drawn as one cluster on the sheet with clear space around it, and everything that exists only once was put out on the left, so that a single rectangle catches all of what should be in and none of what should not.</p>
+<p>Check the edges of that rectangle before you continue. The ground symbols on <code>R2</code>, <code>R3</code> and on <code>U1</code>’s pins 13 and 17 are inside the stage and belong in the block. <code>R1</code> and <code>J4</code> sit further off to the left. With your mouse, draw a box to enclose those items.</p>
+<p>Then right-click <code>klp5e-ch09-blocks</code> in the panel and choose “Save Selection as Design Block…”. Three fields open with it:</p>
+<ul>
+<li><strong>Name</strong>: <code>DRV8833-Stage</code>.</li>
+<li><strong>Keywords</strong>: something you will search for later, such as <code>DRV8833 h-bridge motor stage</code>.</li>
+<li><strong>Description</strong>: this is the field to spend a minute on, because it is where you record the limitation. Mine reads “One DRV8833PWP with its VM, VINT and VCP decoupling, two 0.20 Ω sense resistors and two 2-pin screw terminals. Labels are stage A’s; rename the copy after placing it.”</li>
+</ul>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-new.png" /></p>
+<p>Figure 9.2: Saving the schematic half. The selection box (1) takes in the eight parts of the stage together with their wires, their labels and their ground symbols. Right-clicking the <code>klp5e-ch09-blocks</code> library (2) opens the menu that holds the command, and “Save Selection as Design Block…” (3) is the one to use. Look at the entry directly above it while you are there. “Save Current Sheet as Design Block…” captures the whole drawing, which on this sheet would take the supply block, the header and <code>R1</code> along with the stage, and it is an easy click to make by accident.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-library.png" /></p>
+<p>Figure 9.3: The block in the library, with its description. The second sentence, “Labels are stage A’s; rename the copy after placing it”, reminding you to rename the original labels as needed. The preview at the foot of the panel is the circuit only, because we have not captured the layout yet. On the sheet behind it, the stage has acquired an outline carrying the block’s name.</p>
+<p>When saving a block, KiCad groups the selected objects and fills in the new group’s “Library link” field so that it points back at the block, in the form <code>klp5e-ch09-blocks:DRV8833-Stage</code>. The stage you have just captured is therefore a linked group on the sheet, without any further work: a group that carries a pointer back to the block it came from. That link is what makes several of the operations in the next section possible.</p>
+<p>Now capture the layout half, into the same block. Switch to the PCB Editor and open the Design Blocks panel there, which is the same panel under the same menu. Select the stage on the board. The eight footprints, every track that runs between them, any via those tracks use, and the four silkscreen labels at the motor terminals. Then right-click <code>DRV8833-Stage</code> in the panel and choose <strong>“Update Design Block from Selection”</strong>.</p>
+<p>Do not reach for “Save Selection as Design Block…” on this side. That command makes a new block, and what you would end up with is two entries in the library, one holding a circuit with no copper and one holding copper with no circuit. The layout has to go into the block that already holds the schematic, and “Update Design Block from Selection” is the command that puts it there.</p>
+<p>Let the schematic editor pick the parts for you. This is my preferred way of making sure I have selected every part that belongs to the block, and only those. Dragging a box around eight footprints on a busy board is difficult. There is a better way, that makes use of KiCad’s cross-probing feature<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>. Select the eight symbols on the schematic, and their footprints come up selected on the board beside it. The parts are then chosen for you, correctly, with no box drawn at all. What is left is to add the tracks, the vias and the labels by hand, and those you can pick off one at a time (Figure 9.4).</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-capture-layout.png" /></p>
+<p>Figure 9.4: Capturing the layout half, using cross-probing. Selecting the eight symbols on the schematic sheet (1) brings up the same eight footprints on the board (2), which is a reliable way to ensure you haven’t missed anything. The tracks, the vias and the silkscreen labels are added to that selection in the PCB editor. Then the block is right-clicked in the Design Blocks panel (3) and “Update Design Block from Selection” (4) writes the layout into the block that already holds the circuit. The description in the panel reads the same on this side as it did on the schematic side, because there is one block here and not two.</p>
+<p>Be mindful of the following:</p>
+<ol type="1">
+<li><strong>Leave the board’s pours out, and include the chip’s own zone.</strong> There are two ground zones on this board, but only one should be included in the block. The two <code>GND_1</code> pours are filled from a net that reaches every corner of the design, so they belong to the board but not the block. However, <code>U1-GND-pads_1</code> belongs in the block. This is the small, high-priority zone sitting over <code>U1</code>’s exposed pad, giving it a solid connection instead of thermal spokes. A second chip needs its own solid connection over its own exposed pad. If you leave this zone out, you will have to draw a new 6.1 by 4.0 mm rectangle by hand, in the same place.</li>
+<li><strong>The thermal vias come automatically.</strong> The twelve vias under <code>U1</code>’s exposed pad are part of the footprint you drew in Chapter 2, rather than board objects sitting on top of it, so they travel with the footprint and there is nothing to select.</li>
+<li><strong>Take the <code>U1_breakout</code> rule area with you.</strong> The second chip needs the same region for the same reason the first one does, so include it in the selection.</li>
+</ol>
+<p>That third item comes across, but not intact. Open the block’s <code>.kicad_pcb</code> after the update and <code>U1_breakout</code> is in there as a rule area with its keepout settings unchanged, so the shape you drew in Chapter 8 arrives with the second stage and does not need to be redrawn. The name is the part that does not survive. KiCad makes area names unique as it pastes them, so the second stage’s copy arrives as <code>U1_breakout_1</code>, and the condition <code>A.intersectsArea('U1_breakout')</code> in your <code>.kicad_dru</code> then covers one chip out of the two. The section on laying out two thermal fields shows what that costs on the board, and renames both areas to fix it.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-layout-detail.png" /></p>
+<p>Figure 9.5: What the selection holds. Eight footprints, the tracks and vias between them, the hatched <code>U1_breakout</code> rule area around the chip, and the four silkscreen labels at the motor terminals. The twelve thermal vias under the exposed pad are not selected because they are already part of U1.</p>
+<p>Nothing reaches the library until you click “Update Design Block from Selection”, so take as many passes over the board as you need to get the selection right. Holding “Shift” while you click or drag adds to the selection instead of starting a new one, so the cross-probed footprints, then the tracks, the vias, the four silkscreen labels and the two areas all accumulate into one selection that stays live while you work. Click the command once, when that selection is complete. It replaces the block’s layout half with whatever is selected at the moment you click, so a run made part-way through writes nothing that the final one would not write anyway, and on the version I built this board with, running it more than once also triggered a bug. The aside below explains it.</p>
+<blockquote>
+<p><strong>A bug I found here, reported, and saw fixed.</strong> “Update Design Block from Selection” writes the layout into the library, and it also groups whatever is selected, linking that new group to the block. On 10.0.5, running it again on a selection that already contained the first run’s group wrapped that group inside a new one instead of extending it. Repeat it and the groups nest, each carrying the same name; the board draws an outline for each, and the library stores the whole nest inside the block, so every stage you later stamp from it inherits the nest. Nothing anywhere reports this, because none of it is electrically wrong.</p>
+<p>Selecting the linked group on its own always worked correctly. Only a selection larger than the group triggered the fault, which is exactly what you get if you run the command, add a few more objects and run it again. I filed it against 10.0.5 as issue <a href="https://gitlab.com/kicad/code/kicad/-/issues/25368" target="_blank" rel="noopener noreferrer">#25368</a>, it was confirmed the same day, and the fix went into a nightly build a few days later, so it will have reached a stable release by the time you read this or will do soon. Check the issue to see where it stands in your version. Chapter 10, Intermediate Recipes, uses this one as the worked example in its section on reporting a KiCad bug, if you would like to see what went into the report.</p>
+<p><strong>How to undo a nest made on an older version.</strong> A nest does not unmake itself when you upgrade, and nothing is at risk in the fixing. Select the outermost group, choose “Group”, then “Ungroup”, and repeat until nothing on the stage is grouped any more; the objects themselves are untouched throughout, because a group holds references rather than copies. Then select the whole stage once and update the block a single time. Ungroup all the way down before you update, because updating from a selection that still contains a group writes that group into the library along with everything else.</p>
+</blockquote>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-library-full.png" /></p>
+<p>Figure 9.6: The block holds both halves now. The preview at the foot of the panel shows the captured layout rather than the circuit, because the panel previews whichever half belongs to the editor you are standing in. Open the same block from the schematic editor and Figure 9.3’s preview comes back.</p>
+
+<p>As you know, a design block’s two halves are saved separately. But KiCad has no way to compare them. If you capture the schematic, change something on the board, and then capture the layout, you will have a block whose circuit and whose copper describe two different stages. It will place without complaint, but KiCad will not tell you that there is a discrepancy until you discover it on your own.</p>
+<p>So capture both halves in one sitting, from a board whose design rules check is clean and whose schematic you have not modified since. That is an example of the kind of discipline you need to develop. It is also why you should capture from a finished board instead of one under development.</p>
+<p>Both halves are now grouped, and linked. Saving the schematic selection made the eight symbols a linked group on the sheet. “Update Design Block from Selection” has just done the same on the board, putting the eight footprints, the tracks between them, their vias, the four silkscreen labels, the <code>U1-GND-pads_1</code> zone and the <code>U1_breakout</code> rule area into a group of their own, with a “Library link” field reading <code>klp5e-ch09-blocks:DRV8833-Stage</code>. There is nothing left to group by hand.</p>
+<p>The link will keep the library current. If you improve the stage later, on the sheet or on the board, right-click its group and choose “Save to Linked Design Block”. That writes the improved stage into the library over the version you have just saved. Without the link, every improvement would mean another trip through “Update Design Block from Selection”, with the selection drawn correctly again each time.</p>
+<p>One caveat about which group you save from, which matters later in this chapter. This works from stage one’s board group only until the section on placing the second stage tidies that group up. After that, the copy is the instance to save from, because its group is the one holding both the footprints and the copper.</p>
+<p>The block is in the library and it holds both halves. Let’s use it.</p>
+<h2 id="sec:c09-second-stage">Placing the second stage</h2>
+<p>Placing the block is quick. Then, we’ll take a bit of time to turn that block into the second stage.</p>
+<p><strong>Place it on the sheet.</strong> Find <code>DRV8833-Stage</code> in the Design Blocks panel, and set four checkboxes below the preview before you place anything. They are given here in the order the panel prints them (Figure 9.7).</p>
+<ul>
+<li><strong>“Place repeated copies”</strong>, clear. If ticked, KiCad will give you another copy as soon as you have put the last one down, and goes on doing it until you press “Esc”. That is the right setting for a board that wants multiples of a block. In this example, we only want one copy, aside from the one already on the sheet.</li>
+<li><strong>“Place as group”</strong>, ticked. A saved layout can only be applied to a design block that is a group on the schematic and a group on the board. Therefore, an ungrouped copy would give you the circuit and leave the copper behind.</li>
+<li><strong>“Place as sheet”</strong>, clear, so that the copy you are about to make goes straight onto the sheet you are looking at. There is a real alternative behind this one, and the two paragraphs after the next figure explain what it does.</li>
+<li><strong>“Keep annotations”</strong>, clear. If you tick this box, the copy arrives carrying <code>U1</code>, <code>C2</code>, <code>C3</code>, <code>C4</code>, <code>R2</code>, <code>R3</code>, <code>J2</code> and <code>J3</code>, every one of which already belongs to the first stage. Clearing it strips those designators instead, and on the version I built this board with the eight parts arrive carrying question marks: <code>U?</code>, three <code>C?</code>, two <code>R?</code> and two <code>J?</code>. You give them numbers of their own in a few minutes, once both groups are named.</li>
+</ul>
+<p>Then double-click the block, or right-click it and choose “Place Design Block”, and click once on a clear part of the sheet.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-second-stage.png" /></p>
+<p>Figure 9.7: The block, and the four checkboxes that decide what arrives. <code>DRV8833-Stage</code> is selected in <code>klp5e-ch09-blocks</code> (1), and the preview below it is the schematic half. The four placement checkboxes (2) are set as the text describes, with only “Place as group” ticked. The arrow (3) marks where this copy went, which was a clear patch of sheet below the first stage. It does not stay there. The sheet is rearranged in the next few minutes, which is why the two stages sit side by side in Figure 9.8. In this step, we simply want to copy the block in a relatively empty space in the sheet.</p>
+<p><strong>What is “Place as sheet”?</strong> If you tick this option, the block copy will go into a hierarchical sheet of its own instead of onto the current one. This can be useful under the right conditions, but you need to understand the consequences. If you give the second stage a sheet of its own, you will need to make necessary adjustments to the net labels and utilise hierarchical sheet labels to allow connections between the nets across the two sheets.</p>
+<p>Why not do that here? Because it increases the workload without any particular benefits. A new sheet allows us to retain the existing block labels, but it adds work to the four that must be shared, as each of those then needs a hierarchical label inside the sheet and a matching sheet pin outside it. On this stage the twelve are simple text edits and the four would be new drawing, so placing the copy inline costs less. If you had a different project with the proportions in reverse, on a board that repeats one block three, four, or more times, then the sheet is the better option. Chapter 10’s multi-channel recipe works that case through.</p>
+<p>Before doing anything else, let’s tidy up. The Chapter 8 sheet was arranged for one stage, so there was a lot of free space in the sheet. With the two stages, we need to be more efficient with how we allocate the space in a single sheet.</p>
+<p>I decided to arrange the two stages side by side across the top of the sheet, and run everything that exists once along the bottom. The supply input and its protection, the bulk capacitor, the indicator, the control header, the fault pull-up and the four mounting holes. No connection changes.</p>
+<p>Both stages are groups now, but both are called <code>DRV8833-Stage</code>. That is the block’s name rather than the instance’s, and with two instances on the sheet using the same name is problematic. Select each group in turn, press “E” or right-click and choose “Properties…”, and set the Name field: <code>DRV8833-Stage-1</code> for the original and <code>DRV8833-Stage-2</code> for the copy.</p>
+<p>The “Library link” field sits directly below the name in the same dialogue, and it is not the field you are editing. Leave it alone and both groups go on pointing at <code>klp5e-ch09-blocks:DRV8833-Stage</code>, so “Apply Design Block Layout” and everything else that depends on that link keeps working. Renaming a group renames the instance, not the block it came from.</p>
+<p>The names give you a way to verify which stage you are working on. The Groups tab of the Search panel then lists the two by name with their positions, which is a quick way to confirm you have two groups instead of one group and a loose collection of parts.</p>
+<p>That dialogue has just shown you two of the three ways this chapter names a set of parts. They are easy to confuse, so here they are separated once:</p>
+<ol type="1">
+<li>The <strong>library link</strong> says which block a stage came from. It is what makes “Apply Design Block Layout” and “Save to Linked Design Block” work, and it reads the same on both stages, because both stages came from the same block.</li>
+<li>The <strong>group name</strong> tells the two instances apart, for you and for the Search panel. No design rule reads it.</li>
+<li>A <strong>component class</strong> is how you address a stage in a design rule or a variant. There is not one on this board yet. The section on laying out two thermal fields gives stage two’s eight parts a class of their own, and the section on one project, two boards is where it pays for itself.</li>
+</ol>
+<p><strong>Continue to annotate the parts of the second stage.</strong> On the version I built this board with, clearing “Keep annotations” left the eight new symbols carrying question marks rather than numbers. The aside below explains why, and how to tell whether your copy of KiCad does the same. Either way, this is the designator each of the eight should end up with:</p>
+<table>
+<thead>
+<tr>
+<th>Stage one</th>
+<th>Stage two</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>U1</code></td>
+<td><code>U2</code></td>
+<td>DRV8833PWP</td>
+</tr>
+<tr>
+<td><code>C2</code></td>
+<td><code>C5</code></td>
+<td>10 µF, <code>VM</code> bypass</td>
+</tr>
+<tr>
+<td><code>C3</code></td>
+<td><code>C6</code></td>
+<td>0.01 µF, <code>VCP</code> to <code>VM</code></td>
+</tr>
+<tr>
+<td><code>C4</code></td>
+<td><code>C7</code></td>
+<td>2.2 µF, <code>VINT</code> to ground</td>
+</tr>
+<tr>
+<td><code>R2</code></td>
+<td><code>R6</code></td>
+<td>0.20 Ω, motor C sense</td>
+</tr>
+<tr>
+<td><code>R3</code></td>
+<td><code>R7</code></td>
+<td>0.20 Ω, motor D sense</td>
+</tr>
+<tr>
+<td><code>J2</code></td>
+<td><code>J5</code></td>
+<td>motor C terminal</td>
+</tr>
+<tr>
+<td><code>J3</code></td>
+<td><code>J6</code></td>
+<td>motor D terminal</td>
+</tr>
+</tbody>
+</table>
+<p>You could select the eight and let the Annotate tool fill them in, but it numbers by position, and this board’s numbering is not positional, so you would be correcting its choices afterwards. Chapter 8 made the same point when it asked you to rename a handful of designators by hand, <code>J1</code> to <code>J4</code> among them. Set them manually in the Symbol Fields Table or on the sheet, whichever you find quicker; I did mine by hand so that they matched the table exactly.</p>
+<blockquote>
+<p><strong>KiCad’s manual says it should have numbered them, but it did not.</strong> The manual’s description of “Keep annotations” says that clearing the box makes KiCad reannotate the block as it inserts it, following your annotation settings. Two things stop that here.</p>
+<p>The first is that automatic annotation has to be switched on for anything to be assigned at all. That is the “Automatically annotate symbols” setting in Preferences, then “Schematic Editor”, then “Editing Options”, with a matching toggle button on the left toolbar. With it off, the eight arrive as question marks which you will then have to edit manually.</p>
+<p>The second applies even with it on. The reannotation does not happen when the block is placed as a group, which is how this chapter places it. Place the same block ungrouped and the numbers appear. That is issue <a href="https://gitlab.com/kicad/code/kicad/-/issues/22620" target="_blank" rel="noopener noreferrer">#22620, “Symbols are not automatically annotated when placing design block as group”</a>, reported against a 9.99 development build and still open when I checked it on 2 September 2026. Open that link and see where it stands in your version, because if it has been fixed by the time you read this, and you have automatic annotation switched on, your eight parts will arrive numbered rather than blank.</p>
+<p>The step above works either way. KiCad numbers by position, but this board’s numbering is not positional, so whether you are typing eight designators into blank fields or correcting eight that KiCad chose, the table is what you are matching them against.</p>
+</blockquote>
+
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-second-stage-placed.png" /></p>
+<p>Figure 9.8: Two stages on one sheet. The second stage is beside the first, and the parts that exist once have moved to the bottom of the sheet: <code>J1</code> and <code>Q1</code> with the bulk capacitor and the indicator, the header <code>J4</code> with its <code>nFAULT</code> pull-up <code>R1</code>, and the four mounting holes. Each stage carries its group outline with its own name, and the Groups tab of the Search panel lists the two of them. Also look at stage two’s labels: <code>AOUT1</code>, <code>AIN1</code>, <code>AISEN</code> and the rest, reading word for word the same as stage one’s. Twelve labels in stage two name a net that already belongs to the other chip.</p>
+<p>A design block reproduces the labels it captured. Placing the block copied all sixteen of stage one’s net labels onto the sheet, names and all. KiCad merges any two labels that share a name into one net, so twelve of those sixteen now tie a pin on <code>U2</code> to the matching pin on <code>U1</code>, and your second stage is wired in parallel with the first.</p>
+<p><code>AOUT1</code> is the simplest case. It sits on <code>U1</code> pin 2 in stage one and on <code>U2</code> pin 2 in the copy, so one net named <code>AOUT1</code> joins the two chips’ half-bridge outputs directly together. The other three bridge outputs are shorted in the same way, both sense returns are shorted, and all four direction inputs are ganged, so a command meant for motor A drives motor C as well.</p>
+<p>The last two duplicates are <code>VINT</code> and <code>VCP</code>, which read like supply rails but are not. <code>VINT</code> is the output of the chip’s own internal regulator, brought to a pin so that you can place a 2.2 µF capacitor on it, and <code>VCP</code> is its charge pump<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a>, brought out for the same kind of reason. Each belongs to one chip. Sharing <code>VINT</code> puts two regulator outputs in parallel and sharing <code>VCP</code> puts two charge pumps in parallel, and the datasheet allows neither.</p>
+<p>Run the electrical rules check on this sheet and it reports five errors. Twelve labels are wrong. Here is a summary of what it caught and missed:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Duplicated label</th>
+<th>Pin type</th>
+<th>ERC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AOUT1</code>, <code>AOUT2</code>, <code>BOUT1</code>, <code>BOUT2</code></td>
+<td>output</td>
+<td><strong>error</strong>: two outputs on one net</td>
+</tr>
+<tr>
+<td><code>VINT</code></td>
+<td>power output</td>
+<td><strong>error</strong>: two power outputs on one net</td>
+</tr>
+<tr>
+<td><code>AIN1</code>, <code>AIN2</code>, <code>BIN1</code>, <code>BIN2</code></td>
+<td>input</td>
+<td>silent</td>
+</tr>
+<tr>
+<td><code>AISEN</code>, <code>BISEN</code>, <code>VCP</code></td>
+<td>passive</td>
+<td>silent</td>
+</tr>
+</tbody>
+</table>
+<p>Two outputs on one net is an illegal combination, so the four bridge outputs are reported. Two inputs on one net is legal, because that is how a single clock signal reaches two chips, so the four direction inputs are not reported. Two passive pins raise no conflict, so <code>AISEN</code>, <code>BISEN</code> and <code>VCP</code> are silent as well. <code>VINT</code> and <code>VCP</code> differ in their type: Chapter 2 made pin 14 a power output and pin 11 passive, and that alone makes the duplicated <code>VINT</code> an error and the duplicated <code>VCP</code> silent. Nothing in the rules check can tell that <code>AIN1</code> on this board is meant to command one motor and not two.</p>
+<p>Rename the four bridge outputs and <code>VINT</code>, and the five errors clear. The sheet then passes with seven of the twelve duplicated labels untouched. Both sense lines are still shorted, all four direction inputs are still ganged, and each of those seven nets still ties the two chips together. Chapters 7 and 8 made the same point. Remember that a clean ERC is not proof that the schematic is correct.</p>
+<p>Before you rename anything, answer this question: which of stage two’s names identify a net that both stages share? The answer is not obvious. It is these four:</p>
+<ul>
+<li><strong><code>GND</code>.</strong> This board should have only one ground return. Both chips’ ground pins and exposed pads land on it. This one is not a label but the ground symbol from the power library.</li>
+<li><strong><code>VM</code>.</strong> One supply should feed both stages, which is the architecture the section on the four-motor board set out. The label is correct, but the copper behind it is not, and the next section will address this.</li>
+<li><strong><code>nSLEEP</code>.</strong> Both chips enable together, so that the controller only needs one pin for this signal. If you want the two stages to be able to sleep independently, rename the copy <code>nSLEEP2</code> along with everything else and take one more pin on the header.</li>
+<li><strong><code>nFAULT</code>.</strong> Both chips report on one line. This is a property of the part rather than a choice. The pin is open-drain, so it can pull the line down only. If you tie both pins to one node under a single pull-up, the line will mean that “at least one of these chips has a fault”. This requires no extra components, and it guarantees that the two outputs cannot fight each other.</li>
+</ul>
+<p>The labels in the table below have to be unique, and the second stage’s letters continue where the first stage’s stopped, so motors A and B are joined by motors C and D:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage one</th>
+<th>Stage two</th>
+<th>Why it cannot be shared</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AOUT1</code></td>
+<td><code>COUT1</code></td>
+<td>one bridge output, one motor terminal</td>
+</tr>
+<tr>
+<td><code>AOUT2</code></td>
+<td><code>COUT2</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>BOUT1</code></td>
+<td><code>DOUT1</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>BOUT2</code></td>
+<td><code>DOUT2</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>AISEN</code></td>
+<td><code>CISEN</code></td>
+<td>each bridge needs its own resistor in its own return path</td>
+</tr>
+<tr>
+<td><code>BISEN</code></td>
+<td><code>DISEN</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>AIN1</code></td>
+<td><code>CIN1</code></td>
+<td>four motors need four independent pairs of commands</td>
+</tr>
+<tr>
+<td><code>AIN2</code></td>
+<td><code>CIN2</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>BIN1</code></td>
+<td><code>DIN1</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>BIN2</code></td>
+<td><code>DIN2</code></td>
+<td>as above</td>
+</tr>
+<tr>
+<td><code>VCP</code></td>
+<td><code>VCP2</code></td>
+<td>each chip drives its own charge pump</td>
+</tr>
+<tr>
+<td><code>VINT</code></td>
+<td><code>VINT2</code></td>
+<td>each chip drives its own internal regulator</td>
+</tr>
+</tbody>
+</table>
+<p>The Net Classes page does not need any changes. Chapter 8 wrote its patterns as <code>*VM*</code>, <code>*GND</code>, <code>*OUT*</code> and <code>*ISEN</code>, rather than as lists of net names. <code>COUT1</code> contains “OUT”, so <code>*OUT*</code> matches it. <code>DISEN</code> ends in “ISEN”, so <code>*ISEN</code> matches it. All twelve new names are caught by the same patterns that caught their stage-one counterparts. This is the advantage of thinking about net names in patterns instead of fixed expressions.</p>
+<p>Back in Chapter 8, we gave the <code>Power</code> class a heavy violet wire and <code>Sense</code> its own colour at a weight between the two, so the editor redraws a correctly renamed <code>COUT1</code> heavy and violet. If you mistype it as <code>C0UT1</code>, with a zero in place of the letter O, then the same wire will come back thin and green because no pattern matches it any more. This acts as an additional test that helps you find incorrect nets early in the design process.</p>
+<p>Do the renaming by hand. Double-click a label, type the new name, press Enter, and work down the table in the order it is printed so that you can tick each row off as you go. You can also use the Properties’ pane on the left side of the schematic editor. The “name” property is the only property of a net label, and you can edit it directly in the pane (no need to double-click on the label to open its properties window). In Figure 9.9 you can see the final result of this work.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-schematic-design-block-second-stage-nets-fixed.png" /></p>
+<p>Figure 9.9: Stage two after the renaming. Twelve labels changed. <code>COUT1</code>, <code>COUT2</code>, <code>DOUT1</code> and <code>DOUT2</code> come back heavy and violet, because <code>*OUT*</code> catches them exactly as it caught <code>AOUT1</code>; <code>CISEN</code> and <code>DISEN</code> come back in the <code>Sense</code> class’s colour because <code>*ISEN</code> catches them. <code>VM</code>, <code>nSLEEP</code>, <code>nFAULT</code> and the ground symbols are untouched. And <code>U2</code>’s pin names still read <code>AOUT1</code> and <code>AIN1</code>, which is correct, and is the subject of the paragraph below.</p>
+<p>In the same figure above, look at <code>U2</code>’s pin names and they still read <code>AOUT1</code>, <code>AIN1</code>, <code>AISEN</code> and <code>BOUT2</code>, with <code>COUT1</code> and <code>CIN1</code> on the wires just outside them. These are correct, and renaming labels never touches those names. A pin name belongs to the symbol and describes the chip, which has an A bridge and a B bridge no matter which board it is soldered to. A label belongs to the sheet and names a net. So the second chip’s A bridge drives motor C, and both halves of that sentence are printed in the figure, one inside the package outline and one outside it.</p>
+<p>Now check the work. Run the electrical rules check on the sheet. The five errors from the last section are gone, and eight new items have taken their place.</p>
+<p>All eight are about the four nets the renaming has just created, which are <code>CIN1</code>, <code>CIN2</code>, <code>DIN1</code> and <code>DIN2</code>. Each of the four runs from its label to a single pin and stops there, and that pin is one of <code>U2</code>’s four direction inputs. The pin is still named <code>AIN1</code> inside the symbol, but now has <code>CIN1</code> on the wire outside it, and the same goes for the other three. What each net is missing is its other end. It should carry on to a pin on the control header, but <code>J4</code> is still the eight-pin part Chapter 8 fitted, and all eight of those pins already carry something else.</p>
+<p>A net with only one pin on it draws two complaints, which is why four nets produce eight items. The warning, “label connected to only one pin”, is the complaint from the label’s end. The error, “input pin not driven by any output pins”, is the same complaint from the pin’s end.</p>
+<p>That is a report on how far the work has got, not a fault per se. The control-header section is where all eight clear at once, because the four nets get their other end there.</p>
+<p>Everything that the ERC reports is about whether the sheet is legal. But none of it is about whether the twelve renames were made on the correct twelve labels. The aside below settles that question, and it is optional: nothing later in the chapter depends on having run it, so you can stay in the editor and keep drawing.</p>
+<blockquote>
+<p><strong>Optional: prove the twelve renames with the netlist.</strong> Chapter 8 settled the same kind of question with a netlist rather than with a rules check, and this project carries the same script, taught about the second chip. It is here for the times you want the answer in writing rather than by eye.</p>
+<p>Export the netlist with “File”, then “Export”, then “Netlist…”, leaving the format on the KiCad tab, and run the checker over the file:</p>
+<pre><code>python3 tools/checknet.py net.net --nets --u2-pins --classes</code></pre>
+<pre><code>  --   J4 is Chapter 8&#39;s 8-pin header, so the four C and D inputs have
+       nowhere to go yet
+  OK   31 named nets + 1 auto-named, 32 in all, and every J4 pin carries
+       the signal the table gives it
+  OK   all 17 U2 pins wired exactly once, pad included
+  OK   *VM* / *GND / *OUT* / *ISEN resolved all 32 nets, the twelve new
+       ones included</code></pre>
+<p>Look at the net count in the second check first. Every label you rename should add one net to the total. If the total is lower than that, a label you meant to rename still carries its old name, so the net it should have created has merged with an existing one. The third check is one nothing else in the process makes, because <code>U2</code>’s exposed pad can sit on no net at all and every drawing of the board will still look right. The first entry, the one marked <code>--</code>, is the script working out which of this chapter’s two sheets you handed it, which is how the same command works again in the section on the control header.</p>
+<p>Run it with no options and it prints every net and the pins on it, one net per line.</p>
+</blockquote>
+
+<p>Then bring the schematic changes to the board. Go to “Tools”, then “Update PCB from Schematic”, or “F8”. Two of the options in that dialogue decide what you get, and they sit next to each other (Figure 9.10).</p>
+<ul>
+<li><strong>“Group footprints based on symbol group”</strong>, ticked. This option carries the second stage’s group across, and the eight new footprints then arrive as a group with a library link pointing back at <code>DRV8833-Stage</code>.</li>
+<li><strong>“Apply design block layouts to new groups”</strong>, ticked. With this option, any group arriving with a library link has its block’s saved layout applied as it lands, so the eight footprints are rearranged into the stage’s own geometry.</li>
+</ul>
+<p>Click “Update PCB”, and see the second routed driver stage placed in the editor.</p>
+<blockquote>
+<p><strong>The same job in two steps.</strong> Leave “Apply design block layouts to new groups” clear, and the eight footprints land in a loose cluster beside the board, tied to everything else by the ratsnest and carrying no copper of their own. The ratsnest, which you last met in Chapter 7, is the set of thin lines marking every connection the schematic asks for that the board has not yet made. Select that group, right-click it, and choose “Apply Design Block Layout”, and you arrive at the same place. It is worth taking this route once, the first time you place a block you did not capture yourself, because it lets you see what arrives before it is rearranged.</p>
+</blockquote>
+<p>One more option in that dialogue is <strong>“Re-link footprints to schematic symbols based on their reference designators”</strong>. Normally KiCad matches a symbol to its footprint by the uuid they share, but this option tells it to match by reference designator instead. On this board it does not change anything, because the eight new designators already agree with the table above. But, on a board where designators have been reassigned since the footprints were placed, it is the option that decides whether <code>C5</code>’s footprint follows <code>C5</code>’s symbol or the part it used to be.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-layout-update-pcb-from-schematic-blocks.png" /></p>
+<p>Figure 9.10: Using the <strong>“Update PCB from Schematic”</strong> tool to bring in the second stage. Two options are important here: <strong>“Group footprints based on symbol group”</strong> and <strong>“Apply design block layouts to new groups”</strong> sit together at (1). The second only works when the first is on, because it acts on groups. The “Changes to Be Applied” pane reads as an ordinary import. Click “Update PCB” at (2).</p>
+<p>Move the whole group as one unit to roughly where the second stage is going to sit (Figure 9.11). Roughly is enough for now.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-layout-new-block-placed.png" /></p>
+<p>Figure 9.11: The second stage, placed and routed, next to the original board. Every track inside the group was drawn by the copy. Three things are not finished in the new group. The group is beside the board rather than on it, and the outline behind it is still Chapter 8’s. The silkscreen under <code>J5</code> and <code>J6</code> still reads <code>AOUT1</code>, <code>AOUT2</code>, <code>BOUT2</code> and <code>BOUT1</code>, while the pads beneath those words are on <code>COUT1</code>, <code>COUT2</code>, <code>DOUT2</code> and <code>DOUT1</code>. And the control lines run off the right-hand edge of the stage and stop.</p>
+<p>Let’s continue with the silkscreen. The four labels under the output terminals came across because they were part of the original capture, but they belong to stage one. Change them for stage two. Set them to <code>COUT1</code>, <code>COUT2</code>, <code>DOUT2</code> and <code>DOUT1</code>.</p>
+<p>There are four items to review and fix.</p>
+<ul>
+<li><strong>The ground pours.</strong> They were left out of the capture because they belong to the board. Stage two’s ground pads and its exposed pad have no copper under them yet, and they get it when you refill the pours with both stages down.</li>
+<li><strong>The connections that leave the stage.</strong> <code>VM</code> into <code>U2</code>, and the four new direction inputs, are ratsnest lines we will route soon.</li>
+<li><strong>VM track width.</strong> <code>VM</code>’s track inside the new stage is 1.50 mm wide, because 1.50 mm is what was captured. In the original board, this width was correct for the 3 A that the chip’s two bridges needed. But this board feeds four bridges, so we will need to recalculate this width.</li>
+<li><strong>Copper tracks going nowhere.</strong> <code>AIN1</code>, <code>AIN2</code>, <code>BIN1</code>, <code>BIN2</code>, <code>nSLEEP</code> and <code>nFAULT</code> all ran from <code>U1</code> across to <code>J4</code> on the Chapter 8 board. When we added the second stage, the tracks for those nets aimed at a header that is not there, and end in mid-air. The design rules check reports the dangling ends and their vias as warnings. Clean them up before you route the real ones.</li>
+</ul>
+<p>You will find three groups on the board, even though the sheet has two. Open the Groups tab of the Search panel and stage two is listed once, stage one twice. One entry holds its eight footprints, the other holds its copper, its zones and its silkscreen labels. Nothing is broken and nothing electrical depends on it.</p>
+<p>The explanation is that the two groups were made by different operations, one working from the sheet to the board, the other from the board to the library. Stage two’s was made from its sheet group by the update you have just run, so the two are one object. Stage one’s was made on the board by “Update Design Block from Selection”, before its sheet group existed, so the sheet has never heard of it. The update has therefore just made the board group the sheet was asking for, and moved stage one’s footprints into it. Copper is never moved by that operation, so the rest of stage one stayed where it was.</p>
+<p>Leave it alone until the last “Update PCB from Schematic” in this chapter has run, because they all do the same thing. Then select the group holding stage one’s copper, right-click, and choose “Grouping”, then “Ungroup Items”. The copper itself is untouched, because a group holds references rather than copies, and the board is left with one group per stage.</p>
+<p>The board is now too small for its purpose. Look at Figure 9.11 again. The second stage cannot fit within the original board outline, so we will have to draw a larger one. For the new outline, keep the following in mind:</p>
+<ul>
+<li>The four mounting holes are positioned against the edges and not against the parts, so we will move them accordingly.</li>
+<li>The grid origin stays on the page while the corner moves out from under it, and every position typed on this board is measured from that origin.</li>
+<li>Where four sets of motor terminals meet the edge is a wiring question, not a copper one, and it should be considered while the outline is still a sketch.</li>
+</ul>
+<p>Re-drawing the board outline is the first item in our layout to-do list.</p>
+<p>You can see my re-drawn outline in Figure 9.12. The new outline is 83.79 by 48 mm, which keeps Chapter 8’s height exactly and adds width to accommodate the new stage. Its corners are filleted at 2 mm. Two of the four mounting holes moved out with the right-hand edge. And all motor terminals are now aligned along the bottom edge of the board. The power supply terminal is in its original position at the top, and the signals will eventually be routed on the right.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-layout-edge-cuts-intermediate.png" /></p>
+<p>Figure 9.12: The outline redrawn, with the work still outstanding marked on it. The board is 83.79 by 48 mm with 2 mm corners. Both stages are on it, the four motor terminals share one edge, and the two mounting holes on the right have moved out with that edge. At (1) the routing between the stages is unfinished, and some of the copper there still runs to where the header used to be. At (2) <code>J4</code> is still the eight-pin part.</p>
+<p><code>J4</code> is still the original header from Chapter 8. The extended board will need twelve pins. Let’s replace the <code>J4</code> header:</p>
+<ol type="1">
+<li>In the schematic editor, change the <code>J4</code> symbol with “Change Symbol…”, (do not delete it, because doing so it takes its wires and its attached labels with it).</li>
+<li>Set the footprint to <code>Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical</code>. The symbol is <code>Conn_02x06_Odd_Even</code> and you will find it in <code>Connector_Generic</code>.</li>
+<li>Go to the layout editor, and run “Update PCB from Schematic” again. This will swap the footprint on the board rather than adding a second one beside it.</li>
+<li>Position the new header against the right-hand side of the second stage, where there is ample space.</li>
+</ol>
+<p>You can see the result in Figure 9.13. This placement is not yet final, but it is very close.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch09/ch09-layout-j4-swapped.png" /></p>
+<p>Figure 9.13: The board after placing the new <code>J4</code> header. <code>J4</code> is the 2 x 6 <code>Conn_02x06_Odd_Even</code>, with <code>R1</code> still beside it. Every other part on the board is exactly where Figure 9.12 left it.</p>
+<p>The second stage is on the sheet and on the board. Next, let’s work on the shared power.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>Cross-probing</strong> is the correspondence KiCad keeps between its editors: a symbol on the schematic sheet and its footprint on the board describe the same component, and selecting either one makes KiCad reveal and select the other in the editor beside it. The link exists because both editors share the same component references and nets, and it works in both directions, board back to schematic included.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>A charge pump is a small circuit that produces a voltage higher than the supply it is given, using a capacitor rather than an inductor. It charges the capacitor from the supply, then reconnects it so that it sits on top of the supply and adds to it. The DRV8833 needs one because the transistors on the high side of each half-bridge are N-channel devices. An N-channel transistor only turns fully on when its gate is driven above its source. The source of a high-side transistor sits at the motor output, so switching it on hard calls for a rail above <code>VM</code>, and the charge pump is what makes that rail. Pin 11 is the pump’s own node rather than a supply you can draw from, which is why the 0.01 µF capacitor on it returns to <code>VM</code> and not to ground.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DRV8833 Motor Driver - Board Setup — KiCad Like a Pro, 5th Edition — Volume 2</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
+<h1 class="note-title">DRV8833 Motor Driver - Board Setup</h1>
+<h2 id="sec:c08-board-setup">Board Setup for a Power Board</h2>
+<p>Open the PCB Editor on the empty board and go to Board Setup before you import anything. The net classes are already there, because you set them in Schematic Setup and the two dialogues read the same settings. What remains is everything that belongs to the board rather than to the circuit: the stackup, the fabricator’s limits, the track and via sizes you want within reach, and the custom rules.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c08-board-setup" role="link" tabindex="0">Board Setup for a Power Board</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-power-net-class" role="link" tabindex="0">Sizing the Power net class</a>
+    </li>
+  </ul>
+</details>
+
+<p>Chapter 3 built all of this against this board, so most of what follows will look familiar. I will try not to repeat what you already know as much as possible, or at least keep repetitions (if necessary) short.</p>
+<p>The stackup is two layers, 1.6 mm thick, with 1 oz copper (35 µm) on both. Set it on the “Physical Stackup” page.</p>
+<p>The fabricator’s limits go on the “Constraints” page, and rather than typing them, import them with the recipe in Chapter 10, Intermediate Recipes, in the section on importing a fab’s design rules. These are NextPCB’s published minimums, the same set the warm-up project targeted (Figure 8.16).</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-imported-constraints.png" style="width:85.0%" /></p>
+<p>Figure 8.16: NextPCB’s published limits, imported. Three of the fields are correctly left at zero. Minimum clearance, minimum connection width and the silkscreen item clearance are values for which the fabricator set no board-wide floor. Instead, these minimums will be set in the net classes. The minimum thermal relief spoke count of 2 is one number we will re-examine later.</p>
+<p>Each of these numbers is guaranteed by the factory as being within its capabilities. These are not numbers that you should feel obliged to adopt in your design. They are the floor, and your design lives well above it.</p>
+<p>Let’s look at the three zeros. A minimum set in the Constraints page is an absolute floor and no custom rule can go beneath it. That is the opposite of how net classes work, where a later, narrower rule wins. As you will see, the custom rule you are about to write relaxes clearance to 0.15 mm around one chip, and it can only do that because minimum clearance here is 0. If you typed 0.20 mm into that field, thinking of it as a sensible default, the custom DRC rule accepting a clearance of 0.15 mm would silently fail to take effect and the board would report violations you could not clear from the rules file. That’s why it’s better to leave the zeros as such in the Constraints page.</p>
+<p>The pre-defined sizes are the track and via widths that appear in the router’s dropdown while you work. This board carries four track widths:</p>
+<pre><code>0.25 mm   the Default class width, for logic
+0.30 mm   the second neck-down, at the chip&#39;s pads
+0.80 mm   the first neck-down, on the approach
+1.50 mm   the Power class width</code></pre>
+<p>Two of those are simply the class widths. The other two are the two stages of a ‘neck-down’<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>, which is a deliberate local narrowing of a track so that a wide run can reach a pad narrower than itself. Chapter 3, Board Setup, introduced the idea in its section on custom rules and gave both numbers; the next section is where they come from.</p>
+<p>The custom rules are where this board changes what Chapter 3 gave you. Chapter 3 wrote three, and the first and third stand exactly as they were:</p>
+<pre><code>(rule &quot;Power minimum width&quot;
+    (constraint track_width (min 0.8mm) (opt 1.5mm) (max 2.2mm))
+    (condition &quot;A.hasNetclass(&#39;Power&#39;)&quot;)
+)</code></pre>
+<p>That one puts a floor under the power tracks, because a net class width is what KiCad routes at and not a limit it enforces. The third rule excuses the connector silkscreen that deliberately runs past the board edge. These rules are correct for our current design.</p>
+<p>The second rule needs a rewrite. In Chapter 3 it read like this:</p>
+<pre><code>(rule &quot;U1 fine-pitch breakout width&quot;
+    (constraint track_width (min 0.2mm))
+    (condition
+        &quot;A.NetName == &#39;/AOUT*&#39; || A.NetName == &#39;/BOUT*&#39; || A.NetName == &#39;/VM&#39;&quot;)
+)</code></pre>
+<p>Replace it with this:</p>
+<pre><code>(rule &quot;U1 fine-pitch breakout&quot;
+    (constraint track_width (min 0.2mm))
+    (constraint clearance (min 0.15mm))
+    (condition &quot;A.intersectsCourtyard(&#39;U1&#39;)&quot;)
+)</code></pre>
+<p>Two things changed (Figure 8.17).</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-custom-rules.png" style="width:85.0%" /></p>
+<p>Figure 8.17: All three of this board’s custom rules on the Custom Rules page, and “No errors found.” beneath them. That message is the one to check before closing, because a rules file with a syntax error in it is not partially applied, it is ignored altogether, and a board with no custom rules reports no custom violations. Note that the breakout rule carries two constraints, on lines 7 and 8, under the single condition on line 9.</p>
+<p>The rule now relaxes clearance as well as width. The pads of the HTSSOP footprint are 0.45 mm wide on a 0.65 mm pitch, which leaves 0.20 mm of bare board between one pad and the next. Run a 0.30 mm track into the middle of one of those pads and its edge comes within 0.275 mm of the neighbouring pad (Figure 8.18). The Power class asks for 0.30 mm of clearance. So every single approach to this chip is a clearance violation, and no amount of careful routing will fix it.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08_fine-pitch-breakout_v10.png" style="width:100.0%" /></p>
+<p>Figure 8.18: Why the relaxation is unavoidable, drawn to scale on <code>U1</code>’s left-hand pads. (1) The Power class’s 1.50 mm does not merely crowd its neighbours, it lands on 0.325 mm of each, so no clearance setting could rescue it. (2) Narrowed to 0.30 mm it fits, and is still only 0.275 mm from each neighbour where the class asks for 0.30 mm, which is why every approach to this chip is a violation on a board that is otherwise perfect. (3) Inside the courtyard, where 0.15 mm applies, the same copper passes, and the run steps down twice on its way in. Notice how little board the relaxation covers: the courtyard reaches only 0.25 mm past the ends of the pads.</p>
+<p>There are three ways out of that, and only one of them is good. The first is to drop the Power class clearance to 0.20 mm, which throws away clearance across the whole board to solve a problem that exists in a single location. The second is to set a clearance override on the footprint itself, which works, and hides the decision inside a part that will carry it silently onto every board you ever place it on. Better than either is to write down what you actually decided as a custom rule. This rule codifies your decision that inside this chip’s courtyard, and nowhere else, 0.15 mm is acceptable.</p>
+<p>The rule is now aimed at a place rather than at a list of net names. This is the more interesting change. <code>A.intersectsCourtyard('U1')</code> selects any copper that falls inside U1’s courtyard, which is the boundary you drew around the footprint in Chapter 2.</p>
+<p>Recall from Chapter 3 that KiCad reads the rules file from the bottom up and stops at the first rule that matches, so this rule overrides the “Power minimum width” rule above it wherever both apply. With the old condition, “wherever both apply” meant every <code>AOUT</code>, <code>BOUT</code> and <code>VM</code> track anywhere on the board. The 0.80 mm floor derived from the nets it was written to protect. A power net left at 0.30 mm would not raise a violation.</p>
+<p>Scoping by courtyard fixes that in one step. The relaxation now applies at the chip and stops at the edge of its courtyard, so a neck-down track that runs on across the board is reported. When I made this change on the demonstration board from Chapters 3 to 6, it found four tracks that had stayed narrow well past the point where they needed to.</p>
+<p>In the routing section, later in this chapter, we will replace the courtyard in that condition with a region you draw yourself. The region will allow us to mark precicely where the changed rule will apply. Don’t worry about exactly how this will work, as I will explain and demonstrate shortly.</p>
+<p>There is another benefit. The old rule named <code>AOUT*</code>, <code>BOUT*</code> and <code>VM</code>, so it needed editing every time the board gained a power net. It had already missed one, <code>VM_IN</code>, on the far side of the protection MOSFET, which was not in the list. A condition that names a <em>place</em> has no list to fall out of date.</p>
+<p>That property has a limit, though. This condition names <code>U1</code>, and in Chapter 9 we will add a second driver chip. The fix there is not to extend the condition to <code>U1</code> and <code>U2</code>, because that represents the same list problem we have seen before. Instead, we will give both chips a ‘component class’, which is a named label you attach to a group of parts, and aim the rule at the class.</p>
+<p>Click “Check Rule Syntax” and confirm it reports no errors before you go any further.</p>
+<p>One last thing before you close the dialogue, in case you are wondering why you typed that rule instead of clicking it together. KiCad 10 has a graphical Design Rule Editor, on the Tools menu of the PCB Editor. It is a good tool, and you will use it later in this chapter. However, the graphical rule editor could not have written this particular rule (at least at the time I am writing this) because a rule in the graphical editor can carry only one constraint, and this specific rule carries two. In addition, the tool’s condition picker offers nets, net classes and rule areas but not courtyards, so <code>A.intersectsCourtyard('U1')</code> would have been typed as raw syntax anyway. The dialogue is quicker for a rule that captures or describes one parameter about one class of nets, and the text editor is where a rule goes when it says two parameters at once, or aims at a place.</p>
+<p>One more interesting “gotcha” I discovered as I was experimenting with the graphical rules editor is how it handles comments. The rules file accepts comments, being any line beginning with <code>#</code>, and a rule like the one you have just written is worth commenting. But the graphical editor does not edit your text. It builds rules from a model and writes the file out again from that model. Any freestanding comments will disappear as a result of using the graphical editor. If you comment your rules, and you should, keep the commented version somewhere the editor cannot reach it, or simply decide that this board’s rules belong to the text editor and leave them there. The project files for this chapter carry the comments.</p>
+<p>Now, save Board Setup, and let’s work out where those numbers came from.</p>
+<h2 id="sec:c08-power-net-class">Sizing the Power net class</h2>
+<p>Chapter 3 set out the net classes this board needs and provided the values they carry, but it left unexplained why those values are correct. Let’s look at the “why” now. Two facts help determine every number in the Power class. The first is how much current each net has to carry, which the DRV8833 datasheet tells you. The second is how thick the copper is, which you settled in the stackup, which is 1 oz, roughly 35 microns, on both layers of this two-layer board.</p>
+<p>Start with the current, as everything else depends on it. Each H-bridge in the DRV8833 is rated for 1.5 A continuous and 2 A in short peaks, so any one of the four bridge outputs, <code>AOUT1</code>, <code>AOUT2</code>, <code>BOUT1</code>, and <code>BOUT2</code>, sees at most 1.5 A while the motor is running. That 1.5 A is a property of the package as much as of the silicon. The datasheet’s first page lists the same die in three packages: 1.5 A for the HTSSOP you are using and for the QFN, and 500 mA for the plain TSSOP. As you can see, the same chip, containing the same bridges, is rated very differently depending on which package is in use. The only difference between the packages is that the TSSOP has no exposed thermal pad. The additional 1A is due to our chosen package’s pad, the via field under it, and the copper it lands on. The motor supply <code>VM</code> is interesting, because it feeds both bridges at once. If you run two motors hard at the same time, <code>VM</code> carries the sum, 3 A, and that makes it the most demanding net on the board.</p>
+<p>Let’s look at the return path next. Current leaving a bridge does not go straight into the ground pour. It goes out of the chip’s <code>AISEN</code> or <code>BISEN</code> pin, through the sense resistor, and only then into ground. So the first part of the return is a <em>track</em>, carrying the full bridge current, and only the part downstream of R2 and R3 is a pour. Those two short runs are the reason this board has a third net class.</p>
+<p>Everything else, the four logic inputs, the sleep line, and the fault pull-up, moves a few milliamps and could route on almost any width you like.</p>
+<p>Now let us turn that current into a width, and for this we will use a calculator. KiCad ships a standalone application called ‘Calculator Tools’, and its “Track Width” tab is the tool for this job. You give it a current, a temperature rise you are willing to accept, and the copper thickness, and it gives you back the width. I allowed a 10 °C rise, which is the conservative choice and the one I would recommend on any board that is placed in a case, and set the copper to 1 oz. Read the answer from the “External layer” column (not the internal one), because a two-layer board has no internal layers at all. Both of your copper layers are on the outside, where a track radiates heat to the air. On those settings a bridge output at 1.5 A wants 0.53 mm, and <code>VM</code> at 3 A wants 1.39 mm.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-calculator.png" /></p>
+<p>Figure 8.19: The <code>VM</code> case worked in Calculator Tools. Enter the current, the temperature rise you will accept and nothing else (❶); the conductor length only affects the resistance and voltage-drop figures below, not the width. Set the copper to 1 oz (❷). Read the answer from the “External Layer Tracks” panel (❸), which gives 1.39 mm. The “Internal Layer Tracks” panel beneath it answers a different question and does not apply to this board: it asks for 3.56 mm because an internal track is buried in resin with nowhere to shed its heat.</p>
+<p>A class carries one width, though, and it applies that width to every net you put in it, so the width has to be the one its most demanding member needs. That member is <code>VM</code> at 1.39 mm, which I round up to a clean 1.50 mm. The bridge outputs then get considerably more copper than they strictly need, and that is fine. Wider copper runs cooler, costs nothing on a board this size, and makes the power section easy to distinguish by eye. Sizing the class at the bridge-output figure instead would have been the more elegant-looking choice, and the wrong one, because <code>VM</code> would then be under-copper by default and nothing would tell you. A class width is the width KiCad routes at, not a limit it enforces, so a net that is too thin for its job raises no violation. Size the class for its worst case.</p>
+<p>That leaves the two sense nets. <code>AISEN</code> and <code>BISEN</code> are in the motor current path, so the <code>Default</code> class is wrong for them. Put 0.25 mm into the calculator the other way round, as a width rather than a current, and it comes back with about 0.86 A at the same 10 °C rise. These nets see the full bridge current, 1.5 A, which is nearly double that. Leaving them on <code>Default</code> would be wrong.</p>
+<p>The <code>Power</code> class is wrong for them too. Its 1.50 mm is sized for <code>VM</code> at 3 A, and the sense nets never carry 3 A; they carry what one bridge carries. The calculator already provided what that needs, when you worked out the bridge outputs (0.53 mm). So the <code>Sense</code> class rounds that up to 0.60 mm, keeps <code>Default</code>’s 0.20 mm clearance, and picks up both nets with the pattern <code>*ISEN</code>.</p>
+<p>It would have been simpler to put them in <code>Power</code> and give them 1.50 mm (nothing would have caught fire). I did not, for two reasons. A 1.50 mm track arriving at a 1206 resistor pad is wider than the pad, which is untidy at best. Think of a ‘class’ as a statement about what a group of nets is for, so a class whose members do not share a job is a class that will mislead the next person who reads it (most likely, you!).</p>
+<p>The question of clearance can be answered with help from the KiCad calculator. The “Electrical Spacing” tab holds the IPC-2221<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> table of minimum conductor spacing by voltage (Figure 8.20), and <code>VM</code> on this board tops out at 10.8 V, which lands in the table’s lowest band. Depending on which column of that band applies, a bare external track or a track arriving at a component’s lead, the answer is somewhere between 0.10 mm and 0.13 mm. In other words, the voltage on this board is nowhere near high enough to be what sets your clearance. What actually sets it is manufacturing: your fabricator’s minimum, and the fact that the power nets end at screw terminals and beside a hand-soldered thermal pad, where a wider gap is low-cost insurance against a solder bridge. That is the reasoning behind 0.30 mm on the Power class and 0.20 mm on Default.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-calculator-clearance.png" /></p>
+<p>Figure 8.20: Minimum spacing from IPC-2221. <code>VM</code> tops out at 10.8 V, so only the top row of the table applies: <code>0 .. 15 V</code>, boxed here with its column headings (❶). Two of its columns cover this board. B2 is an uncoated external conductor (❷), and the minimum spacing for it is 0.10 mm, which is the gap between bare tracks. A6 is an uncoated external component lead or termination (❸), and its minimum is 0.13 mm, which is the gap where a track meets a pad. The standard’s answer for this board is therefore 0.13 mm. Column B4 is external copper under a permanent coating, which is what solder mask is, and its minimum is lower still at 0.05 mm. This board uses 0.20 mm and 0.30 mm, both well above what the standard requires. Voltage only becomes the deciding factor much further down the table, at 101 V and above, where B3 rises to 3.2 mm.</p>
+<p>We should also look at the “Via Size” tab, which works out how much current one plated barrel can carry. Give it the 0.40 mm hole and 0.80 mm pad from the Power class, the 25 micron plating (0.025 mm) a standard process guarantees, and the 1.6 mm board thickness, then enter the 3 A that <code>VM</code> carries and read the “Estimated ampacity” line<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a> (Figure 8.21). It says 2.31 A, at the same 10 °C rise you sized the tracks for. Those two numbers sit a few centimetres apart in the same dialogue, and they do not agree. One via cannot carry this board’s supply current.</p>
+<p>That is worth pausing on, because nothing about a via looks like a bottleneck. The resistance is 0.00082 Ω and the voltage it drops at 3 A is under three millivolts, so electrically the barrel is invisible. What limits it is heat, and there is very little copper in it to move heat with. A 0.40 mm hole plated to 25 microns is a cylinder wall 25 microns thick, which comes to 0.0334 mm² of cross-section.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-calculator-via-size.png" /></p>
+<p>Figure 8.21: How much current one power via can actually carry. The parameters describe the Power class via exactly, a 0.40 mm hole in a 0.80 mm pad, plated to 25 microns through 1.6 mm of board, with the 3 A that <code>VM</code> carries entered underneath (❶). The answer that matters is “Estimated ampacity” (❷), which reports 2.31 A at a 10 °C rise. The via is being asked for a third more current than it can carry, and the dialogue says so without drawing any attention to it. The resistance above is almost nothing, 0.00082 Ω for 2.5 mV of drop at 3 A, which is exactly why an undersized via raises no complaint you would notice: it does not drop voltage, it gets hot. Notice what the panel does not report. There is no cross-sectional area here and no equivalent track width, so the comparison against your 1.50 mm run is one you make yourself, on the next tab. The last four rows, capacitance through reactance, belong to high-speed work and have nothing to say about a motor supply.</p>
+<p>The tab will not put that in the units the rest of this section works in, but the application will if you ask it. Switch to “Track Width”, enter 2.31 A at the same 10 °C rise, and read the “External Layer Tracks” panel (Figure 8.22). It comes back with 0.97 mm<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a>, and with a cross-section of 0.0334 mm², which is the via’s own figure returned to you from the other direction. That is the whole comparison: a via and a track are both just copper with an area, and this via has about two thirds of the copper in the 1.50 mm run feeding it. The track carries 3.17 A comfortably. The via it hands off to carries 2.31 A.</p>
+
+
+<p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-calculator-track-width-2.png" /></p>
+<p>Figure 8.22: The same question asked the other way round: what width of track carries the via’s 2.31 A. That current goes in at the same 10 °C rise (❶), and the “External Layer Tracks” panel answers 0.97 mm of 1 oz copper (❷). Read the cross-section area underneath as well, because 0.0334 mm² is the via’s own barrel area arriving from the other direction, and that match is what makes the comparison legitimate. To IPC-2221 a via and a track are the same thing, a quantity of copper with somewhere to shed its heat. The conductor length of 20 mm affects only the resistance, voltage drop and power loss below it, never the width, so it can be anything. This is also the tab that sized the class in the first place, back at Figure 8.19, so 0.97 mm is directly comparable with the 1.50 mm it settled on.</p>
+<p>The fix is simple once you know to look for it. Put two vias in parallel wherever a power net crosses to the other side, which doubles both the copper and the ampacity, to 4.62 A, and the pinch disappears. The exposed pad under the chip is the same reasoning read off a different row. Set the hole to 0.30 mm, the size of the thermal vias you drew in Chapter 2, and the tab reports a thermal resistance of 156 °C/W, which is a poor way out for a chip dissipating watts. Twelve of them in parallel bring that down to about 13 °C/W. That is why the pad carries a field rather than one or two.</p>
+<p>A 1.50 mm track cannot arrive at the chip’s pads because there is not enough room. The HTSSOP pads are 0.45 mm wide on a 0.65 mm pitch, which leaves 0.20 mm of bare board between neighbours, so a power track run has to narrow twice on its way in. First is to 0.80 mm on the approach, and then to 0.30 mm for the last hop onto the pad. Both widths are on the “Pre-defined Sizes” menu for that reason.</p>
+<p>Those short necks are not problematic. Current-carrying capacity is limited by the length of the narrow section as much as by its width, and a millimetre of 0.30 mm copper on the way into a pad produces only negligible heat. What matters here is keeping them short, which is a placement problem instead of a routing one. This is another reason why placement is important.</p>
+<p>The two necks are also why the custom rules are written like they are. “Power minimum width” sets its floor at 0.80 mm rather than at the class width, so that the first narrowing passes and a power net left thin in the open does not. The breakout rule then relaxes both width and clearance inside the chip’s courtyard, so that the last hop passes as well. Between them, the two rules describe the shape of a correct power run on this board. It is wide everywhere it can be, and narrow only where the package forces it.</p>
+<p>One more thing to note about the 1.50 mm width for this power track is that it is sized for this board, where <code>VM</code> feeds two bridges and therefore carries at most 3 A. It is not a property of the DRV8833, and it is not a number to carry forward without checking. Chapter 9 puts a second driver chip on a shared supply rail, which makes it four bridges and 6 A, and the same calculator asks for about 3.62 mm at that current. Left at 1.50 mm, the rail would run at roughly a 42 °C rise instead of the 10 °C you designed for. It would still work, but it would be wrong.</p>
+<p>Remember that when you copy a project, the original net classes, custom rules and footprints are copied across to the new project, but the numbers they contain are not necessarily correct for the new project. A net class records a decision you made about a particular board, and the next board is a different board.</p>
+<p>Chapter 10, Intermediate Recipes, has the step-by-step recipe for all three calculator tabs, in its section on the calculator tools. Work through it once with these numbers in front of you, and the next board you size will take about five minutes.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>A <strong>neck-down</strong> is a deliberate local narrowing of a track, made so that a wide run can reach a pad, or pass through a gap, narrower than the run itself. The track returns to its full width once it is clear of the obstruction, and because the narrowed section still carries the whole current of the run, a neck-down is kept as short as the geometry allows.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><strong>IPC-2221</strong> is the <em>Generic Standard on Printed Board Design</em>, published by IPC, the trade association whose standards most of the board industry works to. It is the document behind both of the calculator tabs this section relies on: the arithmetic relating a conductor’s cross-section to the current it can carry, which sized the Power class a few paragraphs ago and which KiCad prints as a formula under the “Track Width” panels, and the spacing table you are looking at here. Consulting it is not a formality, because it answers a question you cannot settle by eye, which is whether the voltage on your board is high enough to be the thing that sets your clearance. On this board the answer is no, which is what leaves clearance free to be a manufacturing decision. On a mains-adjacent board the same table would produce the largest number in Board Setup. You do not need a copy of the standard to work this way, since KiCad ships the parts of it a board like this one needs.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p><strong>Ampacity</strong> is how much current a conductor can carry continuously without heating itself more than a stated amount above its surroundings. The temperature rise belongs to the figure: 2.31 A here means 2.31 A at a 10 °C rise, and the same via allowed 20 °C would come back with a larger number. The limit is thermal and not electrical, so a conductor pushed past its ampacity does not stop conducting and trips nothing; it simply runs hotter than the design assumed. On a board the figure follows from the copper’s cross-section, which is why a track and a via can be compared with the same arithmetic.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>The two panels do not use the same copper thickness, which is worth knowing before you check this arithmetic by hand. Entered as 1 oz/ft², KiCad takes external copper to be 34.4 microns, while the “Internal Layer Tracks” panel below carries its own thickness field, set here to 35 microns. Divide 0.0334 mm² by 34.4 microns and you get the 0.97 mm on screen; divide it by 35 and you get 0.95 mm. The difference is immaterial to any decision on this board, but it explains why two panels answering the same question return slightly different widths.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
