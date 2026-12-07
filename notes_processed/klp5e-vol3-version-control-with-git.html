@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Version Control with Git — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Version Control with Git</h1>
+
+<p>Every project in Volumes 1 and 2 lived in one folder. If you wanted to keep a version that worked while you tried something new, the usual way was to copy the folder, and later to copy the copy. The datalogger in this volume is a larger project. It goes through two layouts on two branches, a merge, and a second revision, and at every step you’ll need to know which files belong to which version of the board. Before you start it, you need ‘version control’<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>. The version control system in this chapter is Git, which KiCad 10 builds into its Project Manager. </p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c02-local-history" role="link" tabindex="0">What Local History is and is not</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-git-inside-kicad" role="link" tabindex="0">Git inside KiCad, and on the command line</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-track-and-ignore" role="link" tabindex="0">A KiCad project as a repository: what to track and what to ignore</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-commits-tell-story" role="link" tabindex="0">Commits that tell a story</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-commit-on-board" role="link" tabindex="0">Putting the commit on the board</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-branches-two-decisions" role="link" tabindex="0">Branches: holding two design decisions at once</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-what-diffs-well" role="link" tabindex="0">What diffs well in KiCad, and what does not</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-merging-resolving-conflict" role="link" tabindex="0">Merging, and resolving a conflict in a KiCad file</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-libraries-under-git" role="link" tabindex="0">Your symbol and footprint libraries under Git</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-sharing-github" role="link" tabindex="0">Sharing on GitHub</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c02-comparing-gerbers-diff" role="link" tabindex="0">Comparing two revisions’ Gerbers with an external diff tool</a>
+    </li>
+  </ul>
+</details>
+
+<p>I could have taught Git on the datalogger itself, but I’ve chosen a board you already know instead. You’ll put Volume 1’s 555 LED blinker, the board from its two hands-on tour chapters, under version control. Every change you make to it in this chapter is one resistor value or one LED, so each change is small enough to read line by line in the files. This way, you can give all your attention to Git, because the circuit holds no surprises.</p>
+<p>By the end of the chapter, you’ll have put the blinker under Git, recorded one design decision at a time, and printed the identifier of the current version on the board itself. You’ll also hold two design decisions on two branches, merge them, and resolve the conflict between them. Finally, you’ll keep your own symbol and footprint library in a repository of its own, and share the project on GitHub. The datalogger goes under Git in the same way from its first stage, in Chapter 3, Project: MCU Datalogger, Schematic, in the section on the first commits. Let’s begin with the history KiCad already keeps for you.</p>
+
+<h2 id="sec:c02-local-history">What Local History is and is not</h2>
+<p>KiCad keeps a history of your project even if you’ve never set anything up. The feature is called ‘Local History’, and it’s fed by KiCad’s incremental project backups (the “Incremental” backup format). On KiCad 10.0.8 those backups are on from the first start. The first time you save a project, KiCad creates a hidden folder called <code>.history</code> inside the project folder. That folder is a Git ‘repository’ (a ‘repository’ is a folder in which Git stores every recorded version of a set of files). KiCad runs this repository itself. </p>
+<p>Each time an editor saves a file that has changed, KiCad adds a snapshot of that file to <code>.history</code>. A snapshot holds only the files that were saved. After one save in the Schematic Editor, <code>.history</code> holds the schematic and not the board. An edit you haven’t saved yet is in no snapshot at all. </p>
+<p>To see the snapshots, open the “Local History” panel from the Project Manager’s “View” menu, under “Panels” (Figure 2.1). Each row is one snapshot, with a title and a time. The title names the kind of save, so “SCH Save” is a save from the Schematic Editor. A save that changed nothing adds no row. The panel can open empty on a project you’ve been working on. If it does, press “F5” (the “Refresh” command in the “View” menu) to fill it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_local-history-panel_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.1: The “Local History” panel below the “Project Files” tree, after three saves of the schematic. Each row is one snapshot, titled by the editor that saved it and timed relative to now. The rows record what was saved and when, and nothing about why.</p>
+<p>To return to a snapshot, right-click its row and choose “Restore Commit”. The “Restore Version” dialogue asks “Restore the project to the version from”, followed by the snapshot’s date and time. Click “Restore” to go ahead, or “Cancel” to leave the project as it is. The Project Manager’s “File” menu offers the same restore as “Restore Project from Local History…”. Volume 1’s Chapter 11, Essential Recipes (Beginner), also describes the panel, in its recipe on recovering an earlier version. </p>
+<p>However, Local History can’t do three things that a design in progress needs.</p>
+<ol type="1">
+<li><strong>Reasons.</strong> A row records that a file was saved, and when. It never records why. Three rows titled “SCH Save” can’t tell you which one holds the resistor value you tried on Tuesday. </li>
+<li><strong>Parallel versions.</strong> Local History keeps a single list. You’ll keep two versions of the design side by side in Git later in this chapter. The saves from both appear in that one list, in time order, with nothing to show which version each one belongs to. </li>
+<li><strong>Sharing.</strong> The <code>.history</code> folder stays on your computer. The <code>.gitignore</code> file that KiCad writes when you put a project under Git excludes it, so it never goes to GitHub with the project. </li>
+</ol>
+<p>Local History and Git can be used on the same project. In a project under Git, a restore changes the files in the project folder and nothing else. Git sees the restored files as an ordinary change that hasn’t been recorded yet, and every version Git has already recorded stays as it was. You can look at the restored design before you decide whether to keep it. Git adds the three things Local History can’t do: a message with every version, versions side by side, and a copy you can share. Let’s put the blinker under Git. </p>
+<h2 id="sec:c02-git-inside-kicad">Git inside KiCad, and on the command line</h2>
+<p>You’ll work with Git in two ways in this chapter. The first is the “Version Control” menu of KiCad’s Project Manager, which does the daily work. It starts a repository, records versions, switches between branches, and sends the project to GitHub and back. KiCad does this with a Git library built into the program, so the menu works even on a computer with no other Git installed. However, the menu can’t do four things you’ll need. It can’t merge one local branch into another, show the differences between two versions, list the history, or tag a version. For those four jobs, the second way is the <code>git</code> program on the command line. Both work on the same repository, and you can use either at any point (Figure 2.2). </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_four-places_v10.png" style="width:85.0%" /></p>
+<p>Figure 2.2: The places a KiCad design lives once it’s under Git. Saving writes the files in the project folder. A commit records them as a new version on the current branch, here <code>main</code>. A push sends those versions to GitHub, and a pull brings new versions back from it. Local History’s <code>.history</code> folder sits beside the project and never leaves your computer.</p>
+<p>Let’s start by installing the <code>git</code> program and telling it who you are. KiCad can’t record a version without an author’s name and e-mail address. If they’re missing, it stops with the message “Could not create a commit signature. Set user.name and user.email in your git configuration.” KiCad takes both from Git’s own configuration by default, so the simplest place to set them is there. Install Git as the table shows for your system. The instructions come from git-scm.com, Git’s own website. </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>System</th>
+<th>How to install Git</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td>The “Git for Windows” installer, from git-scm.com</td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>xcode-select --install</code>, which installs Apple’s Command Line Tools with Git, or <code>brew install git</code> if you use Homebrew</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Your distribution’s package manager: <code>sudo apt-get install git</code> on Debian and Ubuntu, <code>sudo dnf install git</code> on Fedora</td>
+</tr>
+</tbody>
+</table>
+<p>Then open a terminal and type these three lines once, with your own name and address:</p>
+<pre><code>git config --global user.name &quot;Your Name&quot;
+git config --global user.email you@example.com
+git config --global init.defaultBranch main</code></pre>
+<p>The first two lines set the name and address that every commit carries. The third makes <code>main</code> the name of the first branch in every new repository, which is the name this chapter uses. To check what you’ve set, type <code>git config --list --show-origin</code>. The “Version Control” page of KiCad’s preferences shows the same identity under “Git Commit Data”, greyed out while “Use default values” is ticked. Leave that box ticked. </p>
+<p>Now copy the <code>01-start</code> folder of this chapter’s project, <code>ch02-blinker-git</code>, to a folder of your own, outside the book’s other project files, so that the repository you create holds this project and nothing else. The folder holds Volume 1’s blinker, saved once in KiCad 10.0.8, with a title block for this chapter. Open <code>ch02-blinky.kicad_pro</code> in the Project Manager. In the “Project Files” tree, right-click any file and choose “Version Control”, then “Add Project to Version Control…” (Figure 2.3). </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_version-control-menu_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.3: The “Version Control” submenu of the “Project Files” tree, on a project that’s already a repository. This menu is where you’ll record versions, switch branches, and push to and pull from GitHub. It has no command to merge two branches, compare two versions, list the history or add a tag.</p>
+<p>The “Set default remote” dialogue opens. A ‘remote’ is a copy of the repository somewhere else, such as on GitHub, and you’ll add one in the section on sharing on GitHub. Click “Skip”. KiCad has already created the repository by the time this dialogue opens, so skipping it loses nothing. </p>
+<p>KiCad has now created the repository, on a branch called <code>main</code>. It has also written a file called <code>.gitignore</code>, which lists the files Git should leave alone, and you’ll go through it in the section on what to track and what to ignore. KiCad hasn’t recorded any version yet. Every file in the folder is new to Git, and none of them is tracked. </p>
+<p>Let’s record the first version. A recorded version is called a ‘commit’. A commit is a snapshot of the tracked files, stored with its author, its date and a message that you write. Right-click a file again and choose “Version Control”, then “Commit Project…”. The “Commit Changes” dialogue opens (Figure 2.4). It lists every changed file under “Filename” and “Status”, with a box for the “Commit Message:” and an “Author:” field below it. None of the files is ticked when the dialogue opens, and “OK” stays greyed out until you’ve ticked at least one file and typed a message. Tick all four files, type <code>Import the blinker</code> as the message, and click “OK”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_commit-changes_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.4: The “Commit Changes” dialogue for the first commit. All four files have the status “New”, and all four are ticked. The message says what this version is. The author comes from Git’s configuration, here the name “Maker” that this book uses for its screenshots.</p>
+<p>KiCad commits the files on disk, not what’s open in the editors. If the only change in the project is an unsaved edit in an editor, “Commit Project…” is greyed out. If a file on disk has changed as well, KiCad opens the “Unsaved Changes” dialogue, which names the editors with unsaved work and asks “Save them before committing?”. Click “Save and Commit”. KiCad saves the files, then opens “Commit Changes” with the saved files in its list. “Commit Anyway” would leave the unsaved edits out of the commit. </p>
+<p>After the commit, look at the “Project Files” tree (Figure 2.5). The project’s name now ends with <code>[main]</code>, the branch you’re on. Each file carries a small mark that shows its state in Git, as the table lists. The <code>.kicad_pro</code> file’s own row, at the top of the tree, has no mark, even when that file has changed. </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Mark</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blue plus</td>
+<td>New, not tracked yet</td>
+</tr>
+<tr>
+<td>Green tick</td>
+<td>Unchanged since the last commit</td>
+</tr>
+<tr>
+<td>Red circle</td>
+<td>Changed since the last commit</td>
+</tr>
+<tr>
+<td>Blue clock</td>
+<td>Seen when your branch and its copy on the remote each have a commit the other lacks</td>
+</tr>
+<tr>
+<td>Red double exclamation mark</td>
+<td>A conflict, which you’ll resolve later in this chapter</td>
+</tr>
+</tbody>
+</table>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_tree-status-icons_v10.png" style="width:45.0%" /></p>
+<p>Figure 2.5: The “Project Files” tree after the first commit, with the schematic changed and saved once more. The branch name, <code>main</code>, follows the project’s name. The board has a green tick because it hasn’t changed since the commit, and the schematic has a red circle because it has.</p>
+<p>Now let’s look at the same repository from the command line. Open a terminal in the project folder. <code>git status</code> reports the branch you’re on and the files that have changed since the last commit. <code>git log --oneline</code> lists the commits on the current branch, newest first. Each line holds one commit, with a short identifier and its message. Right now it lists one commit, <code>Import the blinker</code>. Both tools read and write the same repository, the hidden <code>.git</code> folder inside your project, so a commit made in either one is a commit in both. Each time this chapter needs a job that KiCad’s menu doesn’t have, I’ll show you the command where you first need it. </p>
+<h2 id="sec:c02-track-and-ignore">A KiCad project as a repository: what to track and what to ignore</h2>
+<p>A repository should hold the files that define the design. The repository should not hold any of the files that KiCad writes for its own use while you work. For the blinker, the design is three files: the project file <code>ch02-blinky.kicad_pro</code>, the schematic <code>ch02-blinky.kicad_sch</code> and the board <code>ch02-blinky.kicad_pcb</code>. The fourth file in your first commit was <code>.gitignore</code>, and it belongs in the repository as well. Every copy of the project then ignores the same files. </p>
+<p>Open <code>.gitignore</code> in a text editor. KiCad wrote it when you added the project to version control, and it holds a comment and six patterns: </p>
+<pre><code># KiCad-generated files and directories.
+.history/
+*-backups/
+_autosave-*
+fp-info-cache
+~*.lck
+*.kicad_prl</code></pre>
+<p>Each pattern matches files or folders by name. A <code>*</code> represents any run of characters, and a pattern that ends in <code>/</code> matches a folder. The table says what each pattern matches and why Git should leave it alone.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>What it matches</th>
+<th>Why it’s ignored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.history/</code></td>
+<td>Local History’s own repository</td>
+<td>It’s a Git repository inside yours. Added by mistake, it goes in as an ‘embedded repository’, and a copy of your project made from GitHub gets the folder without its contents</td>
+</tr>
+<tr>
+<td><code>*-backups/</code></td>
+<td>KiCad’s backup folders</td>
+<td>They hold copies of files that your commits already record</td>
+</tr>
+<tr>
+<td><code>_autosave-*</code></td>
+<td>The files an editor saves on its own while you work</td>
+<td>They’re temporary copies of unsaved work</td>
+</tr>
+<tr>
+<td><code>fp-info-cache</code></td>
+<td>KiCad’s cache of footprint library information</td>
+<td>KiCad builds it again whenever it needs it</td>
+</tr>
+<tr>
+<td><code>~*.lck</code></td>
+<td>Lock files</td>
+<td>They exist only while a file is open in an editor</td>
+</tr>
+<tr>
+<td><code>*.kicad_prl</code></td>
+<td>The project’s local settings, such as the layers you’ve hidden</td>
+<td>They describe your screen, not the design, and change every time you work</td>
+</tr>
+</tbody>
+</table>
+
+<p>Let’s add a seventh pattern. When you restore a snapshot from Local History, KiCad leaves a folder in the project named <code>_restore_backup_</code> followed by the date and time. KiCad’s <code>.gitignore</code> doesn’t cover it, so <code>git status</code> lists it as untracked, and a commit with every file ticked would add it to the repository. Add this line to the end of <code>.gitignore</code> and save the file: </p>
+<pre><code>_restore_backup_*/</code></pre>
+<p>Then commit the change from KiCad’s “Version Control” menu, with “Commit Project…”, as you did the first commit. Tick <code>.gitignore</code>, the only file in the list, and give it the message <code>Ignore Local History's restore backups</code>. </p>
+<p>You may come across a ready-made <code>.gitignore</code> for KiCad on GitHub, which keeps a collection of them for many kinds of project. Read it before you copy it. As well as KiCad’s own files, it ignores every file ending in <code>.csv</code>, <code>.xml</code> or <code>.net</code>. A bill of materials you export as a CSV file then never reaches the repository, and nothing warns you, because <code>git status</code> doesn’t list ignored files. KiCad’s own <code>.gitignore</code> ignores none of these. If you start from GitHub’s file, delete the lines for anything you want to keep. </p>
+<p>A pattern in <code>.gitignore</code> applies only to files that Git isn’t tracking yet. Suppose you committed <code>ch02-blinky.kicad_prl</code> before its pattern was in the file, perhaps by running <code>git add</code> on a folder that had no <code>.gitignore</code> yet. Adding the pattern afterwards changes nothing. Git goes on tracking the file, and each time KiCad writes its local settings, they appear as a change to commit. To stop tracking the file, remove it from the repository but not from the disk: </p>
+<pre><code>git rm --cached ch02-blinky.kicad_prl
+git commit -m &quot;Stop tracking the local settings&quot;</code></pre>
+<p>The <code>--cached</code> option removes the file from the next commit and leaves your copy in the project folder, where KiCad still reads it. Without the option, <code>git rm</code> deletes the file from the disk as well. After the commit, <code>git status</code> no longer lists the file, however often KiCad changes it. The earlier commits still hold their copy of it, which does no harm for a settings file. </p>
+<h2 id="sec:c02-commits-tell-story">Commits that tell a story</h2>
+<p>A repository’s history is only as useful as its commits. Months from now, you’ll want to find the version of the board before a change, or the reason a value was chosen. Each commit should therefore record one decision, whole, with a message that says why you made it. Let’s set up those habits before your first design change.</p>
+<p>Start with the first save. When KiCad 10.0.8 saves a file, it rewrites only what has changed, so a save after a one-value edit changes one line. However, the first save of a project that an older version of KiCad wrote can change more than you did. On the blinker, that first save also added a new setting to <code>ch02-blinky.kicad_pro</code> and moved another line. If those changes go into the same commit as a design change, anyone reading the commit later has to work out which lines belong to the decision. Save the project once in the new version, and commit that save on its own, before you change anything. The blinker in <code>01-start</code> had this save made for it before it reached you, so your first commit already holds it. When you put one of your own older projects under Git, make the save and the commit yourself, with a message such as <code>Save in KiCad 10</code>. </p>
+<p>Next, put one decision in each commit. In KiCad, a decision usually touches two files. When you change a resistor’s value in the schematic and update the board with “F8”, the value changes by one line in the schematic and one line on the board, and both lines belong in the same commit. If you commit the schematic alone, the repository holds a version in which the schematic and the board disagree. If you put two decisions in one commit, you can’t return to one of them later without the other. </p>
+<p>The message is where the reason goes. The files already show what changed, and <code>git diff</code> will show you that line by line later in this chapter. Nothing in the files shows why. Later in this chapter, you’ll slow the blink by changing R2 from 47 k to 100 k. A message such as <code>Change R2 to 100 k</code> repeats what the diff says. The message <code>Slow the blink to about 0.7 Hz</code> records the decision. The 555’s blink frequency is about 1.44 / ((R1 + 2 × R2) × C2). With R1 at 10 k and C2 at 10 µF, that’s about 1.4 Hz with R2 at 47 k, and 0.69 Hz with R2 at 100 k. A reader who sees the message knows what the change was for, and can check the arithmetic against the values in the diff.</p>
+<p>The table compares messages that describe the edit with messages that give the decision. Each one in the right-hand column is a message you’ll use in this chapter.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Describes the edit</th>
+<th>Gives the decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Change R2 to 100 k</code></td>
+<td><code>Slow the blink to about 0.7 Hz</code></td>
+</tr>
+<tr>
+<td><code>Add text on B.Silkscreen</code></td>
+<td><code>Print the commit on the back of the board</code></td>
+</tr>
+<tr>
+<td><code>Edit .gitignore</code></td>
+<td><code>Ignore Local History's restore backups</code></td>
+</tr>
+</tbody>
+</table>
+<p>I write each message as a short instruction, starting with a verb, that completes the sentence “This commit will…”. A message in that form reads well in a list. When you type <code>git log --oneline</code> later, the list of messages reads as the sequence of decisions that made the board.</p>
+<p>Sometimes you’ll commit and then notice a mistake, such as a file you didn’t tick or a value you meant to change in the same decision. The “Version Control” menu has “Amend Last Commit…” for this. It replaces the last commit with a new one that includes your correction. Like “Commit Project…”, it works from the files on disk. If an editor has unsaved changes, KiCad asks “Save them before amending?”, and “Save and Amend” saves the files first. </p>
+<p>Use “Amend Last Commit…” only on a commit you haven’t pushed to GitHub yet. An amended commit is a new commit with a new identifier. If the old one is already on GitHub, your copy and GitHub’s no longer agree about the last commit, and you’ll have to reconcile them before your next push. If you’ve already pushed the commit, make a new commit with the correction instead. KiCad warns you if you amend one anyway, and your next push then offers “Force Push” to overwrite GitHub’s copy, so choose “Cancel” and pull from GitHub before you push again. You’ll put the project on GitHub in the section on sharing on GitHub. Let’s make the first design change, which puts the commit on the board itself. </p>
+<h2 id="sec:c02-commit-on-board">Putting the commit on the board</h2>
+<p>A finished board on your bench has no link back to the files that made it. If you’ve ordered two versions of the blinker, the only way to tell them apart is to compare the parts, and two versions that differ in one resistor value look the same. KiCad can print the identifier of the commit on the board itself, so that every board you order carries the version of the design it came from.</p>
+<p>Every commit has a ‘hash’, a 40-character identifier that Git calculates from the commit’s contents. <code>git log --oneline</code> shows the first seven characters of each. KiCad makes the hash of the current commit available as two text variables. <code>${VCSHASH}</code> is the whole hash, and <code>${VCSSHORTHASH}</code> is its first eight characters, which fit on a small board. On the blinker, the short hash goes on the back silkscreen. On the front, at the blinker’s 0.8 mm text size, eight characters would run under the connector J1. </p>
+<p>Let’s put it there. Open the board in the PCB Editor. The version number moves to the back with the hash, so start by taking it off the front. Click the text “BLINKY v1.0” on the front silkscreen and press “E”. Replace both lines with <code>BLINKY</code> and click “OK”. Then, in the “Appearance” panel, click “B.Silkscreen” to make it the active layer. Click the “Draw Text” tool, the “T” on the right toolbar. If the “Text Properties” dialogue doesn’t open by itself, click once on the board. Type these two lines into “Text”:</p>
+<pre><code>BLINKY v1.1
+${VCSSHORTHASH}@{vcsdirtysuffix()}</code></pre>
+<p>Set the other fields as the table shows. On a back layer, the mirror button (the reversed “R”) is already on, so that the text reads correctly from the back of the board. Leave it on. The “B” (bold) button may also light up by itself. Leave that on as well. </p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layer</td>
+<td><code>B.Silkscreen</code></td>
+</tr>
+<tr>
+<td>Width and Height</td>
+<td>0.8 mm</td>
+</tr>
+<tr>
+<td>Thickness</td>
+<td>0.15 mm</td>
+</tr>
+<tr>
+<td>Alignment</td>
+<td>Centred, horizontally and vertically</td>
+</tr>
+<tr>
+<td>Orientation</td>
+<td>90</td>
+</tr>
+</tbody>
+</table>
+<p>Click “OK”, click once in the middle of U1 to drop the text, and press “Esc” until the arrow tool is back. Then click the new text, press “E”, set “Position X” to 181 and “Position Y” to 100.25, and click “OK”. The text now sits between U1’s two rows of pads. The canvas doesn’t show the variable’s name. It shows the hash of your last commit, followed by <code>-dirty</code>. </p>
+<p>The two parts of that line work differently. <code>${VCSSHORTHASH}</code> is a text variable, and KiCad replaces it with a value. <code>@{vcsdirtysuffix()}</code> is a function, which KiCad works out each time it draws the text. It prints <code>-dirty</code> when the project has changes you haven’t committed, and nothing when it hasn’t. Right now the board has a change you haven’t committed, the text you just placed, so the board shows the hash of the commit before it, with <code>-dirty</code> after it. </p>
+<p>The next two steps have to happen in a fixed order. A commit can’t contain its own hash, because the hash is calculated from the commit’s contents. The board file holds the variable, not the hash, and KiCad fills in the hash when it draws or plots the board. So commit first, then plot. Press “B” to refill the zone, save the board, and run the design rules check as you did in Volume 1. Then commit the board from the “Version Control” menu with the message <code>Print the commit on the back of the board</code>. Only then plot the Gerbers, from “Plot…” in the “File” menu. The back silkscreen now carries the hash of the commit you’ve just made, with no <code>-dirty</code> after it (Figure 2.6). </p>
+<p>If you plot before you commit, the board carries the hash of the previous commit, which doesn’t hold the design you’re sending to the fab. The <code>-dirty</code> suffix makes that mistake visible. A board that comes back with <code>-dirty</code> on its silkscreen was plotted from files that no commit records exactly, and you know at once that you can’t trust its hash. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_hash-on-back_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.6: The back of the blinker, rendered after the commit. The second line of text is the first eight characters of the commit’s hash, filled in by KiCad when it drew the board. It has no <code>-dirty</code> after it, because the board was committed before it was drawn.</p>
+<p>Compare the hash on the board with <code>git log --oneline</code>. The board’s hash is one character longer than the log’s and starts with it. For the commit in Figure 2.6, the log shows <code>cab6a34</code> and the board <code>cab6a34c</code>. Those eight characters are all you need to find the commit. Type <code>git log -1</code> followed by the board’s hash, and Git shows the one commit it belongs to. Your hash will differ from mine, even for the same change, because Git includes the author and the time in the calculation. </p>
+<p>The hash needs the repository. If you open the project from a folder with no <code>.git</code> folder, or from a repository with no commits yet, the board shows “no hash” in place of the hash. You’ll see this on the book’s stage folders for this chapter, which are copies of the project without their repository. Anyone else who plots the board needs a copy of the repository, such as a clone from GitHub, for their plots to carry the hash. </p>
+<p>A hash identifies a commit exactly, but it means nothing to a person. When a version of the board goes to the fab, give its commit a name as well. In Git, that name is a ‘tag’. KiCad’s menu has no command to add one, so use the command line: </p>
+<pre><code>git tag -a v1.1 -m &quot;First board with its commit on the back&quot;</code></pre>
+<p>The <code>-a</code> option makes an annotated tag, which records who made it, when, and the message. KiCad can print the tag on the board as well. The function <code>@{vcsnearestlabel()}</code> prints the name of the nearest annotated tag, <code>v1.1</code> here. You could type the function in place of the hand-typed “v1.1” in the board’s text, so that the release name and the hash always come from the same place. Chapter 11, Advanced Recipes, uses more of KiCad’s text variables, in the section on text variables beyond the commit hash. </p>
+<h2 id="sec:c02-branches-two-decisions">Branches: holding two design decisions at once</h2>
+<p>So far, every commit you’ve made has gone onto <code>main</code>. A ‘branch’ is a named line of commits. Each new commit goes onto the branch you’re on, and when you switch to another branch, Git changes the files in the project folder to match that branch’s last commit. With two branches, you can keep two versions of a design side by side, work on one without losing the other, and combine them later.</p>
+<p>Let’s use two branches on the blinker. You’ve already decided to slow the blink. Suppose you also want to try a version for a smaller case, with a 3 mm LED in place of the 5 mm one and a faster blink, and you don’t know yet whether you’ll keep it. You’ll make that version on a new branch called <code>small-led</code>, and slow the blink on <code>main</code>. Figure 2.7 shows where this section and the next two take the project.</p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_two-branches_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.7: The two branches of the blinker. <code>small-led</code> leaves <code>main</code> after the commit that put the hash on the board, and holds the 3 mm LED and the 22 k resistor. <code>main</code> continues with the 100 k resistor. The merge commit joins the two lines again. Not every commit on <code>main</code> is shown.</p>
+<p>Start on <code>main</code>, with everything committed. In the “Project Files” tree, right-click any file and choose “Version Control”, then “Switch to Branch”, then “Other…”. The “Git Branch Switch” dialogue opens with a list of the branches, under “Branch”, “Last Commit” and “Last Updated”. Type <code>small-led</code> in the box. No branch has that name yet, so the “Switch” button changes to “Add” (Figure 2.8). Click “Add”. KiCad creates the branch at the current commit and switches to it, and the project’s name in the tree now ends with <code>[small-led]</code>. Both branches hold the same commits at this moment, so no file changes. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_branch-switch_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.8: The “Git Branch Switch” dialogue with a new branch name typed. The list shows the branches that exist, each with its last commit and when it was made. No branch is called <code>small-led</code> yet, so the button reads “Add”, which creates the branch and switches to it.</p>
+<p>The <code>small-led</code> version holds two decisions, so it gets two commits. Let’s start with the LED. Open the schematic, click D1 and press “F”. Change its footprint from <code>LED_THT:LED_D5.0mm</code> to <code>LED_THT:LED_D3.0mm</code>, click “OK” and save. Open the board and press “F8” to update it from the schematic. The list shows “Change D1 footprint from ‘LED_THT:LED_D5.0mm’ to ‘LED_THT:LED_D3.0mm’.” It also shows “Add D1 ‘Do not place’ fabrication attribute.”, which KiCad lists but doesn’t apply. You can ignore it. Click “Update PCB”, then “Close”. </p>
+<p>The 3 mm and 5 mm LED footprints have the same two pads, 2.54 mm apart and with the same drill, so the new LED sits on the old pads and its tracks still connect. Nothing needs rerouting. D1’s label moves back to the position the library footprint gives it, to the left of the LED. Leave it there. Press “B” to refill the zone, save the board, and commit both files from the “Version Control” menu with the message <code>Fit a 3 mm LED for the small case</code>. </p>
+<p>Then the faster blink. Click R2 in the schematic, press “V”, change <code>47 k</code> to <code>22 k</code>, with the space, and click “OK”. Save, press “F8” in the board, and check that the list holds only “Change R2 value from 47 k to 22 k.”. Click “Update PCB” and “Close”, press “B” and save. Commit both files with <code>Speed the blink to about 2.7 Hz</code>. With R2 at 22 k, the formula from the section on commits that tell a story gives 1.44 / ((10 k + 2 × 22 k) × 10 µF), about 2.7 Hz. </p>
+<p>Next, you’ll go back to <code>main</code>.</p>
+<blockquote>
+<p><strong>Close both editors before you switch branches.</strong> A switch changes the files on disk, but an open editor doesn’t notice. It keeps showing the branch you left, with no warning. If you then press “Ctrl+S”, even without making an edit, the editor writes the old branch’s design over the new branch’s file. The Schematic Editor and the PCB Editor both do this. I found it while I was testing the steps for this chapter. Back on a branch with the 5 mm LED, the open PCB Editor still showed the 3 mm one, and a single save put it back into the file. </p>
+</blockquote>
+<p>KiCad also doesn’t ask about unsaved work when you switch. It switches even when an editor holds changes you haven’t saved. So, before every switch, save, commit, and close the Schematic Editor and the PCB Editor. If you ever see <code>git status</code> list a file as modified immediately after a switch, when you’ve changed nothing, an editor has written the old branch over it. Don’t commit that file. Appendix B, Git Beyond the Basics, shows the command that returns a file to its last commit. </p>
+<p>With both editors closed, right-click a file in the tree and choose “Version Control”, then “Switch to Branch”. The submenu lists the branches that already exist. Choose <code>main</code>. The tree shows <code>[main]</code> again. Open the schematic, and R2 reads <code>47 k</code> beside a 5 mm LED, because the commits on <code>small-led</code> aren’t part of <code>main</code>. </p>
+<p>Now make the change you decided on earlier. Change R2 to <code>100 k</code> in the same way. “F8” lists “Change R2 value from 47 k to 100 k.”. Update the board, press “B”, save, and commit both files with <code>Slow the blink to about 0.7 Hz</code>. Each branch now holds a decision that the other doesn’t have. In Chapter 6, Project: MCU Datalogger, Layout Two Ways, you’ll use a branch in the same way for a larger decision, a four-layer version of the datalogger’s board, in the section on branching for a four-layer variant. Before you join the two branches here, let’s look at what Git can tell you about each change. </p>
+<h2 id="sec:c02-what-diffs-well">What diffs well in KiCad, and what does not</h2>
+<p>Git compares two versions of a file line by line, and KiCad’s design files are text. Git can therefore show you the lines that changed between any two commits. The command is <code>git diff</code>, and a comparison between two versions is called a ‘diff’. Open a terminal in the project folder and compare the commit you tagged <code>v1.1</code> with the last commit on <code>main</code>, in the schematic only:</p>
+<pre><code>git diff v1.1 main -- ch02-blinky.kicad_sch</code></pre>
+<p>The part after <code>--</code> limits the comparison to one file. Without it, Git compares every file that changed. The output ends with this block:</p>
+<pre><code>@@ -2152,7 +2152,7 @@
+                (justify left)
+            )
+        )
+-       (property &quot;Value&quot; &quot;47 k&quot;
++       (property &quot;Value&quot; &quot;100 k&quot;
+            (at 95.25 93.9799 0)
+            (show_name no)
+            (do_not_autoplace no)</code></pre>
+
+<p>A line that starts with <code>-</code> is in the older version only, and a line that starts with <code>+</code> is in the newer version only. The unmarked lines, three before and three after, are context, and the <code>@@</code> line gives the line numbers in each version. Here, the decision to slow the blink is one line out and one line in. On the board, the diff for the same commit is one line as well. </p>
+<p>The three lines of context don’t reach the line that names the part. If you ask for more context, with <code>git diff -U12 v1.1 main -- ch02-blinky.kicad_sch</code>, the line <code>(property "Reference" "R2"</code> appears above the change. On a long line, <code>git diff --word-diff</code> helps in a different way. It prints the line once and marks only the words that changed, as <code>(property "Value" [-"47-]{+"100+} k"</code>. </p>
+<p>A change to a value, to a piece of text, or to one track’s width changes one line. Other changes produce far longer diffs. The table lists the lines each change in this chapter added and removed, as <code>git diff --numstat</code> counts them on the book’s stage repository. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Change</th>
+<th>Schematic (added, removed)</th>
+<th>Board (added, removed)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R2 to 100 k</td>
+<td>1, 1</td>
+<td>1, 1</td>
+</tr>
+<tr>
+<td>The hash on the back, and the shorter text on the front</td>
+<td>none</td>
+<td>14, 1</td>
+</tr>
+<tr>
+<td>The 3 mm LED and R2 to 22 k, together</td>
+<td>2, 2</td>
+<td>50, 40</td>
+</tr>
+<tr>
+<td>C1 moved 1 mm, zone not refilled</td>
+<td>none</td>
+<td>1, 1</td>
+</tr>
+<tr>
+<td>C1 moved 1 mm, zone refilled</td>
+<td>none</td>
+<td>224, 225</td>
+</tr>
+</tbody>
+</table>
+
+<p>Two of these changes are much larger than the decision behind them. The first is the LED. The board file holds its own copy of every footprint, including its outlines on the silkscreen, courtyard and fabrication layers, and the path of its 3D model. When D1’s footprint changes, the diff replaces the footprint’s name and description, the coordinates of its outlines and the path of its 3D model. Every line of that diff is correct. However, you can’t see from a list of arc coordinates that the LED has become smaller. </p>
+<p>The second is a moved part. Moving C1 by 1 mm changes one line of the board file, the line that holds its position. However, you refill the zone before every commit, and the refill rewrites the filled area of the zone. KiCad stores that filled area as an outline, point by point, so a move of 1 mm becomes a diff of hundreds of lines, nearly all of them points of the copper fill. You won’t move C1 in this chapter, but every layout change on a board with a copper zone behaves in this way. </p>
+<p>This leads to a simple rule. Read the schematic’s diff, and look at the board. A schematic diff of a value change reads as the decision itself. A board diff tells you which file changed and roughly how much, but not what the change looks like. To see a board change, open each version in KiCad, or compare the Gerbers of the two versions, as you’ll do in the section on comparing two revisions’ Gerbers. The rule also gives you a reason to keep a layout change in a commit of its own. If a value change shares a commit with a move, its one line is hidden among hundreds of lines of zone outline. Let’s join the two branches. </p>
+<h2 id="sec:c02-merging-resolving-conflict">Merging, and resolving a conflict in a KiCad file</h2>
+<p>Joining one branch into another is called a ‘merge’. Git takes the changes made on each branch since the commit where they split and combines them into a new commit. When the two branches changed different parts of a file, Git combines them by itself. When both changed the same line, Git can’t choose between them. It stops and asks you to decide, and that situation is called a ‘merge conflict’. </p>
+<p>The blinker’s branches have one of each. Only <code>small-led</code> changed the LED, so its new footprint merges without help. Both branches changed R2’s value, to 22 k on <code>small-led</code> and 100 k on <code>main</code>, so R2 conflicts, in the schematic and on the board. </p>
+<p>KiCad’s “Version Control” menu has no command to merge two branches of your own, so the merge happens on the command line. Close KiCad first. A merge rewrites files on disk, and an open editor doesn’t notice a change made outside KiCad, just as it doesn’t notice a branch switch. In a terminal in the project folder, check with <code>git status</code> that you’re on <code>main</code> with nothing to commit, then merge: </p>
+<pre><code>git merge small-led</code></pre>
+<p>Git reports the conflict in both files:</p>
+<pre><code>Auto-merging ch02-blinky.kicad_pcb
+CONFLICT (content): Merge conflict in ch02-blinky.kicad_pcb
+Auto-merging ch02-blinky.kicad_sch
+CONFLICT (content): Merge conflict in ch02-blinky.kicad_sch
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+
+<p>The merge isn’t finished. <code>git status</code> now lists the two files under “Unmerged paths”, each marked “both modified”. In KiCad’s “Project Files” tree, the same two files carry the red double exclamation mark. Git has written both versions of R2’s value into each file, between marker lines, and KiCad can’t read a file with those markers in it. If you open the schematic now, KiCad shows “Error loading schematic”, with “Expecting ‘(’” and the number of the line where the first marker is (Figure 2.9). It then opens an empty, “untitled” sheet. Close it without saving. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_conflict-error_v10.png" style="width:45.0%" /></p>
+<p>Figure 2.9: KiCad can’t open a schematic that still holds conflict markers. The message names the line of the first marker, which is where you’ll start when you edit the file.</p>
+<p>Open <code>ch02-blinky.kicad_sch</code> in a text editor, not in KiCad, and search for <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>. You’ll find this block:</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+        (property &quot;Value&quot; &quot;100 k&quot;
+=======
+        (property &quot;Value&quot; &quot;22 k&quot;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; small-led</code></pre>
+
+<p>The lines between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code> are the version on the branch you’re on, <code>main</code>. Those between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; small-led</code> are the version from the branch you’re merging. You decide which one to keep. In this chapter, you’ll keep the slow blink and the small LED. Delete the three marker lines and the <code>22 k</code> line, so that only the <code>100 k</code> line is left, and save the file. Then do the same in <code>ch02-blinky.kicad_pcb</code>. Each file holds one block like this one, and nothing else in either file needs your attention. Before you go on, search each file once more for <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, and make sure none is left. </p>
+<p>Now check the design in KiCad.</p>
+<ol type="1">
+<li><strong>Open the schematic.</strong> R2 reads <code>100 k</code>, and D1 has the 3 mm footprint. Run the electrical rules check, and expect no violations.</li>
+<li><strong>Open the board and press “F8”.</strong> The list shows only “Processing symbol” lines and no change, which confirms that the schematic and the board agree. Click “Close”, not “Update PCB”.</li>
+<li><strong>Refill and check the board.</strong> Press “B”, save, and run the design rules check, which also reports no violations. Then close KiCad.</li>
+</ol>
+
+<p>Finally, tell Git that the conflict is resolved, and finish the merge with a commit:</p>
+<pre><code>git add ch02-blinky.kicad_sch ch02-blinky.kicad_pcb
+git commit -m &quot;Merge the 3 mm LED; keep the slow blink&quot;</code></pre>
+<p><code>git add</code> marks each file as resolved, and the commit records the merge. Type <code>git log --oneline --graph</code>, and Git draws your history as two lines of commits that join at the merge, the same shape as Figure 2.7. </p>
+<p>If a merge goes wrong before you commit it, you can back out. <code>git merge --abort</code> returns every file to its state before the merge, and you can start again. Be careful with the shortcuts that settle a conflict by taking one branch’s version of a whole file. On a KiCad file they also throw away the other branch’s changes that had merged without conflict. Taking <code>main</code>’s whole schematic here would bring back the 5 mm LED. Appendix B, Git Beyond the Basics, explains those commands and when they’re safe. </p>
+<p>The blinker’s conflict was a single line. A copper zone can produce a much larger one. If each branch moves a part and refills the zone, the moves themselves merge, but the zone’s filled outline conflicts, with hundreds of lines on each side. You don’t need to read them. Keep either side whole, deleting the other side and the three markers, then open the board and press “B”. The refill calculates the outline again from the merged board. Until you refill, the design rules check reports a clearance error, and after the refill it reports none. </p>
+<blockquote>
+<p><strong>A merge with no conflict can still be wrong.</strong> Git compares lines of text, not circuits. Suppose each branch adds a resistor, and each one is annotated R4. The two additions are in different places in the file, so Git merges both without a conflict, and the schematic now holds two R4s. When you open the ERC dialogue, KiCad warns “Schematic is not fully annotated. ERC results will be incomplete.” The command-line ERC, <code>kicad-cli sch erc</code>, doesn’t report the duplicate at all. So open the schematic and run the ERC and the DRC in KiCad after every merge, with or without a conflict. </p>
+</blockquote>
+<p>In Chapter 6, Project: MCU Datalogger, Layout Two Ways, you’ll merge a real layout branch on the datalogger and tag the result, in the section on choosing, merging and tagging. The blinker on <code>main</code> now holds both decisions, and you’ve resolved a conflict and checked the merged design in KiCad. Next, let’s put your own symbol and footprint libraries under Git.</p>
+<h2 id="sec:c02-libraries-under-git">Your symbol and footprint libraries under Git</h2>
+<p>In Volume 2’s Chapter 1, Creating Custom Symbols, you moved your own symbol library to a stable folder and added it to the global library table, in the section on managing your symbol library. That library now deserves a repository of its own. It doesn’t belong inside a project’s repository, because many projects use it. A project’s repository records the history of one board, and the library’s repository records the history of every part you’ve drawn.</p>
+<p>The two histories can stay separate because each project keeps its own copies of the parts it uses. A schematic stores a copy of every symbol it uses, and a board stores a copy of every footprint. If you return to an earlier commit of the blinker, it opens with the symbols and footprints as they were in that commit, whatever has changed in your library since. </p>
+<p>Before you create the repository, look at the form your library is stored in. A footprint library is already a folder with the extension <code>.pretty</code>, holding one file for each footprint. A symbol library, as you created it in Volume 2, is a single <code>.kicad_sym</code> file that holds every symbol. I’ll call that form a ‘packed’ library. Git records a packed library without any difficulty, as long as there’s one line of work on it. The difficulty starts when there are two, for example on two computers, or for you and a colleague. If each of you adds a symbol, both additions go into the same place in the same file, and Git reports a merge conflict. An ‘unpacked’ library is a folder with one file for each symbol. In an unpacked library, the same two additions are two new files, and Git merges them without a conflict. </p>
+<p>Let’s unpack the library. In this section, I’ll call it <code>maker-parts</code>, so replace that name with your own library’s name. Close KiCad first, so that no editor has the library open. Then open a terminal in the folder that holds <code>maker-parts.kicad_sym</code>, and type:</p>
+<pre><code>mkdir maker-parts.kicad_symdir
+kicad-cli sym upgrade --force -o maker-parts.kicad_symdir maker-parts.kicad_sym</code></pre>
+<p>The first line creates the folder that the unpacked library goes into, and you must create it before the second line runs. If the folder doesn’t exist, <code>kicad-cli</code> writes a single file with the folder’s name, which is a packed library again. When the folder exists, <code>kicad-cli</code> writes one file into it for each symbol, named after the symbol, such as <code>DRV8833_PD.kicad_sym</code>. Move the old <code>maker-parts.kicad_sym</code> out of the folder, to wherever you keep backups, so that only the unpacked form is left. </p>
+<p>Next, tell KiCad where the library now is. In the Project Manager, open the “Preferences” menu, choose “Manage Symbol Libraries”, and select the “Global Libraries” tab. Select the row of the packed library and remove it with the bin button below the list. Then click the small arrow beside the folder button, also below the list. The menu that opens lists the library formats KiCad can read. “KiCad (.kicad_sym)” is the packed form, and “KiCad (folder with .kicad_sym files)” is the unpacked one. Choose the second, then choose the <code>maker-parts.kicad_symdir</code> folder. KiCad adds a row whose nickname is the folder’s name without its extension, <code>maker-parts</code>, and whose type is “KiCad”. Click “OK”. </p>
+<p>Now create the repository. KiCad’s “Version Control” menu belongs to the “Project Files” tree of an open project, and a library isn’t a project, so this repository starts on the command line. In the folder that holds <code>maker-parts.kicad_symdir</code> and your footprint library, here <code>maker-parts.pretty</code>, type: </p>
+<pre><code>git init
+git add maker-parts.kicad_symdir maker-parts.pretty
+git commit -m &quot;Keep my symbols and footprints under version control&quot;</code></pre>
+<p><code>git init</code> creates an empty repository in the current folder, on a branch called <code>main</code>, as you set up at the start of this chapter. <code>git add</code> with the two folder names prepares every file inside them for the commit, and <code>git commit</code> records them. From now on, each symbol you draw is a new file in <code>maker-parts.kicad_symdir</code>, and each footprint a new file in <code>maker-parts.pretty</code>. Commit each new part with a message that names it and says why you drew it, such as <code>Add the DRV8833 with its thermal pad</code>. </p>
+<p>When the library changes on disk from outside KiCad, for example after a pull from another computer, a Symbol Editor that’s already open doesn’t show the new symbols. Close the Symbol Editor and open it again, and they appear. A library on two computers needs a remote, as a project does. Appendix B, Git Beyond the Basics, shows how to give the library one. Let’s give the blinker a remote first, on GitHub. </p>
+<h2 id="sec:c02-sharing-github">Sharing on GitHub</h2>
+<p>So far, the blinker’s repository exists only on your computer. A remote on GitHub keeps a second copy, so that you can work from another computer, share the project, and recover it if your disk fails. KiCad’s “Version Control” menu does the daily work of a remote, with “Push” to send your commits to GitHub and “Pull” to bring new commits back. </p>
+<p>Start on GitHub. Sign in to your account and create a new repository, for example <code>ch02-blinker-git</code>, public or private as you prefer. GitHub’s page for a new repository offers to add a README file, a licence and a <code>.gitignore</code>. Leave all three out, so that the repository is empty. Any of them would put a commit on GitHub that your project doesn’t have, and GitHub would refuse your first push. When the repository has been created, copy its HTTPS address, the one that ends in <code>.git</code>. </p>
+<p>GitHub doesn’t accept your account’s password for Git over HTTPS. In its place, you use a ‘personal access token’, a long string that GitHub generates for you and that grants only the access you choose. Create a fine-grained token in your GitHub account’s settings. Give it access to this one repository only, with the permission “Contents” set to “Read and write”, and a short expiry date. If you already use SSH keys with GitHub, you can use the repository’s SSH address instead, and KiCad then asks for an “SSH private key:” and an “SSH key password:”. </p>
+<p>Back in KiCad, right-click a file in the “Project Files” tree and choose “Version Control”, then “Configure Default Remote…”. Paste the address into “Location:”, type your GitHub account name in “User name:”, and paste the token into “Password:”. Click “OK”. Then open the “Version Control” menu again and click “Push main to origin/main”. Once a project has commits, the “Push” item names the branch it sends, and <code>origin</code> is the name Git gives the default remote. The status bar at the bottom of the Project Manager reads “Pushed main to origin/main.”, and when you reload the repository’s page on GitHub, it lists your files and commits. </p>
+<blockquote>
+<p><strong>KiCad stores your token in plain text.</strong> It writes the user name and the token into the remote’s address in the project’s <code>.git/config</code> file, as <code>https://&lt;user&gt;:&lt;token&gt;@github.com/...</code>, and <code>git remote -v</code> prints that address. The file never goes to GitHub, but anyone who receives a copy of your project folder with its <code>.git</code> folder also receives the token. Give the token only the access it needs, as above. When you share the project, send the GitHub link, or an archive of the design files without the <code>.git</code> folder, and never a zipped copy of the whole folder. </p>
+</blockquote>
+<p>A push sends your commits and nothing else. The tag <code>v1.1</code> you added earlier stays on your computer, and Appendix B, Git Beyond the Basics, shows how to push tags as well. GitHub also limits the size of a file. It warns you about a file larger than 50 MiB and refuses one larger than 100 MiB. Each of the blinker’s design files is under 100 kB, so these limits matter only for large files you might keep beside a design, such as videos or photographs. </p>
+<p>Once the project lives in two places, pull before you push. Start each working session with “Version Control”, then “Pull from origin/main”, so that your copy holds every commit GitHub has. The “Project Files” tree shows the blue clock mark when your branch and its copy on GitHub each have a commit the other lacks. If those commits change the same line, KiCad’s pull stops and shows the “Pull Conflict” dialogue (Figure 2.10). The dialogue says that “the pull was cancelled and nothing was changed”, and offers three buttons. “Use Remote (discard my changes)” throws your own commits away. “Rebase” would “rebase your commits on top of the remote”, in the dialogue’s words, and this chapter doesn’t cover rebasing. Click “Cancel”. Your project stays unchanged. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_pull-conflict_v10.png" style="width:45.0%" /></p>
+<p>Figure 2.10: The “Pull Conflict” dialogue. Your commits and GitHub’s changed the same lines, so KiCad has cancelled the pull and left your project unchanged. “Cancel” is the button that keeps it that way.</p>
+<p>Then merge GitHub’s commits on the command line, as you merged <code>small-led</code>. Close KiCad, open a terminal in the project folder, and type:</p>
+<pre><code>git pull --no-rebase</code></pre>
+<p><code>git pull</code> collects the new commits from GitHub and merges them into your branch. The <code>--no-rebase</code> option tells Git to merge, not rebase. Without it, Git refuses with “fatal: Need to specify how to reconcile divergent branches.” Git then reports the conflicts with the same “CONFLICT (content)” lines you saw in the section on merging and resolving a conflict, and you resolve them in the same way. The only difference is the marker line at the end of each block. It shows the hash of GitHub’s commit in place of a branch name. Edit each block, check the design in KiCad, then finish with <code>git add</code> and <code>git commit</code>. Finally, push again, from KiCad’s “Version Control” menu as before. </p>
+<p>On another computer, get the project with KiCad’s “File” menu, “Clone Project from Repository…”. The “Clone Project from Git Repository” dialogue asks for the same “Location:”, “User name:” and “Password:” as before. Click “OK”, and KiCad opens a “Create New Project” dialogue, where “Name:” holds the repository’s name and “Create a new folder for the project” is ticked. Click “Save”. KiCad clones the repository, closes the project you had open, asking first about any unsaved work, and opens the clone on <code>main</code>. If the repository on GitHub has other branches, the “Git Branch Switch” dialogue (“Version Control”, “Switch to Branch”, “Other…”) lists them with <code>origin/</code> in front of their names, as <code>origin/small-led</code>. Choose one, and KiCad creates a local branch of the same name that follows it. A failed clone leaves the new, empty folder behind, so delete it before you try again. </p>
+<h2 id="sec:c02-comparing-gerbers-diff">Comparing two revisions’ Gerbers with an external diff tool</h2>
+<p>The board’s diff tells you which file changed, not what the change looks like. The Gerbers are what the fab builds from, so they’re the place to see a layout change. However, a text comparison of two sets of Gerbers doesn’t help much. If you plot the same board twice, every file differs from the earlier plot in two lines, which hold the date and time of the plot. With the dates ignored, a comparison after moving C1 by 1 mm reports changes in the back copper, the front copper, the front solder mask and the front silkscreen, and none in the board outline. It tells you which layers changed, but not what moved on them. </p>
+<p>To see what moved, draw the two revisions on top of each other. I use gerbv, a free Gerber viewer with downloads for Windows, macOS and Linux at gerbv.github.io. The site notes that the automatic builds aren’t checked by hand. </p>
+<p>Plot the merged blinker’s Gerbers into a folder of their own, so that the Gerbers you plotted for the commit you tagged <code>v1.1</code> stay as they are. Open gerbv, and from its “File” menu open the front silkscreen file from each folder. Then choose “View”, “Rendering”, “Fast (XOR)”. In this mode, whatever is the same in both files is drawn in one colour, and whatever differs keeps the colour of its own file. The outlines of the 5 mm and the 3 mm LED stand out from the rest of the silkscreen (Figure 2.11). gerbv lists messages such as “Unknown RS-274X extension found %TO%” for KiCad’s Gerbers. They refer to extra information gerbv doesn’t read, and the drawing is correct. </p>
+
+<p><img src="/assets/klp5e-vol3/ch02/ch02_gerbv-xor_v10.png" style="width:65.0%" /></p>
+<p>Figure 2.11: The front silkscreen of <code>v1.1</code> and of the merged blinker, drawn on top of each other in gerbv’s XOR mode. Everything the two revisions share is drawn in one colour. The two LED outlines, 5 mm and 3 mm, keep the colours of their own files, and so does D1’s label, which moved back to its library position with the new footprint.</p>
+<p>KiCad’s own Gerber Viewer can make the same comparison. Load the same layer from both revisions, then choose “Show in XOR Mode” from its “View” menu, or click the matching button on its left toolbar. The shared drawing turns one darker colour, and the differences keep their own colours. Without XOR mode, the layer on top hides most of the one below. </p>
+<p>Expect one difference every time. The commit hash on the back silkscreen changes with every commit, even a commit that changes only a README file. A comparison of any two revisions therefore shows the hash on the back silkscreen, and the other layers change only when the design does. </p>
+<p>You’ve now put a board you know under Git. You recorded one decision per commit, printed the commit on the board, held two decisions on two branches, and merged them through a conflict. Your library has a repository of its own, and the blinker has a copy on GitHub. The datalogger uses all of this from its first stage. In the next chapter, Project: MCU Datalogger, Schematic, you’ll start drawing it and make its first commits. Let’s continue there.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>Version control</strong>: a system that records each version of a set of files, with who made it, when and why, so that you can compare versions and return to any of them.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

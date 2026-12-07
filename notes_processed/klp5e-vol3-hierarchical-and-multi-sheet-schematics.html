@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hierarchical and Multi-Sheet Schematics — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Hierarchical and Multi-Sheet Schematics</h1>
+
+<p>Every board in Volume 2 was small enough to fit on one schematic sheet. The LED-matrix array, the motor driver and the four-motor board were each drawn on a single page. This volume’s projects are larger than those in Volumes 1 and 2, and will need more space to design. The datalogger that the rest of this volume is built around carries several times as many parts as any of them, and on one sheet it would be too crowded to read or to check. Before you start it in Chapter 3, you need a way to divide a schematic into several sheets that KiCad still treats as one design. A design divided this way is called a ‘hierarchy’, and building one is what you’ll learn in this chapter. A typical multi-sheet KiCad design is based on sheets organised in a hierarchical way, so ‘hierarchical sheets’ is the name for the technique you’re about to learn.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c01-one-sheet-not-enough" role="link" tabindex="0">Why one sheet stops being enough</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-sheets-pins-hierarchy" role="link" tabindex="0">Sheets, sheet pins, and the hierarchy</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-hierarchical-global-labels" role="link" tabindex="0">Hierarchical labels, global labels, and when to use them</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-navigating-selection-filter" role="link" tabindex="0">Navigating a hierarchy, and the schematic selection filter</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-repeated-sheets" role="link" tabindex="0">Repeated sheets compared with design blocks and groups</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-hierarchy-downstream" role="link" tabindex="0">Hierarchy and net names, component classes and variants per sheet</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c01-erc-hierarchy" role="link" tabindex="0">ERC across a hierarchy</a>
+    </li>
+  </ul>
+</details>
+
+<p>I could have taught it on a new circuit, but I’ve chosen a board you already know instead. This way, you’ll learn both how to use KiCad’s hierarchical sheets feature, and how to re-work a project that started small, but has gone on to grow beyond the first sheet. You’ll take Volume 2’s LED-matrix array and redraw it as a hierarchy, with a root sheet for the parts that exist once and a single cell sheet, used four times, for the part of the circuit that repeats. Because the circuit itself doesn’t change, you can give all your attention to the structure. You’ll learn how sheets connect and which kind of label each net needs. You’ll also learn how to move around a design that no longer fits on one page, and what the hierarchy changes on the board and in the electrical rules check.</p>
+<p>Converting an existing design means that the main decision, where the sheet boundaries go, is already made for you, because the four copies of the cell also capture information about where they belong. Making that decision on a new design is a separate skill. You’ll practise it later, on the real board, in Chapter 3, Project: MCU Datalogger, Schematic, in the section on planning the hierarchy. For now, let’s start with the flat sheet and look at what it costs to keep this board on one page.</p>
+
+<h2 id="sec:c01-one-sheet-not-enough">Why one sheet stops being enough</h2>
+<p>Let’s begin with the board as Volume 2 left it. Open the schematic in the <code>01-flat-start</code> stage of this chapter’s project, <code>ch01-led-matrix-hierarchy</code>. This stage is the finished project from Volume 2’s Chapter 7, Project (Warm-up): 4×8×8 LED Matrix Array, copied without changes, so if you skipped that chapter you can start here without building the board first. The whole design sits on one A3 sheet and holds 32 symbols (Figure 1.1). Twenty of them make up the four cells, five parts in each: a MAX7219 driver, its LED matrix, the resistor <code>RSET</code> that sets the driver’s LED current, and two decoupling capacitors. The other twelve are the parts the board needs once: the Arduino Nano, the USB-C power input with its load switch, and the controls. </p>
+
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_flat-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.1: The LED-matrix board as Volume 2 left it, on one A3 sheet. The four cells fill the right of the sheet in two rows of two, and each one is the same drawing of the same five parts. The Nano, the power input and the controls fill the left. Apart from the power symbols, the only things that join the cells to the Nano and to each other are labels with matching names.</p>
+<p>The board works, and in Volume 2 a single sheet was big enough to draw it. However, the flat sheet presents us with three costs.</p>
+<ol type="1">
+<li><strong>Legibility.</strong> The same cell is drawn four times. Each copy has the same driver, matrix, resistor and capacitors, wired in the same way, so most of the sheet repeats a drawing you only need to read once. To find out whether the four cells are identical, you need to compare them by eye, part by part. </li>
+<li><strong>Change.</strong> A fix to the cell has to be made four times. In Volume 2 you drew the cell once and captured it as a design block, but a block is copied into the sheet, and after placement the four copies are independent. If you change <code>RSET</code> in one cell and forget another, nothing checks that the four still agree.</li>
+<li><strong>Naming.</strong> The cells are connected by label names, not by the structure of the drawing. <code>CLK</code> and <code>LOAD</code> each appear five times, once at the Nano and once in every cell. The chain from driver to driver runs through <code>DIN1</code> and then <code>LINK1</code>, <code>LINK2</code> and <code>LINK3</code>, each name placed once at either end of one hop. On a single sheet, labels with the same name are the same net, so the names alone decide which pins meet. That’s why Volume 2’s Chapter 7 warned you not to put a label on <code>DIN</code> inside the cell. Copied four times, that one label would have joined the data inputs of all four drivers into a single net. </li>
+</ol>
+<p>KiCad 10 gives you two ways to split a schematic into several sheets. The first is a set of ‘top-level sheets’, which you add with “New Top-Level Sheet” from the context menu of the Schematic Hierarchy panel. Top-level sheets sit side by side, none of them drawn inside another, and they connect only through global labels (‘global labels’ are labels that join every place their name appears, on any sheet) and power symbols. This way of dividing a schematic is new in KiCad 10. Before version 10.0, every schematic with more than one sheet was a hierarchy. </p>
+<p>The second way is that hierarchy, made of sheets inside sheets. A sheet placed inside another is called a ‘hierarchical sheet’. It appears on its parent as a rectangle called a ‘sheet symbol’, and it connects to its parent through pins on the edge of that rectangle, each one matching a label inside the child sheet. A signal that crosses the boundary this way is visible on the parent, as a pin on the symbol, and it connects only that one child sheet to its parent. </p>
+<p>This board needs a hierarchy, because its cells repeat. In a hierarchy, several sheet symbols can point to the same file, and each symbol is a separate instance of the circuit in that file. That’s the design you’ll build in this chapter (Figure 1.2). The root sheet holds the Nano, the power input and the controls, and four sheet symbols, <code>CELL1</code> to <code>CELL4</code>, all use one file, <code>cell.kicad_sch</code>. This design removes all three costs. Because the cell is drawn once, the four copies can’t differ, and a fix made in the one file appears in all four. And the chain between the cells runs through pins on the root sheet, where you can see every hop, instead of through label names. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_flat-vs-hierarchy_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.2: The same board drawn two ways. On the left, one A3 sheet holds four drawings of the cell beside the MCU, power and controls. On the right, the root sheet holds the MCU, power and controls itself, and its four sheet symbols, <code>CELL1</code> to <code>CELL4</code>, all point to the same file, <code>cell.kicad_sch</code>. There are four instances of the cell, and only one file.</p>
+<p>Let’s build that hierarchy, starting with the cell sheet and the pins that join it to the root.</p>
+<h2 id="sec:c01-sheets-pins-hierarchy">Sheets, sheet pins, and the hierarchy</h2>
+<p>Let’s start with an empty sheet symbol on the flat sheet. With the <code>01-flat-start</code> schematic open, click “Draw Hierarchical Sheets” in the right toolbar, or press “S”, and click twice on an empty area to set the rectangle’s two corners. Leave room for four pins on its edges. The sheet symbol represents a child sheet, which KiCad saves in a file of its own. </p>
+<p>When you finish the rectangle, the “Sheet Properties” dialogue opens (Figure 1.3). In its “Fields” table, type <code>CELL1</code> in the “Value” column of the “Sheetname” row, and <code>cell.kicad_sch</code> in the “Sheetfile” row. The name must be unique among the sheets on the same parent, because it begins the full name of every net on the sheet, as in <code>/CELL1/</code>. Type the file name with no folder in front of it. KiCad then saves the file in the project folder with a relative path, so that the project still opens after you move it. Click “OK”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_sheet-properties_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.3: The “Sheet Properties” dialogue for the first cell. The “Sheetname” row names this instance, <code>CELL1</code>, and the “Sheetfile” row names the file that holds its circuit, <code>cell.kicad_sch</code>. The checkboxes under “Attributes” apply to every part on the sheet.</p>
+<p>The quickest way to fill <code>CELL1</code> is to move cell 1 into it from the flat sheet. KiCad moves a selection into a sheet when you drop it on the sheet symbol, but on KiCad 10.0.8 only if the selection isn’t a group. Volume 2 placed each cell from a design block, so each one is a group. If you move the group over <code>CELL1</code>, the symbol’s border turns pink, but when you click, the group stays on the root sheet. I reported this as KiCad issue <a href="https://gitlab.com/kicad/code/kicad/-/work_items/26182" target="_blank" rel="noopener noreferrer">#26182</a>, and the developers have fixed it for KiCad 10.0.9. On 10.0.8, ungroup the cell first. On 10.0.9 or later, click the cell to select its group and go straight to step 3. </p>
+<ol type="1">
+<li>Click the top-left cell, the one with U1 and DS1, to select its group. Right-click and choose “Grouping”, then “Ungroup Items”. </li>
+<li>Drag a selection box around the cell. Include its five parts, their wires, the labels <code>DIN1</code>, <code>LINK1</code>, <code>CLK</code> and <code>LOAD</code>, and the cell’s own <code>+5V</code> and <code>GND</code> symbols, but no frame or text. </li>
+<li>Press “M”, move the selection over <code>CELL1</code>, and click when the symbol’s border turns pink (Figure 1.4). </li>
+</ol>
+<p>The selection disappears from the root sheet. Double-click <code>CELL1</code> to open it, and you’ll find the cell near the page’s top-left corner, not where you released it. Move it to the middle of the page. The parts keep their references, U1, DS1, R1, C1 and C2, and the four labels arrive unchanged. If the drop doesn’t work at all, cut the selection, open <code>CELL1</code> and paste it there. </p>
+<p>Use “M” for this move, whichever version you have. The KiCad manual says that you can also drag and drop the selection, but when I dragged it with the mouse, it didn’t move into the sheet. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_drag-into-sheet_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.4: Cell 1, ungrouped and moved with “M”, over the empty <code>CELL1</code> symbol. The pink border shows that a click will drop the selection into the sheet. The line under the symbol, <code>File: cell.kicad_sch</code>, names the sheet’s file.</p>
+<p>Inside <code>CELL1</code>, the four signals that leave the cell need a different kind of label. A ‘hierarchical label’ carries its net out of the sheet through one matching pin on the sheet symbol, on the parent sheet. Click “Add Hierarchical Label” in the right toolbar, place one at each driver pin in the table with the shape it lists, and delete the local label it replaces. The cell’s <code>+5V</code> and <code>GND</code> symbols stay as they are, and the next section explains why power needs no pin. Figure 1.5 shows the finished cell sheet. </p>
+<table>
+<thead>
+<tr>
+<th>Hierarchical label</th>
+<th>Replaces</th>
+<th>Driver pin</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DIN</code></td>
+<td><code>DIN1</code></td>
+<td>1</td>
+<td>Input</td>
+</tr>
+<tr>
+<td><code>CLK</code></td>
+<td><code>CLK</code></td>
+<td>13</td>
+<td>Input</td>
+</tr>
+<tr>
+<td><code>LOAD</code></td>
+<td><code>LOAD</code></td>
+<td>12</td>
+<td>Input</td>
+</tr>
+<tr>
+<td><code>DOUT</code></td>
+<td><code>LINK1</code></td>
+<td>24</td>
+<td>Output</td>
+</tr>
+</tbody>
+</table>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_cell-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.5: The cell sheet, <code>cell.kicad_sch</code>, open as <code>CELL1</code>. Its five parts are those of each cell on the flat sheet. The four signals that leave the cell now end in hierarchical labels, with <code>DIN</code>, <code>CLK</code> and <code>LOAD</code> drawn as inputs and <code>DOUT</code> as an output.</p>
+<p>Now give <code>CELL1</code> its ‘sheet pins’. A sheet pin is a connection point on the edge of a sheet symbol, and it joins the wire outside the symbol to the hierarchical label of the same name inside the sheet. Go back to the root with “Leave Sheet” from the canvas’s right-click menu, click “Add Sheet Pin” in the right toolbar, and click on <code>CELL1</code>’s symbol. KiCad attaches the pin of the first label that has none to your cursor. Click on the symbol’s border to place it, and click again for the next. The labels come in alphabetical order, <code>CLK</code>, <code>DIN</code>, <code>DOUT</code> and <code>LOAD</code>, and after the fourth the tool shows “No new hierarchical labels found.” Each pin takes its label’s shape. Put <code>DOUT</code> on the right edge and the other three on the left, so that the chain reads from left to right across the root sheet. </p>
+<p>Always draw the label first and the pin second. A sheet pin can only be added for a hierarchical label that already exists, so if you start on the root with an empty sheet, “Add Sheet Pin” has nothing to place. </p>
+<p>To check the pins against the labels, right-click the sheet symbol and choose “Sync Selected Sheet Pins…”. The dialogue that opens, “Synchronize sheet pins and hierarchical labels”, has a tab for that sheet, and “Sync All Sheet Pins…” in the right toolbar opens it with a tab for every sheet. On the left, under the sheet’s name, are pins with no label inside the sheet. The middle list, under the file name, holds labels with no pin. Matched pairs sit on the right, and a pin and a label match only when both their names and their shapes agree. On <code>CELL1</code>, all four are matched. </p>
+<p>If either unmatched list isn’t empty, you can fix it here. Select a label and click “Add Sheet Pins” to place its pin on the symbol, or select a pin and click “Add Hierarchical Labels” to place its label inside the sheet. As the footer says, “Changes made in this dialog occur immediately, use Undo in each affected document to undo them”. Figure 1.6 shows the dialogue on a copy of the project in which I deleted the <code>LOAD</code> pin from <code>CELL2</code>. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_sync-sheet-pins_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.6: The synchronise dialogue on <code>CELL2</code>’s tab, after the <code>LOAD</code> pin was deleted from that sheet symbol. <code>LOAD</code> sits in the middle list as a label with no pin, ready for “Add Sheet Pins”. The other three pairs are still matched on the right.</p>
+<p>The shape of a pin or label, “Input”, “Output”, “Bidirectional”, “Tri-state” or “Passive”, is documentation. It shows which way the signal travels, and it has no electrical effect. </p>
+<p>Back on the root sheet, delete the other three cells, with their wires and <code>LINK</code> labels. Then right-click <code>CELL1</code>’s symbol, choose “Duplicate”, and place the copy to its right, three times in all. KiCad names the copies <code>CELL2</code>, <code>CELL3</code> and <code>CELL4</code> and keeps <code>cell.kicad_sch</code> as their file, without a prompt. </p>
+<p>You now have four sheet symbols and one file. A sheet file used by more than one sheet symbol is called a ‘repeated sheet’. Each symbol that uses the file is an instance of the same circuit. Because there’s only one <code>cell.kicad_sch</code>, an edit made in any instance appears in all four. Check that the line under each symbol reads <code>File: cell.kicad_sch</code>. A copy made some other way than with “Duplicate” may name a different file, and a different file holds a separate circuit that only looks the same. </p>
+<p>Now wire the root sheet (Figure 1.7). The chain runs from sheet pin to sheet pin. The Nano’s <code>D11</code> goes to <code>CELL1</code>’s <code>DIN</code>, each <code>DOUT</code> goes to the next cell’s <code>DIN</code>, and <code>CELL4</code>’s <code>DOUT</code>, where the chain ends, gets a no-connect flag. <code>CLK</code> and <code>LOAD</code> go to all four cells, from the Nano’s <code>D13</code> and <code>D10</code>. I made these connections with Volume 2’s local labels <code>DIN1</code>, <code>CLK</code> and <code>LOAD</code>, one at the Nano and one at each sheet pin they reach. A label on the parent gives its net a readable name, as you’ll see later in this chapter. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_root-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.7: The root sheet of the hierarchy. The Nano, the power input and the controls are drawn here once, and the four cells are four sheet symbols in a row, <code>CELL1</code> to <code>CELL4</code>, each naming <code>cell.kicad_sch</code>. The chain runs from the Nano into <code>CELL1</code>’s <code>DIN</code> and then from each <code>DOUT</code> to the next <code>DIN</code>.</p>
+<p>Only the references differ between the four instances, because KiCad keeps a separate reference for each part in each instance. Annotate once, now that all four instances exist; if you annotate earlier, only the first cell gets numbers. Open “Annotate Schematic” from the top toolbar, choose “Entire schematic”, “Reset existing annotations” and “First free after sheet number X 100”, and click “Annotate”. The last option numbers the parts on each sheet from the sheet’s page number times 100, so that a reference tells you which sheet its part is on. The root is page 1 and the cells are pages 2 to 5, which gives the references in the table. </p>
+<table>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Page</th>
+<th>References</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Root</td>
+<td>1</td>
+<td>A101, J101, Q101, R101 to R106, SW101 to SW103</td>
+</tr>
+<tr>
+<td><code>CELL1</code></td>
+<td>2</td>
+<td>U201, DS201, R201, C201, C202</td>
+</tr>
+<tr>
+<td><code>CELL2</code></td>
+<td>3</td>
+<td>U301, DS301, R301, C301, C302</td>
+</tr>
+<tr>
+<td><code>CELL3</code></td>
+<td>4</td>
+<td>U401, DS401, R401, C401, C402</td>
+</tr>
+<tr>
+<td><code>CELL4</code></td>
+<td>5</td>
+<td>U501, DS501, R501, C501, C502</td>
+</tr>
+</tbody>
+</table>
+<p>The run ends with “Annotation complete.”, and an ERC run on the finished hierarchy is clean. The root’s parts are renumbered by position, so their numbers no longer follow Volume 2’s order. Volume 2’s J1 is now J101, but its R5 is now R101. The <code>02-cell-sheet</code> stage holds the result, if you want to compare it with yours. </p>
+<p>A sheet symbol also carries the four attributes a symbol has. They’re under “Attributes” in its “Sheet Properties” dialogue (Figure 1.3): “Exclude from simulation”, “Exclude from bill of materials”, “Exclude from board” and “Do not populate”. Ticked on a sheet, each one applies to every symbol on that sheet, as if you had ticked it on each symbol. Later in this chapter, you’ll use “Do not populate” on two of the cells to make a variant of the board with two of its four displays. </p>
+<p>Every label inside the cell is now hierarchical. Let’s look at why, and at when a global or a local label is the better choice.</p>
+<h2 id="sec:c01-hierarchical-global-labels">Hierarchical labels, global labels, and when to use them</h2>
+<p>A label gives a net its name. KiCad 10 has three kinds of labels. They look different on the sheet, but electrically they differ in one way only, which is how far the name reaches (Figure 1.8). You can turn one kind into another from a label’s right-click menu, where the “Change To” submenu offers each kind the label isn’t yet. On a local label, those are “Change to Hierarchical Label” and “Change to Global Label”. </p>
+<ol type="1">
+<li><strong>Local.</strong> A local label, the plain label you used throughout Volume 2, connects only to labels with the same name on its own sheet.</li>
+<li><strong>Hierarchical.</strong> A hierarchical label connects one level up, to the sheet pin with the same name on its sheet symbol, and to nothing else.</li>
+<li><strong>Global.</strong> A global label connects to every global label with the same name, on every sheet of the schematic. </li>
+</ol>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_label-scope_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.8: How far each kind of label reaches. Local labels connect only on their own sheet. A hierarchical label such as <code>DIN</code> reaches one level up, to its sheet pin on the parent, and from there the wires on the parent decide where the net goes. Global labels reach every sheet, and so does <code>+5V</code>, because power symbols are global.</p>
+<p>The reach of a local label shows in its net’s name. KiCad names a local label’s net with its ‘sheet path’ in front. The sheet path lists the sheets from the root down to the one that holds the label, so a local label inside <code>CELL1</code> names a net that starts with <code>/CELL1/</code>. In a repeated sheet each instance has its own path, so one local label in <code>cell.kicad_sch</code> gives four separate nets, one per cell. The <code>complex_hierarchy</code> demo that comes with KiCad shows this on an amplifier sheet it uses twice. Its local label <code>PIEZO_OUT</code> becomes two nets, <code>/ampli_ht_vertical/PIEZO_OUT</code> and <code>/ampli_ht_horizontal/PIEZO_OUT</code>. A local label is the right choice for a net that never leaves the cell. </p>
+<p>Power symbols work like global labels. A <code>+5V</code> symbol on any sheet joins every other <code>+5V</code> symbol in the schematic, and its net carries no sheet path, so it’s called <code>+5V</code> on every sheet. For this reason the cell’s <code>+5V</code> and <code>GND</code> symbols need no sheet pins. All four instances reach the root’s supply through their power symbols alone, with no wire crossing a sheet boundary. </p>
+<p><code>DIN</code> and <code>DOUT</code> are the opposite case. Every cell has a <code>DIN</code>, but the four are different signals. <code>CELL1</code>’s <code>DIN</code> comes from the Nano’s <code>D11</code>, and <code>CELL2</code>’s comes from <code>CELL1</code>’s <code>DOUT</code>. A hierarchical label keeps them apart, because it reaches no further than its own sheet pin, and each instance has its own sheet symbol with its own pin. The wires you drew on the root then decide which pin meets which. <code>DOUT</code> works the same way. The four <code>DOUT</code> pins are separate outputs, each wired to the next cell’s <code>DIN</code> or, on <code>CELL4</code>, to a no-connect flag. </p>
+<p>Let’s see what happens with the wrong kind. Make a copy of the <code>02-cell-sheet</code> stage, open its cell sheet, right-click the <code>DIN</code> label and choose “Change To”, then “Change to Global Label”. The label keeps its name and its place, so the drawing looks almost the same, but the netlist doesn’t. A global label reaches every sheet, and the cell file is used four times, so pin 1 of all four drivers is now one net called <code>DIN</code>. The Nano’s <code>D11</code> is left alone on its old net, and no <code>DOUT</code> reaches the next driver. </p>
+<p>Run the ERC, and it does complain, though not about the merged net. On the root, each sheet symbol’s <code>DIN</code> pin has lost its partner inside the sheet, so you get one error per cell, “Sheet pin DIN has no matching hierarchical label inside the sheet”. The merged net adds one more error, “Input pin not driven by any Output pins”, because four inputs share it and nothing drives them. None of these messages says that four drivers now share one input. </p>
+<p>Be careful when you clear those errors. Deleting the pins they name looks like the fix, but it leaves the four inputs joined. If you delete the four <code>DIN</code> sheet pins, the mismatch errors go, but the undriven input stays. If you then change the root’s two <code>DIN1</code> labels to global labels named <code>DIN</code>, to match the cell, the Nano’s pin joins the merged net and the ERC reports no errors at all. Only warnings remain, most of them “Unconnected wire endpoint” for the wires that used to end on the deleted pins. The schematic passes its check, and one net now runs from the Nano to the data input of every driver. In Figure 1.9, the Net Navigator, which the next section introduces, lists that single <code>DIN</code> net on the root and in all four cells. This is the mistake Volume 2’s Chapter 7 warned about, made this time with the kind of label instead of its name. Close the copy without saving it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_global-din-merged_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.9: A copy of the project with <code>DIN</code> made global on every sheet, which the ERC passes with no errors. The Net Navigator lists <code>DIN</code> as one net that joins the Nano’s pin to the <code>DIN</code> pin of each of the four drivers. The canvas behind it shows <code>CELL2</code>, one of the four cells on that net.</p>
+<p><code>CLK</code> and <code>LOAD</code> are different again. All four cells share them, so each one is a single net. Global labels, inside the cell and at the Nano, would connect them correctly with no sheet pins. I still give them sheet pins. With pins, every signal that enters or leaves the cell is drawn on its sheet symbol, and you can read the cell’s whole interface on the root without opening it. With a global <code>CLK</code>, nothing on the sheet symbol would show that the cell uses it. </p>
+<p>If you’re used to Volume 2, watch for the opposite mistake, a <code>CLK</code> typed inside the cell as a local label. A local label doesn’t leave its sheet, so <code>CLK</code> never reaches the root. “Add Sheet Pin” has nothing to offer for it, and a <code>CLK</code> pin that’s already on the symbol gives the ERC error “Sheet pin CLK has no matching hierarchical label inside the sheet”. Right-click the label and choose “Change To”, then “Change to Hierarchical Label”, and the pin and the label match again. </p>
+<p>These cases give a rule of thumb for choosing a label in any hierarchy.</p>
+<ol type="1">
+<li><strong>Hierarchical</strong> for a net that each instance owns, such as <code>DIN</code> and <code>DOUT</code>, and for a shared net you want to see on the sheet symbol, such as <code>CLK</code> and <code>LOAD</code>.</li>
+<li><strong>Global</strong> only for a net that’s one net everywhere and appears on many sheets. Power is the usual example, and power symbols already behave this way.</li>
+<li><strong>Local</strong> for every net that stays inside one sheet.</li>
+</ol>
+<p>In a schematic split into top-level sheets, global labels are the only choice. Top-level sheets aren’t drawn as sheet symbols, so they have no sheet pins, and they can connect only through global labels and power symbols. Every signal that crosses from one top-level sheet to another needs a global label. </p>
+<p>One more rule covers labels that share a name. On one sheet, labels with the same name connect whatever their kind, so a local <code>CLK</code> beside a hierarchical <code>CLK</code> in the cell would be one net. Across sheets they don’t connect. A local label and a global label with the same name on two different sheets are two separate nets, and the ERC warns about them with “Local and global labels have same name”. When you see that warning, check which of the two labels has the wrong kind. </p>
+<p>The schematic is now spread over five pages, and only one of them is on the screen at a time. Let’s look at how to move around it. </p>
+<h2 id="sec:c01-navigating-selection-filter">Navigating a hierarchy, and the schematic selection filter</h2>
+<p>In this section you’ll move from page to page, follow a net from one sheet to the next, and select only one kind of object on a busy sheet. Open the schematic in the <code>02-cell-sheet</code> stage, or your own hierarchy if you built it, and try each one as you read.</p>
+<p>To go down a level, double-click a sheet symbol, or right-click it and choose “Enter Sheet”. Double-click <code>CELL1</code>, and the canvas shows the cell sheet. To go back up, right-click an empty part of the canvas and choose “Leave Sheet” (“Alt+Backspace”), or click “Navigate Up”, the up arrow in the top toolbar. Both take you to the parent of the sheet you’re on, which for every cell is the root. </p>
+<p>“Next Sheet” and “Previous Sheet” move across the hierarchy, with the hotkeys “Page Down” and “Page Up”. They step through the pages in order of page number. From the root, which is page 1, “Page Down” opens <code>CELL1</code> on page 2, then <code>CELL2</code>, and so on to <code>CELL4</code> on page 5. Paging through is the quickest way to compare the four cells one after another. </p>
+<p>To reach any sheet in one click, use the Schematic Hierarchy panel, docked at the upper left of the window (Figure 1.10). If it’s hidden, click “Hierarchy Navigator” in the left toolbar, or press “Ctrl+H”. The panel shows the design as a tree, with the root, <code>4x8x8-LED-Matrix-Clock-KLP5e (page 1)</code>, at the top and <code>CELL1 (page 2)</code> to <code>CELL4 (page 5)</code> under it. Click a sheet’s name to open it. Once you’ve clicked in the panel, the arrow keys also move from sheet to sheet. Right-click it, and the menu offers “Rename” and “Edit Page Number”. Use both with care on a finished hierarchy. A sheet’s name begins the name of every local net on it, so renaming <code>CELL1</code> renames its nets, and the page numbers are the ones the last annotation used to number the parts. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_hierarchy-panel_v10.png" style="width:65.0%" /></p>
+<p>Figure 1.10: The Schematic Hierarchy panel with <code>CELL3</code> open. The root sits at the top of the tree and the four cells under it, each with its page number. The highlighted entry is the sheet on the canvas.</p>
+<p>Open <code>CELL1</code> and then <code>CELL3</code>, and you’ll see the same drawing twice. Only the references change. The driver is U201 in <code>CELL1</code> and U401 in <code>CELL3</code>. To tell the instances apart, look at the panel, where the open sheet is highlighted, or at the title block in the lower-right corner of the page. On <code>CELL3</code>, the title block reads <code>Sheet: /CELL3/</code> and <code>Id: 4/5</code>. Remember that the four instances share one file, <code>cell.kicad_sch</code>. If you change a value or move a wire in <code>CELL3</code>, you change it in all four cells. Only the references belong to the instance you’re in. </p>
+<p>To follow a net through the hierarchy, use the Net Navigator. Open it from the “View” menu, under “Panels”, “Net Navigator”. It lists every place a highlighted net appears, so first highlight one. On the root, point at the wire from the Nano’s <code>D13</code> and press the “Highlight Net” hotkey, the backtick key (<code>`</code>). The panel then shows <code>/CLK</code>, and under it every place the net appears, sorted by sheet (Figure 1.11). On the root, these are the Nano’s pin, the five <code>CLK</code> labels and the four sheet pins. In each cell, they’re the hierarchical label <code>CLK</code> and pin 13 of the driver. Click any entry, and the editor opens its sheet and shows you the item. With no net highlighted, the panel lists every net in the design. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_net-navigator-clk_v10.png" style="width:65.0%" /></p>
+<p>Figure 1.11: The Net Navigator with <code>/CLK</code> highlighted. The net appears on the root and in all four cells, because the Nano’s clock drives every driver. Each sheet’s entries are listed under its name.</p>
+<p>The Net Navigator is also the check for the mistake in Figure 1.9. A net that should stay inside one cell, but is listed under several cells, has a label of the wrong kind. </p>
+<p>On a busy sheet, a click often selects something other than what you meant, like a wire instead of the label on it, or a part instead of its pin. The Selection Filter panel, at the lower left of the window under the Properties panel, decides which kinds of object a click or a selection box can pick (Figure 1.12). It has ten checkboxes in two columns: “All items”, “Rule Areas”, “Symbols”, “Pins”, “Wires”, “Labels”, “Graphics”, “Images”, “Text” and “Other items”. “All items” turns all the others on or off at once. To allow one type alone, right-click its box and choose the single item in the menu that opens, such as “Only labels”. </p>
+<p>Let’s try it on the root. Right-click “Labels” in the filter and choose “Only labels”, so that every other box is unticked. Then drag a selection box over the chain, from the Nano to <code>CELL4</code>. The box covers wires, sheet symbols and the Nano itself, but only labels are selected. They include the Nano’s <code>MODE</code> and <code>SELECT</code> labels, because those sit inside the box too. To drop a label you don’t want, hold down Ctrl (Cmd on macOS) and click it. The same click adds a label back to the selection. With the labels alone selected, you can move them or delete them without touching the wires they sit on. </p>
+
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_selection-filter_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.12: The Selection Filter with only “Labels” ticked. The selection box drawn across the root covered wires, sheet symbols and the Nano, and it selected only labels. The Nano’s <code>MODE</code> and <code>SELECT</code> labels are selected with the chain’s, because they sit inside the box.</p>
+<p>Turn the filter back on when you’ve finished. A filter left on is easy to forget, and the canvas then seems to ignore your clicks on everything except labels. KiCad shows you why. If you click again and again on an object whose type is turned off, its checkbox in the filter flashes. Tick “All items”, and every type can be selected again. </p>
+<p>The schematic is now complete, with one root, four instances of one cell, and a label of the right kind on every net. Let’s take it to the board, where the four instances become four cells to lay out, and compare repeated sheets with the two other ways KiCad copies a circuit.</p>
+<h2 id="sec:c01-repeated-sheets">Repeated sheets compared with design blocks and groups</h2>
+<p>In this section you’ll lay out one cell on the board and copy it to the other three, using the hierarchy to tell KiCad which parts belong to each cell. Volume 2’s Chapter 7 did the same job with a design block for the circuit and multi-channel design on named groups for the layout. Volume 2’s Chapter 10, Intermediate Recipes, in its sections on design blocks and on multi-channel design, mentioned a third way to define the channels, hierarchical sheets, and left it there. KiCad’s manual recommends sheets as the most common and convenient source of channels, because one file used four times gives four circuits that are identical by construction. </p>
+<p>The board file records which instance each part belongs to. When “Update PCB from Schematic” brings the hierarchy to the board, every footprint stores the sheet path of its symbol’s instance. U201 and the other four parts of the first cell carry <code>/CELL1/</code>, U301 and its neighbours carry <code>/CELL2/</code>, and so on. The “Sheets” tab of the multi-channel tools reads these paths, so the four channels exist as soon as the footprints do, with no group or component class to set up. </p>
+<p>Let’s start the layout. The board keeps Volume 2’s outline, mounting holes, logos and copper zone, but none of its placement or copper, because the cells are laid out again from the hierarchy. After “Update PCB from Schematic”, the hierarchy’s footprints sit beside the outline, unplaced. </p>
+<p>Each cell first needs a ‘placement rule area’, which marks the part of the board that belongs to one channel. Open “Tools”, then “Multi-Channel”, then “Generate Placement Rule Areas…”. The dialogue that opens, “Generate Multichannel Rule Areas”, has three tabs, “Sheets”, “Component Classes” and “Groups”, one for each way of defining a channel. On the “Sheets” tab, the first row is blank, and every other row is a sheet path with its file. The root, <code>/</code>, has the project’s own schematic file, and <code>/CELL1/</code> to <code>/CELL4/</code> follow, each with <code>cell.kicad_sch</code>. None of them is ticked. Tick the four cell paths in the “Generate” column and leave the blank row and the root unticked, because the root isn’t a channel (Figure 1.13). Leave “Replace existing placement rule areas” ticked and “Group footprints with their placement rule areas” unticked, as the dialogue opens, and click “OK”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_generate-rule-areas-sheets_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.13: The “Generate Multichannel Rule Areas” dialogue on its “Sheets” tab. Below the blank first row, each row is one sheet path and the file it uses. The four cell paths are ticked, and the root, <code>/</code>, is left unticked, because its parts don’t form a channel.</p>
+<p>KiCad draws one placement rule area around each cell’s footprints and names it after the sheet path, from <code>auto-placement-area-/CELL1/</code> to <code>auto-placement-area-/CELL4/</code>. Each area also stores the sheet path it was made for. The areas are drawn around the footprints where they lie, unplaced and spread out, so each one is 33.21 mm wide, much wider than a finished cell, and four of them won’t fit side by side inside the outline. Move them into a row above the outline instead. You’ll lay out the first cell there and move each finished cell into place afterwards. The <code>03-board-imported</code> stage holds the board at this point, with the four areas parked above the outline. </p>
+<p>Now place and route <code>CELL1</code> inside its area, the way you laid out the first cell in Volume 2’s Chapter 7. When it’s finished, fit the area to the cell. “Repeat Layout…” copies only the tracks that lie entirely inside the reference area, and KiCad tests this on each track’s outline, not on its centre line. Select the area and drag its corners until its edge clears every track by more than half that track’s width. Fitted this way, <code>CELL1</code>’s area is 20.37 mm wide. Then drag a selection box around the area, so that it takes in the area and the cell inside it, and move them together into the outline, where Volume 2’s first cell sat. Place the Nano, the power input and the controls where Volume 2 had them as well, but route nothing outside <code>CELL1</code> yet. The <code>04-reference-cell</code> stage holds this layout. </p>
+<p>With <code>CELL1</code> laid out, let’s copy it to the other three. Click <code>CELL1</code>’s area to select it, and open “Tools”, “Multi-Channel”, “Repeat Layout…”. The selected area becomes the reference. The dialogue, “Repeat Multichannel Layout”, names it at the top, “Reference rule area: auto-placement-area-/CELL1/”, and lists the other three areas under “Target areas:” (Figure 1.14). Before the dialogue opens, KiCad checks each target against the reference. A target whose circuit matches shows “OK” in the “Status” column and is ticked in the “Copy” column. Here all three cells show “OK”. Leave “Anchor footprint:” empty, so that each copy is placed inside its own target area, above the outline. </p>
+<p>The checkboxes below the table decide what is copied. “Copy footprint placement”, “Copy routing”, “Copy other items” and “Include locked items” open ticked, while “Restrict to routing connected within the area” and “Group items with their target rule areas” open unticked. Keep those settings, so that placement and routing are copied in one pass. Don’t split them into two runs. Every pass that copies routing first deletes the tracks already inside the target areas, so a second run would remove anything you had drawn there by hand. Click “OK”. The info bar reads “Copied to 3 Rule Areas.”, and each target area now has the reference’s shape, 20.37 mm wide like <code>CELL1</code>’s. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_repeat-layout-dialog_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.14: “Repeat Multichannel Layout” with <code>CELL1</code>’s area as the reference. The three other cells are its targets, each ticked and reported “OK”. “Anchor footprint:” is empty, and the options below the table are as the dialogue opens, with placement, routing, other items and locked items all copied.</p>
+<p>With repeated sheets, a target should never fail that check, because the four instances are one drawing. If one does, its “Status” names the problem instead of “OK”, such as “Component count mismatch”, and its “Copy” box is unticked. Click the red icon in its “Details” column to open the “Topology mismatch” message. The cause is then a change made on the board alone, such as a footprint deleted from one cell. Make that cell match the reference, and run “Repeat Layout…” again. </p>
+<p>The three copies are complete, but they sit above the outline. Rather than work out coordinates for each one, place them by grouping. Drag a selection box around a cell, so that it takes in the area, the five footprints and their tracks, then right-click and choose “Grouping”, then “Group Items”. Group all four cells this way, <code>CELL1</code> included. A group moves as one block, so each cell keeps its layout while you move it. Move <code>CELL2</code>, <code>CELL3</code> and <code>CELL4</code> into the outline in a row to the right of <code>CELL1</code>, with <code>CELL4</code> at the far end, roughly where they belong. Then select the four groups, right-click, and choose “Align/Distribute”, then “Distribute Horizontally with Even Gaps”. KiCad leaves the leftmost and rightmost groups where they are and moves the two between them until the gaps between neighbours are equal. Be careful not to choose its neighbour in the menu, “Distribute Horizontally by Centers”, which spaces the centres instead. </p>
+<p>In my layout, the cells ended up 20.68 mm apart, centre to centre, rather than on Volume 2’s exact 20.0 mm pitch. I kept it, because nothing in this chapter depends on the exact spacing. </p>
+<p>“Repeat Layout…” doesn’t copy the tracks that join one cell to the next. Each of those tracks crosses the edges of two areas, so it lies entirely inside neither of them. After the pass, route the rest by hand. Join each <code>DOUT</code> to the next cell’s <code>DIN</code>, run <code>CLK</code> and <code>LOAD</code> along the four cells, and route the nets on the root. Then refill the zones with “B” and run the design rules check with its schematic parity test. The <code>05-repeated</code> stage holds the finished board, and its check reports no violations, no unconnected items and no parity errors (Figure 1.15). </p>
+
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_four-cells-routed_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.15: The finished board from the <code>05-repeated</code> stage. The four cells across the top are one layout, routed once in <code>CELL1</code> and copied three times. The tracks that join each cell’s <code>DOUT</code> to the next cell’s <code>DIN</code>, and the <code>CLK</code> and <code>LOAD</code> tracks along the row, were routed by hand.</p>
+<p>You’ve now used all three ways KiCad offers to repeat a circuit, and each of them keeps something different.</p>
+<ol type="1">
+<li><strong>A design block is copied.</strong> Placing it puts a copy of its circuit, and from KiCad 10 its layout too, into the design. After placement each copy is independent, and a change to one changes none of the others.</li>
+<li><strong>A group names copies that already exist.</strong> It lets several items be selected and moved as one, and multi-channel design can treat each group as a channel, but it creates nothing and keeps nothing identical.</li>
+<li><strong>A repeated sheet is referenced.</strong> The four instances are one circuit in one file, used four times, so the four cells can’t differ in the schematic. </li>
+</ol>
+<p>The three can be combined. A repeated sheet can be stored in a design-block library. With the cell sheet open, “Save Current Sheet as Design Block…” stores the whole sheet as a block. Placed with “Place as sheet” ticked in the Design Blocks panel, the block arrives as a sheet symbol, and each placement is a new instance of the same file, with its own sheet fields. “Update Design Block from Current Sheet” then changes every instance, because they all use that one file. A block can’t contain sheet symbols of its own, though. KiCad refuses to save a block that includes one, so a block can hold a cell sheet but not a sheet with further sheets inside it. </p>
+<p>The right choice depends on what you expect to change, and where.</p>
+<ol type="1">
+<li><strong>Repeated sheets</strong> for channels inside one design that you’ll keep changing, like this board’s cells. A fix in the file reaches every instance, and “Repeat Layout…” copies the layout to the others.</li>
+<li><strong>A design block</strong> for a circuit you reuse across projects. It brings a tested circuit, and its layout, into a new design, and after that each copy is yours to change.</li>
+<li><strong>A group</strong> for copies already drawn on one flat sheet, as Volume 2 did. It turns them into channels without redrawing anything.</li>
+</ol>
+<p>The cell groups you made here will change in the next section. There you’ll run “Update PCB from Schematic” again, and with its option “Group footprints based on symbol group” ticked, KiCad takes the footprints out of these board groups, because their symbols belong to no group in the schematic. Its messages list one line per part, such as “Remove DS201 from group ’’.” Afterwards each cell’s group still holds its area, its tracks and its vias, but none of its five footprints. The <code>06-downstream</code> stage shows the groups in this state, and I left them that way. Their job was to place the cells, and the cells are placed. If a later change needs to move a whole cell again, group it again, or untick “Group footprints based on symbol group” before you update the board. </p>
+<p>Each cell on the board is now tied to its sheet instance by its sheet path. Let’s look at what else that path changes downstream, starting with the names of the nets.</p>
+<h2 id="sec:c01-hierarchy-downstream">Hierarchy and net names, component classes and variants per sheet</h2>
+<p>The sheet paths of a hierarchy reach past the schematic. In this section you’ll see how they decide the names of the nets, how they give each cell a component class of its own, and how they let a variant leave off a whole cell with one flag. The <code>06-downstream</code> stage holds the result. It’s the board from the previous section, with per-sheet component classes turned on and a variant named <code>two-cell</code> that leaves off <code>CELL3</code> and <code>CELL4</code>. </p>
+<p>Let’s start with the net names. Remember that KiCad names a local label’s net with the sheet path in front, and that power nets such as <code>+5V</code> and <code>GND</code> keep their plain names on every sheet. On this board, though, the cells hold no local labels, because the four signals that leave the cell became hierarchical labels. A net with no label at all is named after one of its pins, so the net on the first driver’s <code>ISET</code> pin is <code>Net-(U201-ISET)</code>. That name carries no sheet path, and it doesn’t need one. Each instance has its own references, so the same net in <code>CELL3</code> is <code>Net-(U401-ISET)</code>, and the four cells still give four separate sets of nets on the board. The sheet path still marks every instance elsewhere. The nets on the four <code>DOUT</code> pins are <code>/CELL1/DOUT</code> to <code>/CELL4/DOUT</code>, and each placement rule area is named after its sheet, as in <code>auto-placement-area-/CELL1/</code>. </p>
+<p>The nets that cross between sheets take their names from labels. If a net leaves several sheets through hierarchical labels, and the parent sheet gives it no label of its own, KiCad names it after the label in one of the child sheets, and that name can mislead. On this board, <code>CLK</code> and <code>LOAD</code> carry the root labels you kept from Volume 2, so their nets are <code>/CLK</code> and <code>/LOAD</code>, and the chain’s first hop is <code>/DIN1</code>. The three links between the cells have no label on the root. Each one is named after the <code>DOUT</code> label of the cell at its driving end, so the net from U201 pin 24 to U301 pin 1 is <code>/CELL1/DOUT</code>, although it’s also <code>CELL2</code>’s <code>DIN</code>. The links continue in the same way to <code>/CELL3/DOUT</code>. In a DRC report, a name like that looks like a net inside <code>CELL1</code>. If you want a net’s name to describe the net, put a label on its wire on the parent sheet, as you did for <code>CLK</code> and <code>LOAD</code>. </p>
+<p>Component classes use the sheet paths too. Board Setup can give each cell a class of its own, with no field typed on any symbol. Open Board Setup in the PCB editor, choose “Component Classes” under “Design Rules”, and tick “Assign component class per sheet” (Figure 1.16). KiCad then creates one class for every sheet and puts each footprint in the class of its sheet. Choose one way of assigning classes and keep to it. A footprint can belong to more than one class, so if your parts already carry classes typed by hand, turning this option on gives each of them a second one. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_component-class-per-sheet_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.16: The “Component Classes” page of Board Setup, under “Design Rules”. With “Assign component class per sheet” ticked, every sheet of the hierarchy has a component class of its own, and each footprint belongs to the class of its sheet.</p>
+<p>A design rule can also address a sheet directly, without a class. In the design rule language, the condition <code>memberOfSheet('/CELL3/')</code> is true for the objects on <code>CELL3</code> and not for those on any sheet below it, while <code>memberOfSheetOrChildren</code> includes the sheets below as well. You’ll write rules scoped this way in Chapter 7, Rules as Code: the Design Rule Language, in the section on scoping across a hierarchy. </p>
+<p>Variants work through the sheet symbol. Remember that a sheet symbol carries the same “Do not populate” attribute as a symbol, and that every symbol on the sheet inherits it. The attribute belongs to the sheet symbol, not to the file, so it applies to one instance only. If you tick it on <code>CELL3</code>, then the five parts of <code>CELL3</code> are marked do not populate (DNP) and the parts of the other three cells aren’t, although all four instances share <code>cell.kicad_sch</code>. </p>
+<p>Set this way, in the base design, the attribute applies to every build of the board. To leave cells off one build only, set it per variant. This is how the <code>two-cell</code> variant in the stage leaves off <code>CELL3</code> and <code>CELL4</code>. </p>
+<ol type="1">
+<li>In the schematic editor, open the variant list on the top toolbar, which reads <code>&lt; Default &gt;</code>, and choose “Add New Design Variant…” at the bottom. In the “New Design Variant” dialogue, type <code>two-cell</code> under “Variant name:” and click “OK”. </li>
+<li>Check that the toolbar list shows <code>two-cell</code>, and choose it if it doesn’t. </li>
+<li>Click <code>CELL3</code>’s sheet symbol once to select it, because a double-click would open the sheet. In the Properties panel, under “Attributes”, tick “Do not Populate”. </li>
+<li>Do the same for <code>CELL4</code>. </li>
+</ol>
+<p>Under <code>two-cell</code>, both sheet symbols are drawn crossed out (Figure 1.17). Switch the list back to <code>&lt; Default &gt;</code>, and the crosses disappear, because the base design still fits all four cells. Be careful with step 2. Every edit goes into the variant the toolbar shows. If you tick “Do not Populate” while the list shows <code>&lt; Default &gt;</code>, the flag goes into the base design instead, and every build leaves those cells off, <code>two-cell</code> included. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_variant-sheet-dnp_v10.png" style="width:100.0%" /></p>
+<p>Figure 1.17: The root sheet with <code>two-cell</code> chosen in the toolbar’s variant list. Both <code>CELL3</code> and <code>CELL4</code> are drawn crossed out, and the Properties panel, open on <code>CELL4</code>, shows “Do not Populate” ticked. <code>CELL1</code> and <code>CELL2</code> are unchanged, and under <code>&lt; Default &gt;</code> none of the four cells has a cross.</p>
+<p>The variant is defined in the schematic, so the board receives it through “Update PCB from Schematic”. The update lists one line for each part, such as “Add DS401 ‘Do not place’ attribute to variant two-cell.”, and afterwards the ten footprints of <code>CELL3</code> and <code>CELL4</code> carry the flag for <code>two-cell</code>. A bill of materials exported for <code>two-cell</code> marks the same ten parts DNP. If you exclude DNP parts from the export, the bill has 22 rows instead of the base design’s 32. </p>
+<p>Because the flag sits on the sheet symbol, it covers whatever the cell holds. If you add a part to <code>cell.kicad_sch</code> later, the schematic marks it DNP in <code>CELL3</code> and <code>CELL4</code> under <code>two-cell</code> with no further edit. Volume 2’s per-symbol overrides work differently, as its Chapter 10, Intermediate Recipes, explains in the recipe on design variants. An override there belongs to the symbol it was set on, and a part placed afterwards inherits nothing. The board’s copy of the flag is per footprint, though. After any change to the cell, run “Update PCB from Schematic” again, so that the new footprints receive the flag too. </p>
+<p>The hierarchy now reaches from the schematic to the board, the bill and the rules. It also changes the electrical rules check, which has errors of its own for sheets and sheet pins. Let’s look at them next.</p>
+<h2 id="sec:c01-erc-hierarchy">ERC across a hierarchy</h2>
+<p>A hierarchy adds two errors to the electrical rules check. “Mismatch between hierarchical labels and sheet pins” reports a hierarchical label with no sheet pin of the same name on its sheet symbol, or a sheet pin with no label inside its sheet. “Duplicate sheet names within a given sheet” reports two sheet symbols on one parent with the same name. On a copy of this project with <code>CELL2</code> renamed <code>CELL1</code>, the ERC gives one such error on the root, naming both sheets. </p>
+<p>Let’s break the hierarchy on purpose and read what the ERC reports. Make a copy of the <code>02-cell-sheet</code> stage, as I did for Figure 1.6, delete the <code>LOAD</code> pin from <code>CELL2</code>’s sheet symbol, and run the ERC. It reports one mismatch error, “Hierarchical label LOAD has no matching sheet pin in the parent sheet”. The error is reported in <code>CELL2</code>, where the label without a partner is, not on the root, where you deleted the pin. Click it in the ERC dialogue, and the editor opens <code>CELL2</code> and pans to its marker on the <code>LOAD</code> label. The same deletion gives two more messages. U301’s <code>LOAD</code> pin is now alone on its net, so <code>CELL2</code> also gets “Input pin not driven by any Output pins”, and on the root, the wire that ended on the pin gives the warning “Unconnected wire endpoint”. </p>
+<p>Now take a fresh copy, open the cell sheet, and rename the hierarchical label <code>DOUT</code> to <code>DOUT2</code>. That’s one edit, and the ERC reports eight mismatch errors (Figure 1.18). The cell file is used four times, so the root has four <code>DOUT</code> sheet pins with no label inside, each reported as “Sheet pin DOUT has no matching hierarchical label inside the sheet”. Each of the four instances has a <code>DOUT2</code> label with no pin, reported as “Hierarchical label DOUT2 has no matching sheet pin in the parent sheet”. The chain is broken too, so the <code>DIN</code> pins of U301, U401 and U501 are reported as undriven inputs. When the same label appears in an error in every instance, look for one edit in the shared file, not for eight separate mistakes. </p>
+
+<p><img src="/assets/klp5e-vol3/ch01/ch01_erc-mismatch_v10.png" style="width:85.0%" /></p>
+<p>Figure 1.18: The ERC dialogue after one label in <code>cell.kicad_sch</code> was renamed from <code>DOUT</code> to <code>DOUT2</code>. The mismatch is reported eight times, once for each <code>DOUT</code> sheet pin on the root and once for the <code>DOUT2</code> label in each cell. The undriven <code>DIN</code> inputs of the last three cells, also in the list, show where the chain is broken.</p>
+<p>There are two warnings that concern labels, and I leave both at their default severity. “Local and global labels have same name” reports the case from earlier in this chapter, a local and a global label that share a name on different sheets and don’t connect. “Label connected to only one pin” reports a label that touches a single pin. In a hierarchy, this warning often marks a label whose partner has another name or another kind. The <code>DOUT2</code> copy shows it, and so does a cell whose <code>CLK</code> is a local label. </p>
+<p>The ERC can’t tell you that a label reaches too far. It checks that every pin has its label and every label its pin, but no message says that two nets have become one. In KiCad’s <code>complex_hierarchy</code> demo, if you make the local label <code>PIEZO_OUT</code> global, the nets of the two amplifier instances join into one, and the ERC reports nothing new, because that label has no sheet pin to leave unmatched. On this board, the global <code>DIN</code> of Figure 1.9 gave errors at first, and it passed once its sheet pins were deleted and the root’s labels changed to match. A clean ERC tells you the hierarchy is consistent, not that each net stays where it belongs. Use the Net Navigator for that. Highlight a net that belongs to one instance, such as the one on U201’s <code>ISET</code> pin, and check that it’s listed under <code>CELL1</code> alone. </p>
+<p>You’ll meet the mismatch error again in Chapter 3, Project: MCU Datalogger, Schematic, in the section on annotation, association and ERC across the hierarchy. There, one of the datalogger’s sheets contains a mismatch that I left for you to find.</p>
+<p>You’ve now redrawn a board you knew as a hierarchy. The hierarchy has one root and one cell sheet used four times, joined by sheet pins, with a label of the right kind on every net. You’ve laid out one cell and copied it to the others, seen what the sheet paths change downstream, and read the errors a broken hierarchy produces. The datalogger in Chapter 3 is a hierarchy from its first sheet. Before you start it, the next chapter, Version Control with Git, shows you how to record every change to a project like this one. Let’s continue there.</p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
