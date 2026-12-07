@@ -317,7 +317,7 @@
 
 <p><img src="/assets/klp5e-vol1/ch08/Ch08-psu-layout-25b-final_outline_reduced_width_rounded_v10.png" style="width:45.0%" /></p>
 <p>Figure 8.14: The finished layout for the breadboard power supply. This is where the layout half is headed. The USB-C receptacle <code>J1</code> hard against the left edge, the output header <code>J2</code> at the top-right corner, the power spine drawn wide, a <code>GND</code> pour on the back copper, rounded corners, and the <code>BB-PSU v1.0</code> silkscreen. We will build it in eight steps and return to this view at the end.</p>
-<p><strong>Step 1, import.</strong> If the handoff at the end of the last section worked, the PCB Editor is already open with your parts on the canvas. If not, bring them across now: click the “Update PCB from Schematic” button on the top toolbar (❶ in Figure 8.15), or press “F8.” KiCad opens the update dialogue and lists everything it is about to add; check that it reports no warnings and no errors (❶ in Figure 8.16), then click “Update PCB” (❷). What lands is the same loose clump you met on the blinker — the footprints sitting on top of one another and laced with the ratsnest, KiCad’s to-do list of connections still to make (Figure 8.17). A two-layer board is right for this design, just as it was for the blinker, so the defaults need no change.</p>
+<p><strong>Step 1, import.</strong> If the handoff at the end of the last section worked, the PCB Editor is already open with your parts on the canvas. If not, bring them across now: click the “Update PCB from Schematic” button on the top toolbar (❶ in Figure 8.15), or press “F8.” KiCad opens the update dialogue and lists everything it is about to add; check that it reports no warnings and no errors (❶ in Figure 8.16), then click “Update PCB” (❷). What lands is the same loose clump you met on the blinker, with the footprints sitting on top of one another and laced with the ratsnest, KiCad’s to-do list of connections still to make (Figure 8.17). A two-layer board is right for this design, just as it was for the blinker, so the defaults need no change.</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/Ch08-psu-layout-1-import-nets_v10.png" style="width:100.0%" /></p>
 <p>Figure 8.15: Start the layout by importing the schematic. ❶ marks the “Update PCB from Schematic” button on the top toolbar; pressing “F8” does the same thing.</p>
@@ -365,7 +365,7 @@
 <p>Figure 8.26: Start the pour on the back copper. With <code>B.Cu</code> active (❶), draw the zone, then set its net to <code>GND</code> in the Copper Zone Properties dialogue (❸) and click OK (❹).</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/Ch08-psu-layout-13-GND_pour_finish_v10.png" style="width:100.0%" /></p>
-<p>Figure 8.27: Straight after you draw it, the zone is only a boundary — its filled area is still zero. Nothing is poured until you fill it.</p>
+<p>Figure 8.27: Straight after you draw it, the zone is only a boundary, and its filled area is still zero. Nothing is poured until you fill it.</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/Ch08-psu-layout-14-GND_pour_filled_v1_v10.png" style="width:100.0%" /></p>
 <p>Figure 8.28: Press “B” and the zone floods with copper. Each <code>GND</code> pad ties into the plane through thermal-relief spokes. The <code>J2</code> pad here joins on two spokes, another on four. The corners are softened by the zone’s chamfer setting.</p>

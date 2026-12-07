@@ -357,7 +357,7 @@
 <p><img src="/assets/klp5e-vol1/ch09/ch09-solar-layout-12b-DRC-error-fixed.png" style="width:65.0%" /></p>
 <p>Figure 9.42: After moving <code>L1</code> clear of the edge and re-running, the checker reports zero violations. The two remaining warnings are harmless silkscreen overlaps, which we tidy in the next step.</p>
 <p>Read each remaining line, clear the real ones, and confirm in passing that the converter’s ground via took. An unconnected <code>GND</code> pad here would mean the single stitch from step five did not work. You may set aside the harmless silkscreen-overlap warnings for the next step.</p>
-<p><strong>Step 7, add text and silkscreen.</strong> Most of your silkscreen rode across as reference designators. Add the board’s name and version by hand on <code>F.Silkscreen</code>; I am labelling mine <code>solar psu v2</code>. As on the breadboard supply, print the polarity beside each header, <code>+</code> and <code>−</code>, so a future you cannot wire the panel, the battery, or the output backwards, and a short <code>on</code>/<code>off</code> by the switch and a word at each port — <code>solar</code>, <code>bat</code>, <code>OUT</code> — do the same kindness. On the back, it is only right to credit the original: I add a line reading “Tiny Solar Power Supply, after Clemens Valens for Elektor.” Nudge any label the DRC grumbled about clear of the pads as you go, and the front of the board reads cleanly (Figure 9.43).</p>
+<p><strong>Step 7, add text and silkscreen.</strong> Most of your silkscreen rode across as reference designators. Add the board’s name and version by hand on <code>F.Silkscreen</code>; I am labelling mine <code>solar psu v2</code>. As on the breadboard supply, print the polarity beside each header, <code>+</code> and <code>−</code>, so a future you cannot wire the panel, the battery, or the output backwards, and a short <code>on</code>/<code>off</code> by the switch and a word at each port (<code>solar</code>, <code>bat</code>, <code>OUT</code>) do the same kindness. On the back, it is only right to credit the original: I add a line reading “Tiny Solar Power Supply, after Clemens Valens for Elektor.” Nudge any label the DRC grumbled about clear of the pads as you go, and the front of the board reads cleanly (Figure 9.43).</p>
 
 <p><img src="/assets/klp5e-vol1/ch09/ch09-solar-layout-11-silkscreen-complete.png" style="width:100.0%" /></p>
 <p>Figure 9.43: The silkscreen finished. The board’s name sits on the copper, <code>+</code> and <code>−</code> mark the polarity at each header, and <code>solar</code>, <code>bat</code>, <code>on</code>/<code>off</code>, and <code>OUT</code> name the ports, so the board explains itself to whoever builds or wires it.</p>
@@ -378,26 +378,26 @@
 <p>The model each part ends up with is collected below, grouped by where it comes from, so you can configure yours to match. Most of the everyday parts take a model straight from the library you just downloaded; the four imported parts use the STEP files that came with their SnapEDA downloads; and the slide switch wears a manufacturer model of its own.</p>
 <p>From the KiCad 3D library you just downloaded (the everyday parts):</p>
 <ul>
-<li><code>Q1</code>, the 2N7002 MOSFET — <code>SOT-23.step</code></li>
-<li><code>R1</code>–<code>R4</code>, the resistors — <code>R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal.step</code></li>
-<li><code>C1</code> and <code>C3</code>, the ceramic discs — <code>C_Disc_D5.0mm_W2.5mm_P2.50mm.step</code></li>
-<li><code>C2</code>, the radial electrolytic — <code>C_Radial_D5.0mm_H11.0mm_P2.00mm.step</code></li>
-<li><code>J1</code>, <code>J2</code>, <code>J3</code>, the 2-pin right-angle headers — <code>PinHeader_1x02_P2.54mm_Horizontal.step</code> (the right-angle model, turned 180° about Z)</li>
+<li><code>Q1</code>, the 2N7002 MOSFET: <code>SOT-23.step</code></li>
+<li><code>R1</code>–<code>R4</code>, the resistors: <code>R_Axial_DIN0204_L3.6mm_D1.6mm_P5.08mm_Horizontal.step</code></li>
+<li><code>C1</code> and <code>C3</code>, the ceramic discs: <code>C_Disc_D5.0mm_W2.5mm_P2.50mm.step</code></li>
+<li><code>C2</code>, the radial electrolytic: <code>C_Radial_D5.0mm_H11.0mm_P2.00mm.step</code></li>
+<li><code>J1</code>, <code>J2</code>, <code>J3</code>, the 2-pin right-angle headers: <code>PinHeader_1x02_P2.54mm_Horizontal.step</code> (the right-angle model, turned 180° about Z)</li>
 </ul>
 <p>From the SnapEDA downloads (bundled with each imported part, so already in place):</p>
 <ul>
-<li><code>U1</code>, the AP3015A converter — <code>AP3015AKTR-G1.step</code></li>
-<li><code>D1</code> and <code>D2</code>, the SS14 diodes — <code>SS14.step</code></li>
-<li><code>L1</code>, the ASPI-0630LR inductor — <code>ASPI-0630LR-100M-T15.step</code></li>
+<li><code>U1</code>, the AP3015A converter: <code>AP3015AKTR-G1.step</code></li>
+<li><code>D1</code> and <code>D2</code>, the SS14 diodes: <code>SS14.step</code></li>
+<li><code>L1</code>, the ASPI-0630LR inductor: <code>ASPI-0630LR-100M-T15.step</code></li>
 </ul>
 <p><strong>A manufacturer model of its own:</strong></p>
 <ul>
-<li><code>SW1</code>, the slide switch — the KiCad default <code>SW_Slide-03_Wuerth-WS-SLTV…</code> model, or the Würth <code>450301014042</code> model</li>
+<li><code>SW1</code>, the slide switch: the KiCad default <code>SW_Slide-03_Wuerth-WS-SLTV…</code> model, or the Würth <code>450301014042</code> model</li>
 </ul>
 <p>With every part modelled, the viewer shows the finished board whole (Figure 9.47). The converter with its inductor and diodes at their true heights, the through-hole headers and the slide switch standing along the edges, the tall electrolytic <code>C2</code> beside them. If every model sits where you expect and nothing fouls anything else, you are done. Plot the Gerbers the way Chapter 3 showed, with “Plot” from the “File” menu, and tuck the files away. If you mean to order this board from NextPCB rather than the breadboard supply, generate its drill file with the same single-file, decimal-format settings you set in Chapter 8, so the quote page reads it cleanly.</p>
 
 <p><img src="/assets/klp5e-vol1/ch09/ch09-solar-layout-16-3D-model-full.png" style="width:100.0%" /></p>
-<p>Figure 9.47: The 3D Viewer renders every model in place. A part facing the wrong way or fouling a neighbour shows itself here at once — the surest last look before you order the board.</p>
+<p>Figure 9.47: The 3D Viewer renders every model in place. A part facing the wrong way or fouling a neighbour shows itself here at once, which makes this the surest last look before you order the board.</p>
 <p>You have built a second board, and a more complex one: a surface-mount design that minds itself in sun and shade, sourced and checked and stitched and seen in three dimensions, all on the same fifteen steps you have now used twice. In the next chapter we stop designing and start ordering, taking a folder of Gerbers like this one to a fab and turning it into boards you can hold. For now, save your work and continue with the next chapter.</p>
 
 </div>

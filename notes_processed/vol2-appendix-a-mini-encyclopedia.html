@@ -409,7 +409,7 @@
       <ul class="note-toc-sub">
         <li><a class="note-jump" data-jump="silkscreen" role="link" tabindex="0">Silkscreen</a></li>
         <li><a class="note-jump" data-jump="solder-paste" role="link" tabindex="0">Solder paste</a></li>
-        <li><a class="note-jump" data-jump="soldermask" role="link" tabindex="0">Soldermask</a></li>
+        <li><a class="note-jump" data-jump="solder-mask" role="link" tabindex="0">Solder mask</a></li>
         <li><a class="note-jump" data-jump="stackup" role="link" tabindex="0">Stackup</a></li>
         <li><a class="note-jump" data-jump="substrate" role="link" tabindex="0">Substrate</a></li>
         <li><a class="note-jump" data-jump="suggested-fix" role="link" tabindex="0">Suggested fix</a></li>
@@ -507,7 +507,7 @@
 <p>Renumbering a board’s parts by their physical position on the layout, so the reference designators run in a sensible order across the board rather than in the order the schematic happened to assign them. The new numbers are then carried into the schematic by back-annotation. <em>See Vol 2, Part 10.</em></p>
 
 <h3 class="unnumbered" id="gerber">Gerber</h3>
-<p>The industry-standard file format for sending a board to a manufacturer. A design exports as a set of plain-text Gerber files, one per layer, describing exactly where the copper, soldermask, silkscreen, and holes go. <em>See Vol 1, Part 10.</em></p>
+<p>The industry-standard file format for sending a board to a manufacturer. A design exports as a set of plain-text Gerber files, one per layer, describing exactly where the copper, solder mask, silkscreen, and holes go. <em>See Vol 1, Part 10.</em></p>
 
 <h3 class="unnumbered" id="ipc-2221">IPC-2221</h3>
 <p>The industry standard that relates a track’s cross-section to the current it can carry for a given temperature rise, and that tabulates the minimum spacing between conductors for a given voltage. It is the arithmetic behind KiCad’s “Track Width” and “Electrical Spacing” calculators. The standard models an isolated track in still air at a steady current, so it knows nothing about a nearby copper pour, an enclosure, or a brief current peak; treat its answer as a floor to round up from. <em>See Vol 2, Part 10.</em></p>
@@ -557,11 +557,11 @@
 <h3 class="unnumbered" id="solder-paste">Solder paste</h3>
 <p>A grey mixture of tiny solder particles and flux, applied to surface-mount pads before components are placed. Heating it in a reflow oven melts the particles into finished solder joints. <em>See Vol 1, Part 4.</em></p>
 
-<h3 class="unnumbered" id="soldermask">Soldermask</h3>
+<h3 class="unnumbered" id="solder-mask">Solder mask</h3>
 <p>The thin polymer layer applied over the copper to prevent oxidation and confine solder to the exposed pads. Usually green, but available in many colours. Openings in the mask define where solder can flow during assembly. <em>See Vol 1, Part 4.</em></p>
 
 <h3 class="unnumbered" id="stackup">Stackup</h3>
-<p>The ordered sandwich of layers a board is built from: copper layers, the dielectric substrate between them, soldermask, and silkscreen. The stackup fixes the board’s thickness and copper weight, which in turn affect current capacity, impedance, and the accuracy of 3D and length calculations. <em>See Vol 2, Part 3.</em></p>
+<p>The ordered sandwich of layers a board is built from: copper layers, the dielectric substrate between them, solder mask, and silkscreen. The stackup fixes the board’s thickness and copper weight, which in turn affect current capacity, impedance, and the accuracy of 3D and length calculations. <em>See Vol 2, Part 3.</em></p>
 
 <h3 class="unnumbered" id="substrate">Substrate</h3>
 <p>The rigid insulating core that gives a PCB its strength and shape, and onto which the copper layers are bonded. Most boards use a fiberglass-and-epoxy laminate called FR-4. <em>See Vol 1, Part 4.</em></p>

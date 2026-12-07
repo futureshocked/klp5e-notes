@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Essential recipes (Beginner) — KiCad Like a Pro, 5th Edition — Volume 1</title>
+<title>Essential Recipes (Beginner) — KiCad Like a Pro, 5th Edition — Volume 1</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -291,7 +291,7 @@
 <body>
 <div class="lightbox-wrapper" data-lightbox-wrapper>
 <p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 1</p>
-<h1 class="note-title">Essential recipes (Beginner)</h1>
+<h1 class="note-title">Essential Recipes (Beginner)</h1>
 
 <p>You have now taken two boards all the way from a blank sheet to a parcel in the post, and along the way you learned a complete workflow twice over. This chapter is different from the ones before it. It is a drawer of small, useful tools. Each section is a self-contained ‘recipe’ for one task that did not belong to either project but that you will reach for again and again. You do not need to read them in order, and you certainly do not need to read them all at once. Skim the headings, and when a job comes up, come back and follow the steps. I have kept every recipe short and aimed it at the boards you already know, so nothing here should feel unfamiliar. Let’s open the drawer. </p>
 <details class="note-toc" open>
@@ -313,7 +313,7 @@
     </li>
     <li><a class="note-jump" data-jump="sec:c11-board-setup" role="link" tabindex="0">Board-Setup basics</a>
     </li>
-    <li><a class="note-jump" data-jump="sec:c11-highlight" role="link" tabindex="0">Highlight a net (Cross-Probe)</a>
+    <li><a class="note-jump" data-jump="sec:c11-highlight" role="link" tabindex="0">Highlight a net (cross-probe)</a>
     </li>
     <li><a class="note-jump" data-jump="sec:c11-3d-snapshot" role="link" tabindex="0">Save a 3D snapshot</a>
     </li>
@@ -334,7 +334,7 @@
 
 <h2 id="sec:c11-text-graphics">Silkscreen text</h2>
 <p>You added a line of silkscreen text back in the layout tour, and you labelled the header pins on both projects so nobody could plug them in backwards. That same tool does a great deal more, and a few minutes spent here will make every board you build clearer to read and nicer to look at.</p>
-<p>Text usually lives on the silkscreen, the printed layer on top of the soldermask, though you can place it on other layers too. To add a line of text, pick the layer you want first in the “Appearance” panel (the front silkscreen is <code>F.Silkscreen</code>), choose the text tool from the right toolbar, click where the text should sit, and type. While the text is selected you can open its “Text Properties” to set the size, thickness, and justification (Figure 11.1). In my example I have set the width and height to 1 mm and given the board the line “BB-PSU v1.0” on <code>F.Silkscreen</code>. The reason to choose a sensible size now is legibility. Silkscreen has a smallest line the factory can print cleanly, and very small text turns fuzzy, so keep ordinary text around 1 mm tall and you will always be able to read it on the finished board.</p>
+<p>Text usually lives on the silkscreen, the printed layer on top of the solder mask, though you can place it on other layers too. To add a line of text, pick the layer you want first in the “Appearance” panel (the front silkscreen is <code>F.Silkscreen</code>), choose the text tool from the right toolbar, click where the text should sit, and type. While the text is selected you can open its “Text Properties” to set the size, thickness, and justification (Figure 11.1). In my example I have set the width and height to 1 mm and given the board the line “BB-PSU v1.0” on <code>F.Silkscreen</code>. The reason to choose a sensible size now is legibility. Silkscreen has a smallest line the factory can print cleanly, and very small text turns fuzzy, so keep ordinary text around 1 mm tall and you will always be able to read it on the finished board.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-text-and-graphics.png" style="width:85.0%" /></p>
 <p>Figure 11.1: Adding and styling silkscreen text. The “Text Properties” dialogue sets the layer (<code>F.Silkscreen</code>), the width, the height, and the thickness. Keep ordinary text around 1 mm tall so the factory can print it cleanly.</p>
@@ -390,7 +390,7 @@
 <p>Three sections cover almost everything a beginner needs. The “Constraints” section holds the minimum trace width, clearance, and hole sizes for the whole board, the very limits we talked about in the manufacturing chapter. The safe move for now is the one you already made: leave them at the defaults, which sit well inside what any ordinary factory can build. The “Pre-defined Sizes” section is the more immediately handy one.</p>
 <p>Back on the breadboard supply you set a wider track by hand every time the main power path needed one. Instead, list the widths you expect to use here, say 0.4 mm for signals and 0.8 mm for power, and while routing you can step through that list with a keypress rather than retyping the number each time. The third section worth a glance is “Net Classes”. A ‘net class’ is a named group of nets that share the same track width and clearance, so you can say “all power nets are 0.8 mm wide” once, rather than setting every track by hand. You do not need net classes for the simple boards in this volume, but it is good to know where that lever is for the day you want it.</p>
 <p>The thing to take away is that Board Setup is where you describe the board to itself, once, before you route. For Volume 1 you touch it lightly: confirm the defaults, perhaps add a couple of predefined track widths, and move on.</p>
-<h2 id="sec:c11-highlight">Highlight a net (Cross-Probe)</h2>
+<h2 id="sec:c11-highlight">Highlight a net (cross-probe)</h2>
 <p>When a board gets busy, it is easy to lose track of where a particular signal goes. KiCad gives you two quick ways to see a connection light up. The first is net highlighting. Hover the cursor over any pad or track and press the backtick key (<code>`</code>), and every piece of copper on that same net, the whole electrical connection, brightens while everything else dims (Figure 11.10). It is the fastest way to answer “where does this actually connect?” To clear the highlight, press the backtick again over an empty area, or press “Esc”.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-highlight-a-net-pcb-editor.png" style="width:85.0%" /></p>
@@ -408,7 +408,7 @@
 <p>The 3D viewer has been your sanity check throughout this book, the place you spin a board around to make sure nothing fouls anything else. It is also the place to make a picture of your work worth sharing. Open it from the “View” menu or with “Alt+3”. Drag with the left mouse button to orbit the board, roll the wheel to zoom, and drag with the middle button to pan; if you lose your bearings, the little navigation widget of standard views (front, back, top, and so on) snaps you back to a clean angle. When you have framed a view you like, save it to a file with “Export Image…” in the “File” menu (❶ in Figure 11.13), where you can choose the size and resolution (❷), or send it straight to the clipboard to paste into a message.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-3D-export-snapshot.png" style="width:65.0%" /></p>
-<p>Figure 11.13: Saving a snapshot from the 3D viewer. “File → Export Image…” (❶) opens the “Export 3D View” dialog, where you set the image size and resolution before clicking “OK” (❷).</p>
+<p>Figure 11.13: Saving a snapshot from the 3D viewer. “File → Export Image…” (❶) opens the “Export 3D View” dialogue, where you set the image size and resolution before clicking “OK” (❷).</p>
 <p>For a genuinely good-looking render, turn on ‘raytracing’<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> first, from the toolbar button at the top of the viewer or in its “Preferences” (❶ in Figure 11.14). Raytracing lights and shadows the board far more realistically than the standard view, at the cost of taking a little longer to draw. It is the difference between a snapshot and a portrait, and it is how those glossy board pictures you have seen online are made. None of this changes your design; it is purely a way to show it off, and, more usefully, to send someone a clear picture of a board before it exists.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-3D-raytracing.png" style="width:65.0%" /></p>
@@ -420,19 +420,18 @@
 <p>Figure 11.15: Exporting the schematic to PDF from the “Plot Schematic” dialogue (opened with ❶). Set the format to “PDF” (❷), keep “Plot drawing sheet” ticked for a titled, bordered copy, and click “Plot All Pages” (❸).</p>
 <p>This is the schematic counterpart of the Gerbers you plot from the board. The same idea of producing a clean file to hand off, except this file is for people to read rather than for a factory to build. If all you want is a paper copy, “Print…” in the same menu sends the schematic straight to a printer. Either way you end up with a portable, readable record of the circuit that anyone can open without KiCad installed.</p>
 <h2 id="sec:c11-recover">Recover an earlier version</h2>
-
 <p>Everyone, sooner or later, makes a change they wish they could take back: a part deleted, a careful arrangement nudged into chaos, an hour of routing undone by a stray keystroke. Undo handles the small slips, but for the larger “I want yesterday’s version back” moments, KiCad keeps a safety net called ‘Local History’. As you work, it saves snapshots of your project behind the scenes, so the recent past is always recoverable.</p>
-<p>There is one catch that trips people up, and it tripped me: Local History does nothing until you turn on the backups that feed it, so on a fresh install the panel is empty. It is not a GitHub feature and it needs no account; it works on KiCad’s own project backups. To switch it on, open “Preferences → Common” and find the “Project backup” section. Tick “Automatically backup projects,” then set the “Format” to “Incremental” rather than “Zip archive”. The incremental format is the one that keeps the running snapshots Local History reads; the zip format simply writes whole-project archives and leaves the panel empty. Behind the scenes KiCad manages a hidden <code>.history</code> folder for you as an ordinary Git repository, so there is nothing else to set up and no commands to type.</p>
-<p>With that in place, open the “Local History” panel from the “View” menu, under “Panels” (Figure 11.16). You will see a list of snapshots, each with the time it was taken; hover over one and KiCad shows you which files it would bring back. When you find the moment you want to return to, right-click that snapshot and choose “Restore Commit”, and your project is rolled back to how it was then.</p>
+<p>Local History needs no setup and no account. It is not a GitHub feature. It works on KiCad’s own project backups, which are on from the first start in KiCad 10. The first time you save a project, KiCad creates a hidden <code>.history</code> folder inside the project folder and keeps the snapshots there, as an ordinary Git repository, so there is nothing to set up and no commands to type. If the panel stays empty after you have saved some changes, check the backup settings. Open “Preferences → Common” and find the “Project Backup” section. “Automatically backup projects” should be ticked, with the “Format” set to “Incremental” rather than “Zip archive”. The zip format writes whole-project archives and leaves the panel empty.</p>
+<p>With that in place, open the “Local History” panel from the “View” menu, under “Panels” (Figure 11.16). You will see a list of snapshots, each with the time it was taken; hover over one and KiCad shows you which files changed in it. If the panel opens empty on a project you have been working on, press “F5” to refresh it. When you find the moment you want to return to, right-click that snapshot and choose “Restore Commit”, then click “Restore” in the dialogue that asks you to confirm, and your project is rolled back to how it was then.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-local-history.png" /></p>
 <p>Figure 11.16: The Local History panel keeps timed snapshots of your project. Right-click one and choose “Restore Commit” to roll back.</p>
 <p>I mention this not because you will need it often, but because knowing it is there changes how it feels to experiment. You can try a bold rearrangement, or tear up half a layout to route it a better way, without the small fear that you are gambling with work you cannot get back. The net is under you. That said, Local History is a convenience, not a backup plan for your life’s work: keep your important projects somewhere safe of their own, and treat this as the fast way to undo a bad afternoon.</p>
 <h2 id="sec:c11-hotkeys">Customise your hotkeys</h2>
-<p>By now you have a feel for the keys you press most: “X” to route, “M” to move, “R” to rotate. KiCad lets you change any of them, and add shortcuts to the many commands that have none by default, so the editor fits your hands rather than the other way around. Open the Preferences dialog (the “Preferences” menu, or “Ctrl+,”) and choose the “Hotkeys” page (Figure 11.17). You are looking at the full list of commands and the key, if any, assigned to each. To set or change one, double-click the command and press the combination you want. If that combination is already in use, KiCad tells you and offers to move it, so you cannot create a silent conflict.</p>
+<p>By now you have a feel for the keys you press most: “X” to route, “M” to move, “R” to rotate. KiCad lets you change any of them, and add shortcuts to the many commands that have none by default, so the editor fits your hands rather than the other way around. Open the Preferences dialogue (the “Preferences” menu, or “Ctrl+,”) and choose the “Hotkeys” page (Figure 11.17). You are looking at the full list of commands and the key, if any, assigned to each. To set or change one, double-click the command and press the combination you want. If that combination is already in use, KiCad tells you and offers to move it, so you cannot create a silent conflict.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-hotkeys-preferences.png" style="width:85.0%" /></p>
-<p>Figure 11.17: The “Hotkeys” page of the Preferences dialog. This is the editable list: double-click a command to assign the key combination that suits you.</p>
+<p>Figure 11.17: The “Hotkeys” page of the Preferences dialogue. This is the editable list: double-click a command to assign the key combination that suits you.</p>
 <p>One thing catches almost every newcomer, and it caught me. There are two hotkey lists in KiCad, and only one of them lets you make changes. The page just described, in “Preferences → Hotkeys”, is the editable one. The other, reached from “Help → List Hotkeys”, opens a window titled “Hotkey List” that looks similar but is only a reference: it shows every current binding at a glance, which is handy, but double-clicking a row there does nothing (Figure 11.18). If you have ever tried to rebind a key and found it would not take, this is almost certainly why. Make your changes in Preferences; use the Help list only to look things up.</p>
 
 <p><img src="/assets/klp5e-vol1/ch11/ch11-hotkeys.png" style="width:65.0%" /></p>
@@ -462,7 +461,8 @@
 <p>Figure 11.22: The junction symbol continues to work as it has always done. Use a junction to convert non-connecting crossing wires to connecting wires.</p>
 <h2 id="sec:c11-recipes-conclusion">Recipes and Volume 1: a conclusion</h2>
 <p>That is the drawer of recipes, and it will grow on you. None of these is essential to finishing a board, which is why they sat outside the two projects, but each one smooths a corner of the work, and together they are the difference between fighting the tool and flowing with it. Keep this chapter in mind less as something you have read and more as something to come back to.</p>
-<p>That also brings Volume 1 to a close. You started not knowing what a PCB was, and you end having designed, checked, ordered, and understood two of them, with a handful of recipes in your pocket besides. The last chapter is not one to read straight through at all: it is a ‘mini-encyclopedia’, an illustrated glossary of every term this book has introduced, gathered in one place so you can look anything up the moment a word stops you. Turn to it whenever you need it. And congratulations: you are a beginner no longer.</p>
+<p>That also brings Volume 1 to a close. You started not knowing what a PCB was, and you end having designed, checked, ordered, and understood two of them, with a handful of recipes in your pocket besides. The last chapter is a ‘mini-encyclopedia’, written as a glossary. It contains every term this book has introduced, gathered in one place to make it easy to find any important term in this book. Turn to it whenever you need it.</p>
+<p>And congratulations, you are no longer a beginner.</p>
 <section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
 <hr />
 <ol>

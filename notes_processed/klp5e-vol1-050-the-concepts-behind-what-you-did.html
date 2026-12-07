@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>The concepts behind what you did — KiCad Like a Pro, 5th Edition — Volume 1</title>
+<title>The Concepts Behind What You Did — KiCad Like a Pro, 5th Edition — Volume 1</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -291,7 +291,7 @@
 <body>
 <div class="lightbox-wrapper" data-lightbox-wrapper>
 <p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 1</p>
-<h1 class="note-title">The concepts behind what you did</h1>
+<h1 class="note-title">The Concepts Behind What You Did</h1>
 
 <p>You’ve now drawn a complete schematic in one editor, then turned it into a real board layout in another, all the way to files a factory could build. You did it by following along, which is a great way to learn. In the last two chapters I asked you to act first and understand later.</p>
 <details class="note-toc" open>
@@ -359,7 +359,7 @@
 <p>The reason to run both, early and often, is money and time. A mistake caught in the ERC costs you a few seconds to fix. The same mistake discovered after you’ve paid a factory and waited two weeks for boards costs you the whole order. The two checks are KiCad’s way of letting you find problems while they’re still free to fix, and matching the two checks to the two editors is the same schematic-versus-layout split showing up one more time.</p>
 <h2 id="sec:c4-board-reality">From your files to a board in your hand</h2>
 <p>Finally, a few terms surfaced in passing during the tour that are worth pinning down now. One belongs with the DRC you just met. While placing parts I mentioned a ‘keep-out area,’ a region where you tell KiCad not to place copper or parts, perhaps to leave room for a mounting screw or a tall connector. We didn’t need one on a board this simple, but it is how you write a physical constraint directly into the layout for the DRC to enforce.</p>
-<p>The rest belong less to KiCad and more to the factory that builds your board. You met the board’s physical anatomy back in the first chapter, the layers, the copper, the soldermask and silkscreen, so I won’t repeat it here; the Mini Encyclopedia has each of those terms if you want a refresher. But the tour also produced a few features that are really about manufacturing, and they’re worth naming now that you’ve seen them.</p>
+<p>The rest belong less to KiCad and more to the factory that builds your board. You met the board’s physical anatomy back in the first chapter, the layers, the copper, the solder mask and silkscreen, so I won’t repeat it here; the Mini Encyclopedia has each of those terms if you want a refresher. But the tour also produced a few features that are really about manufacturing, and they’re worth naming now that you’ve seen them.</p>
 <p>When your board reaches a factory, it rarely travels alone. Fabs build many small boards together on one large sheet, called a ‘panel,’ and separate them afterward, which is why fixed-size, low-cost board services are so cheap. Your handful of boards shares a panel with everyone else’s. You don’t have to think about panels for your first orders, but the word will eventually come up when you review the fab’s documentation website.</p>
 <p>And if you ever have surface-mount parts placed by machine rather than by hand, three more terms appear together. The factory lays down ‘solder paste,’ a grey mixture of tiny solder beads and flux, onto the pads through a thin metal ‘paste stencil’ that has an opening over each pad. A ‘pick-and-place’ machine then sets each component onto its paste, and a pass through an oven melts the paste into finished solder joints. That’s the assembly service modern fabs offer, and it’s why surface-mount parts are no longer something to fear.</p>
 <p>The bigger picture is how easy all of this has become. A modern fab will build your two-layer board in the colour and surface finish of your choice, for the price of a coffee or two, and will increasingly assemble it for you as well, fabrication, stencil, and pick-and-place under one roof. The factory side of PCB design has quietly turned into a commodity. That leaves the interesting part, the design, to you and to KiCad.</p>

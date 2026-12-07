@@ -292,14 +292,14 @@
 <div class="lightbox-wrapper" data-lightbox-wrapper>
 <p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
 <h1 class="note-title">DRV8833 Motor Driver - Bill of Materials</h1>
-<h2 id="sec:c08-bom">The Bill of Materials and the design variant</h2>
+<h2 id="sec:c08-bom">The bill of materials and the design variant</h2>
 <p>The board is now finished. What remains is to prepare the files needed for manufacturing.</p>
 <details class="note-toc" open>
   <summary>In this chapter:</summary>
   <ul>
-    <li><a class="note-jump" data-jump="sec:c08-bom" role="link" tabindex="0">The Bill of Materials and the design variant</a>
+    <li><a class="note-jump" data-jump="sec:c08-bom" role="link" tabindex="0">The bill of materials and the design variant</a>
       <ul class="note-toc-sub">
-        <li><a class="note-jump" data-jump="sec:c08-bom-complete" role="link" tabindex="0">Completing the Bill of Materials</a></li>
+        <li><a class="note-jump" data-jump="sec:c08-bom-complete" role="link" tabindex="0">Completing the bill of materials</a></li>
       </ul>
       <ul class="note-toc-sub">
         <li><a class="note-jump" data-jump="sec:c08-part-numbers" role="link" tabindex="0">Where to find part numbers</a></li>
@@ -350,7 +350,7 @@
 </details>
 
 <p>You learned how to do this in Chapter 5, so the Symbol Fields Table, the field-name templates and the variant mechanism are all familiar. What you have not done yet is fill a bill in completely for a board you intend to order. That is what we’ll do here. This sheet carries twenty parts. Nineteen of them are generic enough that a value and a package are all a distributor needs. These are the resistors, capacitors, connectors, an LED, and four mounting holes. The twentieth part is the DRV8833, for which you need to be more specific.</p>
-<h3 id="sec:c08-bom-complete">Completing the Bill of Materials</h3>
+<h3 id="sec:c08-bom-complete">Completing the bill of materials</h3>
 <p>Chapter 5’s field-name templates are already in this project. Open “Schematic Setup”, go to the “Field Name Templates” page, and <code>MPN</code>, <code>Supplier</code> and <code>SupplierURL</code> are waiting, with the “URL” column ticked on the last of the three and nowhere else. For this board, I will add a fourth, <code>Manufacturer</code>. If you don’t remember how to do this, refer to Chapter 5, Bill of Materials, In Depth, and its section on field-name templates.</p>
 <p>Let’s look at what these fields mean:</p>
 <ul>
@@ -518,11 +518,11 @@ bom_without-sense.csv
 <p><img src="/assets/klp5e-vol2/ch08/ch08-drv8833-layout-logo-fabrication.png" style="width:85.0%" /></p>
 <p>Figure 8.61: This footprint’s reference is <code>G***</code> and its value is <code>LOGO</code>. The “Fabrication Attributes” group is where you mark this footprint to be excluded from the BOM and the schematic. “Footprint type” now reads “Unspecified” instead of the “Through hole” it arrived with (this footprint has no pads). “Not in schematic” clears the parity report and stops “Update PCB from Schematic” deleting the logo the next time it runs. “Exclude from position files” and “Exclude from bill of materials” keep it out of the two outputs needed for manufacturing. “Do not populate” stays clear. The status line names which object you are editing, <code>peter_footprints:TE_Logo_11.6x4</code>. Check it before you click “OK”.</p>
 <h3 id="sec:c08-surface-finish">Specifying the surface finish: HASL or ENIG</h3>
-<p>Go back to “Board Setup”, then “Physical Stackup”, and look at the field that says what finish goes on the exposed copper. On this project it is still empty.</p>
+<p>Go back to “Board Setup” and, under “Board Stackup”, open the “Board Finish” page. The “Copper finish:” field says what finish goes on the exposed copper. On this project it still reads “None”.</p>
 <p>Bare copper corrodes. A ‘surface finish’ is what the factory puts on the pads to stop that happening between fabrication and assembly. It is one of the few genuine choices you make about how the board is built, rather than about what is on it. <strong>HASL</strong><a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>, which is hot air solder levelling, dips the board in molten solder and blows the excess off. It is cheap, robust on the shelf, and leaves pads that are slightly domed. <strong>ENIG</strong><a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a>, which is electroless nickel immersion gold, plates a thin nickel layer and a thinner gold one, costs more, and leaves pads that are genuinely flat.</p>
 <p>On this board the ENIG option is the better one (Figure 8.62). Let’s look at it more closely. A 0.65 mm pitch package with sixteen gull-wing leads and a 3.4 by 5.0 mm thermal pad sits better on flat pads. A slight dome on a 0.45 mm land makes a lead sit less evenly than it could, and an uneven surface across a pad the size of the thermal pad is one of the things that lets a chip tilt on its paste. In the section drawn in Figure 8.62, the three HASL feet come to rest at three different heights, 8 µm between the highest and the lowest, while the three ENIG feet rest at one.</p>
 <p>The two halves of that figure are labelled differently, and the reason is worth knowing. IPC-4552B sets how thick an ENIG finish has to be, 3 to 6 µm of nickel under 0.05 to 0.10 µm of gold, so a board ordered with that finish arrives inside a known band. No standard sets a thickness for HASL at all. J-STD-003 governs whether a finish solders, not how thick it is or how flat it stays, which is why the domes in the figure are one plausible board in the 10 to 25 µm region ordinary practice produces rather than a number you can order to.</p>
-<p>Plenty of boards carrying this package are built on HASL and work perfectly well, so this is a preference and not a requirement. I would specify ENIG here. Set it on the “Physical Stackup” page, where it travels with the project.</p>
+<p>Plenty of boards carrying this package are built on HASL and work perfectly well, so this is a preference and not a requirement. I would specify ENIG here. Choose it in “Copper finish:” on the “Board Finish” page, where it travels with the project.</p>
 
 
 <p><img src="/assets/klp5e-vol2/ch08/ch08_surface-finish_v10.png" style="width:100.0%" /></p>

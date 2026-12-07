@@ -292,16 +292,16 @@
 <div class="lightbox-wrapper" data-lightbox-wrapper>
 <p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 2</p>
 <h1 class="note-title">DRV8833 Motor Driver - What you learned</h1>
-<h2 id="sec:c08-reflect">What This Board Taught You</h2>
+<h2 id="sec:c08-reflect">What this board taught you</h2>
 <p>The build is behind you, so the four things I mentioned at the start of the chapter can be stated as work you have done rather than work you are about to meet.</p>
 <details class="note-toc" open>
   <summary>In this chapter:</summary>
   <ul>
-    <li><a class="note-jump" data-jump="sec:c08-reflect" role="link" tabindex="0">What This Board Taught You</a>
+    <li><a class="note-jump" data-jump="sec:c08-reflect" role="link" tabindex="0">What this board taught you</a>
     </li>
-    <li><a class="note-jump" data-jump="sec:c08-k10-features" role="link" tabindex="0">The KiCad 10 Features This Board Puts to Work</a>
+    <li><a class="note-jump" data-jump="sec:c08-k10-features" role="link" tabindex="0">The KiCad 10 features this board puts to work</a>
     </li>
-    <li><a class="note-jump" data-jump="sec:c08-next" role="link" tabindex="0">What Comes Next</a>
+    <li><a class="note-jump" data-jump="sec:c08-next" role="link" tabindex="0">What comes next</a>
     </li>
   </ul>
 </details>
@@ -312,7 +312,7 @@
 <li><strong>Design variants on a real decision.</strong> The with-sense and without-sense boards left this project as two bills of materials and a position file for each, from one set of Gerbers. The override had to change what <code>R2</code> and <code>R3</code> are rather than whether they are fitted. That is the difference between a variant that expresses a design decision and a variant that only removes a part.</li>
 <li><strong>Custom design rules, and where the dialogue runs out.</strong> The rule you inherited from Chapter 3 selected its targets by net name, so it relaxed the width floor everywhere those nets ran, including out in the open where nothing justified it. You rewrote it to select by <code>U1</code>’s courtyard, and the relaxation now stops at the edge of the chip. That rewrite is also where you met the limit of the graphical editor, because the rule has to relax width and clearance together and one rule in the dialogue carries one constraint.</li>
 </ol>
-<h2 id="sec:c08-k10-features">The KiCad 10 Features This Board Puts to Work</h2>
+<h2 id="sec:c08-k10-features">The KiCad 10 features this board puts to work</h2>
 <p>One reason the capstone is worth building on KiCad 10 specifically is that the board gives you a natural reason to reach for the newest tools:</p>
 <ul>
 <li><strong>Pin-table CSV import</strong> lets you bulk-enter the sixteen-pin definition when you author the symbol, instead of placing and naming each pin by hand.</li>
@@ -321,7 +321,7 @@
 <li>The <strong>graphical DRC rule editor</strong> lets you write a rule from form controls and, with “Show Matches”, see exactly which objects it selects before you trust it. One rule there carries one constraint, so a rule that relaxes two things at once is still written as text.</li>
 <li><strong>Design variants</strong> let you express the with-sense and without-sense board from a single project, instead of maintaining two, by overriding what a part <em>is</em> instead of leaving it off. Two fields change on one grouped row, and the two exported bills differ nowhere else.</li>
 </ul>
-<h2 id="sec:c08-next">What Comes Next</h2>
+<h2 id="sec:c08-next">What comes next</h2>
 <p>When this board is finished, you will have taken an original design from a blank project to an ordered board, and you will have authored the parts it needed along the way. That is the promise of Volume 2 delivered in a single project.</p>
 <p>Three chapters remain. Chapter 9 is an optional extension that turns this board into a four-motor driver using a second DRV8833, which is enough to drive a small four-wheeled robot. You will not redraw the driver stage to get there. You will capture the one you have just built and reuse it, which puts the warm-up project’s main skill to work on the capstone’s board. I recommend you at least review the extension project even if you never need four motors. Chapter 10 then gathers the intermediate recipes that did not fit neatly into a project but will save you time on the next one. Chapter 11 closes the volume by building the board you have just ordered, with a stencil and heat or with an iron. Let’s carry on to the extension.</p>
 

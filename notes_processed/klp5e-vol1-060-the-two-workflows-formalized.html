@@ -325,7 +325,7 @@
         <li><a class="note-jump" data-jump="sec:c5-sch-step8" role="link" tabindex="0">Step 8: Hand off to layout</a></li>
       </ul>
     </li>
-    <li><a class="note-jump" data-jump="sec:c5-layout" role="link" tabindex="0">The 8-Step Layout Workflow</a>
+    <li><a class="note-jump" data-jump="sec:c5-layout" role="link" tabindex="0">The 8-step layout workflow</a>
       <ul class="note-toc-sub">
         <li><a class="note-jump" data-jump="sec:c5-lay-step1" role="link" tabindex="0">Step 1: Import from the schematic</a></li>
       </ul>
@@ -388,7 +388,7 @@
 <p>The first of the two gates. The ERC reads your whole schematic and flags the logical mistakes that are easy to make and easy to miss. It checks intent, which is why it lives in the editor that owns intent. This is not a step you pass once and forget; it is a loop. Run the check, click each violation so the editor pans straight to it, fix it, and run again. If your circuit takes its supply through a connector rather than a chip, the ERC cannot tell the power rails are genuinely fed and reports a “power input not driven” error on each. The fix (as you now know) is a small marker called a <code>PWR_FLAG</code> on the supply and ground nets, which tells the checker that real power enters there; the first project walks you through it. You’re done when the report shows zero violations, or when every remaining warning is one you have read, understood, and judged harmless. The skill is not an empty report at any cost; it is understanding every line in it.</p>
 <h3 id="sec:c5-sch-step8">Step 8: Hand off to layout</h3>
 <p>With the circuit drawn, named, valued, footprinted, and checked, you carry it across to the board with one command, “Update PCB from Schematic.” This is the one-way bridge from Figure 5.1. It copies every part and every net into the PCB Editor so you never re-enter any of it. Save the schematic first, because the bridge carries across whatever is saved. You’re done when the PCB Editor has opened and every part and connection from the schematic has landed on the board. This same command is also step 1 of the layout workflow, so the two lanes meet here; the schematic’s last step and the board’s first step are the two ends of one bridge.</p>
-<h2 id="sec:c5-layout">The 8-Step Layout Workflow</h2>
+<h2 id="sec:c5-layout">The 8-step layout workflow</h2>
 <p>The layout is where your circuit becomes a physical object. These eight steps take you from a fresh import to a folder of manufacturing files (Figure 5.3). You completed all eight in Chapter 3.</p>
 
 
@@ -409,7 +409,7 @@
 <h3 id="sec:c5-lay-step7">Step 7: Add text and silkscreen</h3>
 <p>Now make the board friendlier for the humans who will build and use it. The silkscreen is the printed lettering and outlines on the board’s surface; it carries no electricity and exists purely to label things. Most of it is already there, since every footprint brought its reference designator (<code>R1</code>, <code>U1</code>, and so on) across from the schematic. What I add by hand is the board’s own name and version, so that a year from now I can pull a board from a drawer and know exactly what it is. You’re done when the board carries its name and version on the silkscreen. Adding silkscreen touches no copper, so it cannot create an electrical fault, but it is a good reflex to run the DRC once more after any change.</p>
 <h3 id="sec:c5-lay-step8">Step 8: Generate the Gerbers</h3>
-<p>The last step produces the files a factory needs. Before exporting, it is worth opening the 3D Viewer for a free sanity check: a part facing the wrong way or a connector hanging off the edge is far cheaper to spot here than on a real board. Then plot the Gerber files (one plain-text file per layer) and generate the drill file (which lists every hole and its size). You’re done when your output folder holds one Gerber per layer you need (the copper layers, <code>Edge.Cuts</code>, the soldermask, and the silkscreen) plus the drill file.</p>
+<p>The last step produces the files a factory needs. Before exporting, it is worth opening the 3D Viewer for a free sanity check: a part facing the wrong way or a connector hanging off the edge is far cheaper to spot here than on a real board. Then plot the Gerber files (one plain-text file per layer) and generate the drill file (which lists every hole and its size). You’re done when your output folder holds one Gerber per layer you need (the copper layers, <code>Edge.Cuts</code>, the solder mask, and the silkscreen) plus the drill file.</p>
 <h2 id="sec:c5-quick-reference">Quick reference: both workflows</h2>
 <p>That is the entire spine of Volume 1, and of every project after it. What follows is the same two workflows with the explanations stripped out, each step reduced to a few words. It is a reference to scan while you work, for the moment when you are halfway through a layout and cannot recall what comes next. There is nothing to copy out or write up; you only need to know where this page is, so you can turn back to it whenever a project stalls.</p>
 <p><strong>The schematic workflow: what connects to what.</strong></p>

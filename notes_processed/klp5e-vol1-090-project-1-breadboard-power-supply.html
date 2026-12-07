@@ -316,15 +316,15 @@
 <p>You might wonder why a power supply has no regulator chip in it, the way many do. The answer is that USB already hands us a clean, regulated 5 volts, which is exactly the voltage a breadboard full of 5-volt parts wants. So this board’s job is not to make 5 volts but to deliver it. To bring that voltage in safely, switch it, protect it, show that it is live, and present it where jumper wires can reach. That makes this a genuinely useful first project, and a gentle step up from the blinker rather than a leap.</p>
 <p>The circuit is built from a handful of parts:</p>
 <ul>
-<li><p>a <strong>USB Type-C receptacle</strong> (<code>J1</code>), where the USB cable plugs in;</p></li>
-<li><p>two <strong>5.1 kΩ resistors</strong> (<code>R1</code>, <code>R2</code>), the small but essential pair that tells a USB-C source to switch its 5 volts on (more on these in a moment);</p></li>
-<li><p>a <strong>slide switch</strong> (<code>SW1</code>) to turn the output on and off;</p></li>
-<li><p>a <strong>resettable fuse</strong> (<code>F1</code>) that trips if the breadboard draws too much, then heals itself once you clear the fault;</p></li>
-<li><p>two <strong>capacitors</strong> (<code>C1</code>, <code>C2</code>) that steady the supply;</p></li>
-<li><p>an <strong>LED</strong> (<code>D1</code>) and its <strong>resistor</strong> (<code>R3</code>) as a power-on indicator;</p></li>
-<li><p>a <strong>2-pin header</strong> (<code>J2</code>) that feeds the breadboard’s power rail. </p>
-<h2 id="sec:c8-how">How the board works</h2></li>
+<li>a <strong>USB Type-C receptacle</strong> (<code>J1</code>), where the USB cable plugs in;</li>
+<li>two <strong>5.1 kΩ resistors</strong> (<code>R1</code>, <code>R2</code>), the small but essential pair that tells a USB-C source to switch its 5 volts on (more on these in a moment);</li>
+<li>a <strong>slide switch</strong> (<code>SW1</code>) to turn the output on and off;</li>
+<li>a <strong>resettable fuse</strong> (<code>F1</code>) that trips if the breadboard draws too much, then heals itself once you clear the fault;</li>
+<li>two <strong>capacitors</strong> (<code>C1</code>, <code>C2</code>) that steady the supply;</li>
+<li>an <strong>LED</strong> (<code>D1</code>) and its <strong>resistor</strong> (<code>R3</code>) as a power-on indicator;</li>
+<li>a <strong>2-pin header</strong> (<code>J2</code>) that feeds the breadboard’s power rail. </li>
 </ul>
+<h2 id="sec:c8-how">How the board works</h2>
 <p>Before you draw it, it is worth a few minutes to understand what each part is for, because a board you understand is a board you can fix. The whole design has one job, as I explained in the introduction. This board does not make 5 volts, it delivers them. So the clearest way to read it is to follow the power from where it enters to where it leaves, along the same spine you will wire as the schematic (Figure 8.2).</p>
 <p>The path is short. Five volts arrives on the receptacle’s <code>VBUS</code> pin once the USB-C source agrees to provide it. From there it passes through the fuse <code>F1</code>, which breaks it for you if something goes wrong, and then through the slide switch <code>SW1</code>, which simply lets you break the path by hand. Past the switch it becomes the <code>+5V</code> rail, and everything that draws power hangs off that rail: the output header <code>J2</code> that feeds your breadboard, the indicator LED through its resistor, and the two capacitors. Ground is the return road for all of it, running from every part back to the connector’s ground pins. The two resistors on the <code>CC1</code> and <code>CC2</code> pins are the one part that does not sit on this path; they are how the board asks the source to turn the 5 volts on in the first place. I will explain more the role of these two resistors shortly.</p>
 <p>The fuse, <code>F1</code> is ‘resettable,’ also sold as a ‘polyfuse’ or a ‘PTC.’ The letters stand for ‘Positive Temperature Coefficient,’ which is just a careful way of saying its resistance climbs as it heats up. In normal use it is barely warm and offers very little resistance, just a few tenths of an ohm the current hardly notices. But if a stray wire on your breadboard shorts the rail to ground, the sudden rush of current heats the polymer body fast, its resistance leaps by thousands of times, and the current collapses to a harmless trickle within a fraction of a second. Clear the short and it cools, its resistance falls, and the fuse heals itself, ready for next time. That is the device it is protecting the USB port on your laptop or charger, which would far rather see this part trip than feed a dead short.</p>
@@ -352,7 +352,7 @@
 <p>Figure 8.3: All ten symbols placed on the sheet, each still wearing the question-mark designator (<code>R?</code>, <code>C?</code>, <code>J?</code>) it arrives with.</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/ch08-psu-schematic-2-fig8-4-components-annotated_v10.png" /></p>
-<p>Figure 8.4: The same symbols after annotation — every designator now a real number (<code>R1</code>, <code>C1</code>, <code>J1</code>), with no question marks left.</p>
+<p>Figure 8.4: The same symbols after annotation. Every designator is now a real number (<code>R1</code>, <code>C1</code>, <code>J1</code>), with no question marks left.</p>
 <p>Before you wire anything, let me explain the pair of resistors I mentioned earlier, because they are the one part of this circuit that is not obvious. A USB-C source, a laptop port or a charger, does not simply push 5 volts down the cable to whatever plugs in. It waits to be asked. The asking happens through two pins on the connector called <code>CC1</code> and <code>CC2</code>, and a device that wants power asks by tying each of those pins to ground through a 5.1 kΩ resistor (Figure 8.5). Those resistors, <code>R1</code> and <code>R2</code>, are how your board requests the 5 V from the port. If you leave them out, then a proper USB-C charger will not provide any power.</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/ch08-psu-schematic-3-fig8-5-components-J1-group_v10.png" style="width:45.0%" /></p>
@@ -373,7 +373,7 @@
 <p>The remaining parts, the receptacle <code>J1</code>, the slide switch <code>SW1</code>, the LED <code>D1</code>, and the output header <code>J2</code>, have no value to set in this sense; their designator and chosen footprint say all the board needs to know. With the resistors, capacitors, and fuse valued, every part on the sheet now declares exactly what it is. If you would rather set them all in one place, the Symbol Fields Table from the “Tools” menu lays every part’s value out in a grid (Figure 8.7), which also makes it easy to spot one you missed. Either way, the finished drawing now reads as a precise shopping list (Figure 8.8).</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/ch08-psu-schematic-5-fig8-7-set-values-symbols-table_v10.png" /></p>
-<p>Figure 8.7: The Symbol Fields Table (from the “Tools” menu) lists every part’s value in one grid — a quick way to set them all at once and confirm none was left generic.</p>
+<p>Figure 8.7: The Symbol Fields Table (from the “Tools” menu) lists every part’s value in one grid. It is a quick way to set them all at once and confirm none was left generic.</p>
 
 <p><img src="/assets/klp5e-vol1/ch08/ch08-psu-schematic-6-fig8-8-wiring-with-values-no-flags_v10.png" /></p>
 <p>Figure 8.8: The finished schematic with every value set. The wiring is identical to Figure 8.6, but each part now declares what it is.</p>

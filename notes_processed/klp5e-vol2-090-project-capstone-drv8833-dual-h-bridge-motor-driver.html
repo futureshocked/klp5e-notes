@@ -297,11 +297,11 @@
 <details class="note-toc" open>
   <summary>In this chapter:</summary>
   <ul>
-    <li><a class="note-jump" data-jump="sec:c08-learn" role="link" tabindex="0">What This Project Teaches You</a>
+    <li><a class="note-jump" data-jump="sec:c08-learn" role="link" tabindex="0">What this project teaches you</a>
     </li>
     <li><a class="note-jump" data-jump="sec:c08-scope" role="link" tabindex="0">The board we’re building</a>
     </li>
-    <li><a class="note-jump" data-jump="sec:c08-custom-parts" role="link" tabindex="0">The Custom Parts You Already Authored</a>
+    <li><a class="note-jump" data-jump="sec:c08-custom-parts" role="link" tabindex="0">The custom parts you already authored</a>
     </li>
   </ul>
 </details>
@@ -321,7 +321,7 @@
 
 <p><img src="/assets/klp5e-vol2/ch08/ch08_pcb-sketch-4motor_v10.png" style="width:85.0%" /></p>
 <p>Figure 8.3: This illustration shows the expansion of board, which is Chapter 9’s subject. The same driver stage is copied, with one shared supply feeding both chips, one bulk capacitor, one fault line and one control header grown to carry eight direction inputs.</p>
-<h2 id="sec:c08-learn">What This Project Teaches You</h2>
+<h2 id="sec:c08-learn">What this project teaches you</h2>
 <p>A capstone is mostly a recital. Most of what follows is you performing skills you already have, and the stages reward those skills rather than teach new ones. Four things on this board are genuinely new, and I will come back to all four at the end of the chapter, once you have done the work:</p>
 <ol type="1">
 <li><strong>A part you drew yourself, carrying real current.</strong> Chapters 1 and 2 authored the symbol and the footprint as drawings. Here your own footprint has to work as a thermal and electrical path.</li>
@@ -333,8 +333,8 @@
 <h2 id="sec:c08-scope">The board we’re building</h2>
 <p>The core capstone is a two-layer board that drives two DC motors from a single DRV8833. The part is the ‘DRV8833PWP’, a 16-pin HTSSOP with an exposed thermal pad (I explained why I chose this package, and not the QFN, back in Chapter 2 when we authored its footprint). Around the chip sits everything the datasheet recommends. The motor supply, called ‘VM’, comes in through a bulk capacitor and a P-channel MOSFET<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> that protects the board if the supply is connected backwards. Each of the chip’s three supply pins gets its own local bypass capacitor<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a>. A pull-up resistor on the nFAULT line lets the board report a problem, a control header brings out the four logic inputs and the sleep pin, and two sets of screw terminals carry the motor outputs. Add a pair of current-sense resistors<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a>, which we will use later to make use of the design variants feature, and a small indicator LED so that you can see at a glance whether the board has power. Sixteen components in all, on a single schematic sheet.</p>
 <p>I chose this board because it is a small yet practical design that gives you the opportunity to practise all the new topics presented in this volume of the book. It needs a custom part, because I would not trust a library footprint I had not drawn myself for a package with a thermal pad, and it needs real net classes, because the motor and supply nets have to carry wide copper while the logic nets are fine on default tracks. It also wants a thoughtfully poured and thermally-relieved ground, a real bill of materials with supplier part numbers, and a manufacturing check, because the thermal pad makes the solder-paste question unavoidable. A simpler board would let you skip at least one of those. This one does not.</p>
-<h2 id="sec:c08-custom-parts">The Custom Parts You Already Authored</h2>
-<p>You will not find this exact part sitting ready in a library you already trust, and that is why it belongs in Volume 2. Two custom parts carry this board, and you drew both earlier in the volume:</p>
+<h2 id="sec:c08-custom-parts">The custom parts you already authored</h2>
+<p>You will not find this exact part sitting ready in a library you already trust, and that is why it belongs in Volume 2. Two custom parts carry this board, both of which you drew earlier in the volume:</p>
 <ul>
 <li>The <strong>DRV8833 schematic symbol</strong>, <code>DRV8833_PD</code>, which you authored in Chapter 1. You laid it out from the datasheet pinout, gave it the fields the rest of the workflow depends on, and pointed its “Footprint” field at the land pattern you drew in the chapter that followed, so the part carries through to the board as one thing.</li>
 <li>The <strong>HTSSOP footprint with its exposed thermal pad</strong>, <code>HTSSOP-16-1EP_DRV8833_PD</code>, which you authored in Chapter 2. You built it layer by layer from the package drawing, gave the exposed pad copper on both sides of the board and its own solder mask window, laid a field of twelve thermal vias under it on a pad stack that differs front to back, and split the paste opening in two so the pad does not flood at reflow<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a>.</li>

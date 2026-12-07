@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>What a PCB is and how it&#x27;s made — KiCad Like a Pro, 5th Edition — Volume 1</title>
+<title>What a PCB Is and How It&#x27;s Made — KiCad Like a Pro, 5th Edition — Volume 1</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -291,7 +291,7 @@
 <body>
 <div class="lightbox-wrapper" data-lightbox-wrapper>
 <p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 1</p>
-<h1 class="note-title">What a PCB is and how it&#x27;s made</h1>
+<h1 class="note-title">What a PCB Is and How It&#x27;s Made</h1>
 
 <p>Before you touch a single tool, it helps to know exactly what you are setting out to build. In this chapter, I’ll show you what a printed circuit board really is. You will learn what a PCB what it’s made of, what each part does, and the names we use for those parts. Then we’ll follow a design from an idea on your screen all the way to a finished board in your hand, install KiCad 10 on your computer, and take a quick look around the KiCad workspace so the rest of the book feels familiar. This is the most “reading” you’ll do for a while; from the next chapter on, you’ll be doing.</p>
 <details class="note-toc" open>
@@ -314,7 +314,7 @@
         <li><a class="note-jump" data-jump="sec:c1-vias" role="link" tabindex="0">Vias</a></li>
       </ul>
       <ul class="note-toc-sub">
-        <li><a class="note-jump" data-jump="sec:c1-soldermask" role="link" tabindex="0">Soldermask</a></li>
+        <li><a class="note-jump" data-jump="sec:c1-soldermask" role="link" tabindex="0">Solder mask</a></li>
       </ul>
       <ul class="note-toc-sub">
         <li><a class="note-jump" data-jump="sec:c1-silkscreen" role="link" tabindex="0">Silkscreen</a></li>
@@ -326,7 +326,7 @@
         <li><a class="note-jump" data-jump="sec:c1-thermal-relief" role="link" tabindex="0">Mounting holes, copper pours, and thermal relief</a></li>
       </ul>
     </li>
-    <li><a class="note-jump" data-jump="sec:c1-pipeline" role="link" tabindex="0">The Design → Fabrication → Assembly Pipeline</a>
+    <li><a class="note-jump" data-jump="sec:c1-pipeline" role="link" tabindex="0">The design → fabrication → assembly pipeline</a>
       <ul class="note-toc-sub">
         <li><a class="note-jump" data-jump="sec:c1-design" role="link" tabindex="0">Design: what you do in KiCad</a></li>
       </ul>
@@ -339,7 +339,7 @@
     </li>
     <li><a class="note-jump" data-jump="sec:c1-install" role="link" tabindex="0">Installing KiCad</a>
     </li>
-    <li><a class="note-jump" data-jump="sec:c1-apps" role="link" tabindex="0">The Project Manager and the Apps</a>
+    <li><a class="note-jump" data-jump="sec:c1-apps" role="link" tabindex="0">The Project Manager and the apps</a>
     </li>
   </ul>
 </details>
@@ -356,14 +356,14 @@
 <ul>
 <li>the ‘substrate’, the rigid insulating core;</li>
 <li>the ‘copper’, the conductive wiring, bonded to the substrate;</li>
-<li>the ‘soldermask’, a thin protective coating over the copper;</li>
+<li>the ‘solder mask’, a thin protective coating over the copper;</li>
 <li>the ‘silkscreen’, printed text and graphics on the very outside.</li>
 </ul>
 <p>A simple board like the one you will design later in this book, has copper on just two faces, a ‘top’ layer and a ‘bottom’ layer, so we call it a ‘two-layer board.’ The coating and the lettering repeat on both faces too, so the stack is a mirror image of itself about the core. More complex boards bury extra copper layers inside the sandwich; four, six, and more are common, and we’ll get to those in later volumes. For now, two layers is all we need.</p>
 
 
 <p><img src="/assets/klp5e-vol1/ch01/ch01_layer-sandwich_v10.png" /></p>
-<p>Figure 1.2: A two-layer PCB in cross-section. Copper sits on both faces of the insulating substrate, the soldermask covers the copper and opens over the pads, and the silkscreen prints on top of that. The copper, soldermask and silkscreen are all drawn far thicker than life so you can see them; on a real board the core is most of the 1.6 mm.</p>
+<p>Figure 1.2: A two-layer PCB in cross-section. Copper sits on both faces of the insulating substrate, the solder mask covers the copper and opens over the pads, and the silkscreen prints on top of that. The copper, solder mask and silkscreen are all drawn far thicker than life so you can see them; on a real board the core is most of the 1.6 mm.</p>
 <h3 id="sec:c1-substrate">The substrate</h3>
 <p>The substrate is the board you can hold. By far the most common material is a fiberglass-and-epoxy laminate the industry calls ‘FR-4,’ and it’s what your first boards will almost certainly be made of. It’s cheap, strong, and a good electrical insulator. The standard thickness is 1.6 mm (about the thickness of two stacked credit cards), but manufacturers will happily make boards from roughly 0.4 mm up to 2.0 mm if you ever need thinner or thicker stock.</p>
 <p>FR-4 is not the only option. Boards meant to bend are built on a thin, flexible plastic film instead (‘flex’ PCBs). Boards that have to shed a lot of heat, such as high-power LED lighting, are sometimes built on an aluminium or copper core. And boards for very high-frequency radio work use specialised materials such as PTFE-based laminates. You don’t need any of these to get started, and we’ll only reach for them much later in the series, but it’s worth knowing FR-4 is a choice, not the only possibility.</p>
@@ -384,11 +384,11 @@
 <p>How does a drilled hole end up conducting? Right after the holes are drilled, the factory plates their inside walls with a thin layer of copper, building a continuous metal ‘barrel’ that joins the top copper to the bottom copper. That barrel gets the same surface finish as the pads, which is why, when you peer into a finished through-hole, you see a bright, solderable sleeve rather than bare brown fibreglass (Figure 1.6). It is this plating, not the component’s lead, that carries current from one side of the board to the other.</p>
 
 <p><img src="/assets/klp5e-vol1/ch01/0012-what-is-a-pcb_08_v8.jpg" /></p>
-<p>Figure 1.6: Inside each through-hole, a plated copper barrel — here finished bright with solder — joins the top and bottom copper.</p>
+<p>Figure 1.6: Inside each through-hole, a plated copper barrel (here finished bright with solder) joins the top and bottom copper.</p>
 <p>A surface-mount part (‘SMD,’ for surface-mount device) has no leads to poke through the board. Instead it sits flat on the surface and solders directly onto flat pads (Figure 1.7), using just enough solder to bridge the part’s connector to the pad beneath it (Figure 1.8). Surface-mount parts are smaller and are what most modern electronics use. Beginners often start with through-hole parts because they’re a little more forgiving to solder by hand, and that’s a perfectly good place to begin. But don’t let the small size scare you off: with a little practice, surface-mount parts are every bit as manageable, and you can also have a fab house assemble them for you (more on that shortly).</p>
 
 <p><img src="/assets/klp5e-vol1/ch01/0012-what-is-a-pcb_05_v8.jpg" /></p>
-<p>Figure 1.7: Bare surface-mount pads — flat exposed copper — with tracks and vias around them, before any component is soldered on.</p>
+<p>Figure 1.7: Bare surface-mount pads (flat exposed copper) with tracks and vias around them, before any component is soldered on.</p>
 
 <p><img src="/assets/klp5e-vol1/ch01/0012-what-is-a-pcb_03_v8.png" /></p>
 <p>Figure 1.8: A surface-mount component solders flat onto pads on the board’s surface.</p>
@@ -397,12 +397,12 @@
 
 <p><img src="/assets/klp5e-vol1/ch01/ch01-vias.png" /></p>
 <p>Figure 1.9: Vias are small plated holes that carry a track from one layer to another. </p>
-<h3 id="sec:c1-soldermask">Soldermask</h3>
-<p>That coloured coating over most of the board is the ‘soldermask’. On our example board it happens to be green, but soldermask comes in a whole menu of colours these days. Green is the classic, but red, blue, black, white, yellow, and purple are all standard options from most manufacturers at no real extra cost. The colour is up to you; the job it does is the same regardless.</p>
-<p>The soldermask does two important things. First, it seals the copper away from the air. Bare copper slowly oxidises, and oxidised copper conducts poorly, so the mask keeps your tracks healthy over time. Second, it makes the board far easier to solder. The mask coats everything except the pads, and because solder won’t stick to the mask, it stays where you want it, on the pads, instead of wandering between them. That matters because pads can sit very close together, and the tip of a soldering iron is often as wide as a pad or wider. Without soldermask it’s easy to accidentally join two neighbouring pads with a blob of solder, a defect called a ‘solder bridge’ (Figure 1.10). The mask doesn’t make bridges impossible, but it makes them much less likely.</p>
+<h3 id="sec:c1-soldermask">Solder mask</h3>
+<p>That coloured coating over most of the board is the ‘solder mask’. On our example board it happens to be green, but solder mask comes in a whole menu of colours these days. Green is the classic, but red, blue, black, white, yellow, and purple are all standard options from most manufacturers at no real extra cost. The colour is up to you; the job it does is the same regardless.</p>
+<p>The solder mask does two important things. First, it seals the copper away from the air. Bare copper slowly oxidises, and oxidised copper conducts poorly, so the mask keeps your tracks healthy over time. Second, it makes the board far easier to solder. The mask coats everything except the pads, and because solder won’t stick to the mask, it stays where you want it, on the pads, instead of wandering between them. That matters because pads can sit very close together, and the tip of a soldering iron is often as wide as a pad or wider. Without solder mask it’s easy to accidentally join two neighbouring pads with a blob of solder, a defect called a ‘solder bridge’ (Figure 1.10). The mask doesn’t make bridges impossible, but it makes them much less likely.</p>
 
 <p><img src="/assets/klp5e-vol1/ch01/0012-what-is-a-pcb_06_v8.png" /></p>
-<p>Figure 1.10: A solder bridge, a defect that soldermask helps prevent. </p>
+<p>Figure 1.10: A solder bridge, a defect that solder mask helps prevent. </p>
 <h3 id="sec:c1-silkscreen">Silkscreen</h3>
 <p>The text and line art printed on the outside of the board is the ‘silkscreen,’ usually in white ink (Figure 1.11). The silkscreen carries no electricity; it’s there purely for the humans who build and use the board. We use it to outline where each component goes, to label pins and connectors, to print the board’s name and version number, and to add logos or other markings. It’s a good habit to give every board a name and a version on the silkscreen, so that a year later you can tell at a glance which board you’re holding. Silkscreen can go on the top, the bottom, or both.</p>
 
@@ -417,7 +417,7 @@
 <p><img src="/assets/klp5e-vol1/ch01/0012-what-is-a-pcb_09_v8.png" /></p>
 <p>Figure 1.12: A thermal relief connects a pad to a surrounding copper pour through narrow spokes.</p>
 <p>That’s a complete tour of the board in your hand. Here’s the encouraging part: getting a board like this made is no longer the expensive, industrial affair it once was. Manufacturers will produce a handful of small two-layer boards for you for only a few dollars, in your choice of colour and finish, and ship them within a week or two, some far faster. Designing the board is now the interesting part, and that’s exactly what KiCad is for. So how does the design on your screen become the board on your bench? That’s the pipeline we’ll look at next.</p>
-<h2 id="sec:c1-pipeline">The Design → Fabrication → Assembly Pipeline</h2>
+<h2 id="sec:c1-pipeline">The design → fabrication → assembly pipeline</h2>
 <p>Turning an idea into a working board happens in three stages. Typically, different people and tools own each one. You, the designer, designs the board, a factory fabricates it, and then someone, maybe you, again, or maybe a machine, assembles the components onto it.</p>
 <h3 id="sec:c1-design">Design: what you do in KiCad</h3>
 <p>Design is the part this book is about, and it’s the part KiCad handles. Designing a PCB means creating the plans for a board; it is not the same as manufacturing one. As the designer, you decide what the circuit is, what it’s built from, and how everything is laid out physically. It’s a procedural, iterative craft with a real element of personal style; over time, your boards will start to look recognisably yours. You don’t need to be a manufacturing expert, but you do need a rough sense of what a factory can and can’t do, so your design stays buildable.</p>
@@ -428,7 +428,7 @@
 </ol>
 <p>The same schematic can become many different layouts, which is why we separate the two. KiCad also checks your work at each step, an ‘Electrical Rules Check’ on the schematic and a ‘Design Rules Check’ on the layout, to catch mistakes early, while they’re cheap to fix.</p>
 <h3 id="sec:c1-fabrication">Fabrication: handing off to the factory</h3>
-<p>When the layout is finished, you export it in the format a manufacturer understands. The industry standard is a set of files called ‘Gerber’<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> files. These are plain text files, one per layer of your board, describing exactly where the copper, soldermask, silkscreen, and holes go. Because these files are text, you can even keep them under version control, which we’ll do in a later volume.</p>
+<p>When the layout is finished, you export it in the format a manufacturer understands. The industry standard is a set of files called ‘Gerber’<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> files. These are plain text files, one per layer of your board, describing exactly where the copper, solder mask, silkscreen, and holes go. Because these files are text, you can even keep them under version control, which we’ll do in a later volume.</p>
 <p>You upload those files to a PCB manufacturer (a ‘fab house’) and a couple of weeks later a stack of finished boards arrives. This is where modern hobby electronics has changed the most. Services such as OSH Park and NextPCB will make small two-layer boards for only a few dollars, in your choice of colour and surface finish, with quick turnaround. It is possible to etch boards yourself at home with chemicals, but it’s messy, smelly, and mildly hazardous, and the results rarely match a factory’s. For the price, I don’t bother, and I don’t recommend you do either when you’re starting out. I’ve done this once and immediately decided to never do it again.</p>
 <h3 id="sec:c1-assembly">Assembly: putting the parts on</h3>
 <p>A bare board from the fab is just the board with no components on it. ‘Assembly’ is the step that solders the actual components onto it. For a simple through-hole board you can do this yourself with a soldering iron in an afternoon. For surface-mount boards, you can still hand-solder with a little practice, or you can have the fab house assemble the board for you: many now offer an assembly service where they source the parts, place them by machine, and ship a finished, populated board. Either way, assembly is a separate stage from both design and fabrication, and the boundary matters, because it’s where your job as the designer ends and the factory’s begins.</p>
@@ -443,7 +443,7 @@
 </ul>
 <p>You’ll notice each platform also offers a ‘nightly’ build. Nightly builds contain the very latest, in-progress code and are labelled “unstable” for good reason: they can behave oddly and occasionally crash. They’re fun to explore, but don’t do work you care about in one. For everything in this book, install the stable release.</p>
 <p>The download is the whole KiCad suite: every application, the documentation, and the standard libraries of symbols, footprints, and templates, even a few demo projects. Once it’s installed, start KiCad to confirm it’s up and running. The window that greets you is the project manager, and that’s exactly where we’re headed next.</p>
-<h2 id="sec:c1-apps">The Project Manager and the Apps</h2>
+<h2 id="sec:c1-apps">The Project Manager and the apps</h2>
 <p>KiCad is not a single program. It’s a suite of applications that work together, and the window you see first (the ‘project manager’) is the hub that launches them and keeps your project’s files in one place (Figure 1.13). You don’t need to learn every corner of it today; I just want the workspace to feel familiar before you start using it in earnest in the next chapter.</p>
 
 <p><img src="/assets/klp5e-vol1/ch01/ch01-kicad-10-main-window.png" /></p>
