@@ -1,0 +1,1936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project: MCU Datalogger, Schematic — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Project: MCU Datalogger, Schematic</h1>
+
+<p>The projects you encountered in Volume 2 were relatively simple boards that I designed specifically for teaching KiCad features. Each one began as an empty sheet and grew only as large as its lesson needed. The datalogger in this chapter is different. It’s Antmicro’s Environment Sensor, a board that a company designed to be built and used, not to teach. It’s large enough to help explain the concept of multi-sheet design, without it being so large that work becomes tedious. This board comes as a single flat schematic sheet with 109 symbols, drawn by an Antmicro engineer, with parts chosen for the market of 2022 and 2023. </p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c03-what-project-teaches" role="link" tabindex="0">What you’ll learn in this project</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-board-were-building" role="link" tabindex="0">The board we’re building</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-sourcing-parts" role="link" tabindex="0">Sourcing the parts, and replacing the ones you cannot buy</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-planning-power" role="link" tabindex="0">Planning the power before you draw</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-planning-hierarchy" role="link" tabindex="0">Planning the hierarchy</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-sheet-by-sheet" role="link" tabindex="0">Sheet by sheet</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c03-sheet-usb-power" role="link" tabindex="0">The usb_power sheet</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c03-sheet-usb-uart" role="link" tabindex="0">The usb_uart sheet</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c03-sheet-mcu" role="link" tabindex="0">The mcu sheet</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c03-sheet-storage-i2c" role="link" tabindex="0">The storage_backup and i2c_expansion sheets</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c03-sheet-sensor-island" role="link" tabindex="0">The sensor_island sheet</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-annotate-associate-erc" role="link" tabindex="0">Annotate, associate, and ERC across the hierarchy</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c03-first-commits" role="link" tabindex="0">The first commits</a>
+    </li>
+  </ul>
+</details>
+
+<p>You won’t copy it from the reference. Instead, you’ll redraw it in KiCad as a hierarchy, with parts you can buy today and with symbols and footprints from KiCad’s standard library wherever it has them. You’ll keep Antmicro’s files open as the reference, but you won’t copy any of their sheets, symbols or footprints. I’ve chosen this way of working because it’s how a lot of design work starts in practice. Someone hands you a board that works, and before you change anything you need to understand it, judge it and bring it up to date. This way, you’ll learn to plan a hierarchy for a design whose sheet boundaries nobody has drawn yet, and to re-source a board whose parts have aged.</p>
+<p>The work in this chapter ends when every part has its footprint and its order codes, the ERC is clear, and the whole project is committed under Git. The order codes are three fields that say exactly which part to buy and where to buy it. They name the manufacturer, the manufacturer’s part number and the distributor you’ll order the part from. We will work on the layout in Chapter 6, Project: MCU Datalogger, Layout Two Ways, starting with the two-layer layout.</p>
+<p>You’ll need two things from the previous chapters. The first is the sheets, sheet pins and labels from Chapter 1, Hierarchical and Multi-Sheet Schematics, in its section on sheets, sheet pins, and the hierarchy. The second is the habit of one commit per decision, from Chapter 2, Version Control with Git, in its section on commits that tell a story. You’ll put the datalogger under Git with its first sheet. Let’s start with what this project adds to what you already know.</p>
+
+<h2 id="sec:c03-what-project-teaches">What you’ll learn in this project</h2>
+<p>In Volume 2 you learned a method for a project on one sheet. You planned the power before you drew, drew the schematic, annotated it, associated the footprints and checked the result with the ERC. Volume 2’s Chapter 7, Project (Warm-up): 4×8×8 LED Matrix Array, set out the first step in its section “Planning the power before you draw”. That method still holds for the datalogger. However, to redraw a board of this size that someone else designed, you need four skills that Volume 2’s boards didn’t need.</p>
+<ol type="1">
+<li><strong>Reading and judging an inherited design.</strong> Before you draw a single part, you’ll read the original and decide which of its features are design choices, which are options, and which are questionable.</li>
+<li><strong>Re-sourcing.</strong> Some parts that were current when the board was designed are now obsolete or out of stock. You’ll need to find a replacement for each one and prove from datasheets that it fits.</li>
+<li><strong>Planning a hierarchy.</strong> In Chapter 1 the sheet boundaries came with the design. Here you choose them yourself, from the board’s functions, before you place any part.</li>
+<li><strong>ERC across sheets.</strong> With seven sheets, a mistake can sit at the boundary between two of them, where neither sheet shows it on its own. You’ll find one that I secretly planted.</li>
+</ol>
+<p>You’ll build the datalogger in seven stages. Each stage is a folder in this volume’s projects repository, <code>KLP-5e-Vol3-Projects</code>, under <code>datalogger/stages/</code>, and holds the project as it stands at the end of one step of this chapter.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage folder</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>01-hierarchy-plan/</code></td>
+<td>The root sheet with its six sheet symbols, every sheet pin and the wiring between them. Each child sheet holds only its hierarchical labels</td>
+</tr>
+<tr>
+<td><code>02-usb-power/</code></td>
+<td><code>usb_power</code> drawn: the USB-C input, its protection and the regulator</td>
+</tr>
+<tr>
+<td><code>03-usb-uart/</code></td>
+<td><code>usb_uart</code> drawn: the USB-to-serial bridge</td>
+</tr>
+<tr>
+<td><code>04-mcu/</code></td>
+<td><code>mcu</code> drawn: the microcontroller with its clocks, decoupling and debug connections</td>
+</tr>
+<tr>
+<td><code>05-storage-and-bus/</code></td>
+<td><code>storage_backup</code> and <code>i2c_expansion</code> drawn: the memory, the coin cell and the main board’s I2C connector</td>
+</tr>
+<tr>
+<td><code>06-sensor-island/</code></td>
+<td><code>sensor_island</code> drawn: the two sensors on the island that breaks off</td>
+</tr>
+<tr>
+<td><code>07-schematic-complete/</code></td>
+<td>Every footprint, order field and DNP setting in place, and a clean ERC</td>
+</tr>
+</tbody>
+</table>
+<p>The stages are there for checking your work. If you download stage 07 and read it, you’ll have the finished schematic without any of the decisions that produced it, and those decisions are what this chapter is about. Draw each sheet yourself, then open the matching stage and compare the two.</p>
+<p>One of the steps in this chapter leads you into a mistake on purpose. You’ll make it by following my instructions, and the stage folder for that step holds it too. I won’t reveal the step, or the mistake, until the ERC finds it. You’ll find it with the ERC across the whole hierarchy and not by reading the sheets, which is how you’ll typically find this kind of mistake on your own boards. Chapter 1 described the errors a broken hierarchy produces, in its section on ERC across a hierarchy.</p>
+<p>The chapter ends at a finished schematic. We will not order parts or boards. When you’re ready to build it, you’ll order Rev A of the datalogger from NextPCB with the parts already fitted, because several of its parts are too small to solder by hand with an iron. One sensor is an LGA package, with its pads under the body and no leads to reach, the other sensor is 1.5 mm across, and the passives are 0402. Parts like these are soldered with solder paste and reflow heat. An assembly service does that for you, or, if you built Volume 2’s board with a stencil and an oven, you can do it the same way yourself. Between the schematic and the order comes the layout, and Chapter 6 lays the board out twice, on two layers and on four, from the schematic you finish in this chapter.</p>
+<h2 id="sec:c03-board-were-building">The board we’re building</h2>
+<p>The board is Antmicro’s Environment Sensor. An STM32G474 microcontroller reads temperature, humidity and pressure from two sensors and logs the readings to 1 Mbit of FRAM (ferroelectric RAM, a memory that keeps its contents without power). One USB-C connector powers the board and carries its data, through an FT232R USB-to-serial bridge. The two sensors sit on a small island in one corner of the board, which you can break off and reconnect by a cable. Overall, the board measures 50.0 by 26.5 mm. Antmicro publishes the design on GitHub, and the schematic is one flat sheet. </p>
+<p>This chapter explains the circuit only as far as you need it to redraw the schematic. If you’d like to know how the board works, block by block, read <code>HOW_IT_WORKS.md</code> in the <code>datalogger/</code> folder of this volume’s projects repository, <code>KLP-5e-Vol3-Projects</code>.</p>
+<p>Let’s start by getting a copy of the original that you can read but won’t change. Clone the repository into a folder of its own, away from your own KiCad projects, and check out the commit this book was written against:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/antmicro/environment-sensor.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> environment-sensor</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout c8761240</span></code></pre></div>
+<p>Git reports that you’re in a ‘detached HEAD’ state, which means you’re looking at an old commit instead of the tip of a branch. That’s what you want here. Open <code>environment-sensor.kicad_pro</code> from this folder whenever you need to look something up, and close it without saving. These files are your reference for the whole chapter, and they stay as Antmicro committed them. The original sheet is A3 and crowded (Figure 3.1). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_original-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.1: Antmicro’s original schematic, all of it on one A3 sheet. At this size its labels can’t be read in print, so open the file in your clone to read it. The figure shows how the design is organised. The circuit is drawn in boxed areas, one for each function, and the connections between the areas are made by labels.</p>
+<p>Before you read the sheet in detail, it helps to know what the board is made of. The design divides into nine blocks, which I’ve lettered A to I. Every one of the 109 parts belongs to one block.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Block</th>
+<th>What it does</th>
+<th>Parts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A, USB-C input and protection</td>
+<td>The receptacle brings in 5 V and the USB data pair. Two resistors on the CC pins tell a USB-C source that a device is attached, and diodes protect the VBUS, CC and data lines</td>
+<td>J1, R1, R3, R4, D1 to D5, FB1, C2</td>
+</tr>
+<tr>
+<td>B, Power</td>
+<td>VBUS passes through a ferrite bead to become <code>+5V</code>, and a 300 mA linear regulator makes <code>+3V3</code> from it. LD1 shows that the board has power</td>
+<td>FB2, U2, C4, C7, C8, C10, LD1, R12, TP9, TP10</td>
+</tr>
+<tr>
+<td>C, USB-UART and JTAG bridge</td>
+<td>The FT232R converts USB to a serial port for the microcontroller. Its spare modem lines are wired to the microcontroller’s JTAG<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> pins, so that the same cable can also program it</td>
+<td>U1, C1, C3, C5, C6, R2, R5 to R11, R13 to R16</td>
+</tr>
+<tr>
+<td>D, MCU core</td>
+<td>The STM32G474 with its decoupling, an 8 MHz crystal, a 32.768 kHz crystal for its real-time clock, a filtered analogue supply, the reset and boot resistors, and a user LED</td>
+<td>U3, Y1, Y2, FB3, C9, C11, C12, C14 to C17, C19 to C24, R17 to R20, R24, R25, R29, R30, LD2, TP1 to TP6, TP8</td>
+</tr>
+<tr>
+<td>E, RTC backup</td>
+<td>A coin cell keeps the real-time clock running when USB is unplugged</td>
+<td>BAT1</td>
+</tr>
+<tr>
+<td>F, Storage</td>
+<td>The FRAM, with its address straps (resistors that set its I2C address) and a write-protect line</td>
+<td>U4, C18, R26, R31 to R34, TP7</td>
+</tr>
+<tr>
+<td>G, I2C bus</td>
+<td>The bus pull-ups, the resistors that choose which microcontroller pins drive the bus, and the connector that takes the bus to the island</td>
+<td>R21 to R23, R27, R28, R37, R38, J2, D6, D7, C13, TP11, TP12</td>
+</tr>
+<tr>
+<td>H, Sensor island</td>
+<td>The SHT45 (temperature and humidity) and the BME280 (pressure, temperature and humidity), their capacitors, an address strap, and the island’s own connector and protection</td>
+<td>U5, U6, C25 to C28, R35, R36, J3, D8, D9</td>
+</tr>
+<tr>
+<td>I, Mechanical</td>
+<td>Three mounting holes and two logos</td>
+<td>MP1 to MP3, N1, N2</td>
+</tr>
+</tbody>
+</table>
+<p>Figure 3.2 shows how the blocks connect. Power arrives at block A and reaches blocks C, D, F, G and H through block B. The coin cell of block E feeds only the microcontroller’s real-time clock. The microcontroller talks to the computer through block C and to the memory and the sensors over the I2C bus of block G. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_block-diagram_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.2: The datalogger’s nine blocks and the connections between them. The <code>+5V</code> and <code>+3V3</code> rails from block B are drawn as a single line, which reaches blocks C, D, F, G and H. Block E, the coin cell, takes nothing from the rails and feeds only the microcontroller’s real-time clock, through VBAT. The sensor island, block H, is drawn dashed because it breaks off the board, and the cable from J2 to J3 then carries the I2C bus and its power to it. Block I, the mounting holes and logos, connects to nothing.</p>
+<p>Thirteen of the parts are marked DNP (‘do not populate’). They’re in the schematic and they have footprints on the board, but they aren’t fitted when the board is built: R1, R11, R15, R16, R18, R21, R22, R23, R25, R30, R31, R33 and R35. A design carries parts it doesn’t fit because each one gives a builder an option. R15 and R16 cross the serial lines, in case they’re needed the other way round. The three resistors R21 to R23 connect the I2C bus to a different set of microcontroller pins. Fitting R31, R33 or R35 changes the address of the memory or a sensor, R30 changes the boot strap, and R11 connects one of the FT232R’s spare pins to the microcontroller. R1, R18 and R25 are 1 MΩ resistors that a builder can add if the shield or one of the crystals needs one. Your redraw keeps all thirteen, marked DNP, so that every option stays open on your board too. </p>
+<p>The design is published under the Apache License 2.0, so you’re free to redraw it, change it and publish your version. Your version is a ‘derivative work’ under that licence, and the licence obliges you to do the following:</p>
+<ol type="1">
+<li><strong>Ship the licence.</strong> Your repository carries a copy of Antmicro’s <code>LICENSE</code> file.</li>
+<li><strong>Keep the copyright notice.</strong> Antmicro’s notice, “Copyright (c) 2022-2025 Antmicro”, goes with your version, credited to them.</li>
+<li><strong>Say that you changed the files.</strong> A line in your README and in your title block is enough.</li>
+</ol>
+<p>The licence also gives you no right to use Antmicro’s trademarks, so Antmicro’s logo, N1, stays off your board. This book leaves the second logo, N2, the open-source hardware logo, off as well. You’ll credit Antmicro in text instead. The repository has no <code>NOTICE</code> file, so there’s no further text to carry. You’ll put each of these in place as you go, and the section on the first commits checks them as files. </p>
+<p>Let’s run KiCad’s ERC on the original. When I ran the ERC on it in KiCad 10.0.8, with every check set to report and none of Antmicro’s libraries installed, it reported 309 violations. That number looks alarming until you take a closer look.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Violations</th>
+<th>Count</th>
+<th>What they say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbol library issues (warnings)</td>
+<td>191</td>
+<td>The symbol’s library isn’t installed on this computer</td>
+</tr>
+<tr>
+<td>Footprint link issues (warnings)</td>
+<td>109</td>
+<td>The footprint’s library isn’t installed on this computer</td>
+</tr>
+<tr>
+<td>Same name on a local and a global label (warnings)</td>
+<td>6</td>
+<td>A signal name is used for both kinds of label</td>
+</tr>
+<tr>
+<td>Power pin not driven (errors)</td>
+<td>3</td>
+<td>“Input Power pin not driven by any Output Power pins”</td>
+</tr>
+</tbody>
+</table>
+<p>The first two rows, 300 of the 309 violations, say only that Antmicro’s libraries are missing from your computer. They tell you about your installation, not about the design. Only the last two rows are about the design itself. The three errors name J1’s VBUS pin once and U1’s VCCIO pin twice. You’ll see the same message on your own design when you draw the <code>mcu</code> sheet, and the next section explains why the VCCIO pair won’t appear with your symbol. </p>
+<p>Just because a board has shipped does not mean you should copy it line for line. Before you draw anything, read this original schematic in three places, each with a question in mind.</p>
+<ol type="1">
+<li><p><strong>The JTAG labels.</strong> The six JTAG signals, <code>SWDIO-JTMS</code>, <code>SWCLK-JTCK</code>, <code>JTRST</code>, <code>NRST</code>, <code>JTDI</code> and <code>JTDO</code>, each appear on the sheet as a local label and as a global label. These are the six warnings in the ERC table. A name used both ways leaves the person reading the sheet to work out which connection the designer meant. In your hierarchy, each of these signals crosses between sheets as one hierarchical label, and the question doesn’t arise. </p></li>
+<li><p><strong>The boot pin.</strong> U3’s pin 45 is PB8, which is also BOOT0, the pin that chooses where the microcontroller starts. On this board the same pin is the I2C clock, <code>I2C_1_SCL</code>, through R27, and R29 (100 kΩ) pulls it up, as the bus pull-up R37 does. With the option bytes<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> ST sets at the factory, a high BOOT0 at reset starts ST’s built-in bootloader instead of the program in flash.</p>
+<p>So unless the firmware changes those option bytes, a new microcontroller on this board starts the bootloader every time it’s reset with the bus idle, and the FT232R’s serial port can then load a program into it. TP8, a test point on this pin, is marked <code>BOOTSEL</code> on the silkscreen, so this looks like Antmicro’s intention. Your redraw will keep this circuit unchanged. </p></li>
+<li><p><strong>The LED labels.</strong> Look at LD1 in the original (Figure 3.3). Antmicro’s LED symbol names pin 1 <code>C</code>, for cathode, although the sheet hides the symbol’s pin names and numbers. Its footprint marks pad 1 as the cathode on the silkscreen. LD1’s pin 1 is on <code>+5V</code>, so as drawn the LED looks reversed. </p>
+<p>However, the part Antmicro specified, Kingbright’s KP-1608ZGC, numbers its pins the other way round. Its datasheet makes pin 1 the anode. So the connections are right for that part, and it’s the symbol’s pin names and the silkscreen mark that disagree with it. LD2 is drawn in the same way. You’ll meet this again in the next section, where the KP-1608ZGC has to be replaced by an LED that numbers its pins like Antmicro’s symbol does. </p></li>
+</ol>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_original-ld1_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.3: LD1 in Antmicro’s original, with its resistor R12. The symbol draws its bar, the cathode mark, at the end connected to <code>+5V</code>. The sheet hides the pin names, but that end is pin 1, which the symbol names <code>C</code>. Kingbright’s KP-1608ZGC, the part Antmicro specified, numbers its anode pin 1, so the connection suits the part while the symbol’s marking doesn’t.</p>
+<p>Here’s what you’ll keep:</p>
+<ul>
+<li>The circuit, net for net.</li>
+<li>Every part’s reference designator, as Antmicro numbered it. Every later chapter names parts by these references, and you’ll compare your board with the original more than once. In Chapter 6, for example, you’ll compare the original’s four-layer layout with your own, in the section on comparing your two layouts with Antmicro’s original.</li>
+<li>Every DNP option.</li>
+</ul>
+<p>And here’s what you’ll change, which is everything that depends on the year or on Antmicro’s own libraries:</p>
+<ul>
+<li>The parts that can’t be bought any more are replaced.</li>
+<li>The symbols and footprints come from KiCad’s standard library or from your own project library.</li>
+<li>The single sheet becomes a hierarchy.</li>
+<li>The logos are left off.</li>
+</ul>
+<h2 id="sec:c03-sourcing-parts">Sourcing the parts, and replacing the ones you cannot buy</h2>
+<p>The design dates from 2022 and 2023, and the parts market has moved since then. For each part you need to answer two separate questions. The first is the part’s ‘lifecycle status’<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a>, which says whether the manufacturer still makes it. The second is whether anyone has it in stock. An active part can be out of stock everywhere, and an ‘obsolete part’<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a> can still be in stock at a distributor.</p>
+<p>When I checked the board’s parts at DigiKey on 11 December 2026, two of the original ICs, the FT232RQ and the AP7370-33SA-7, were listed as obsolete. A day later I checked the stock of every line of the new parts list. Six active parts, the AP7375-33SR-7, the FT232RNQ, the STM32G474CET6, a TDK 4.7 µF capacitor, the BME280 and the MB85RC1MT memory, had none in stock at the distributor I’d chosen for each. Four of those six are replacements this section chooses. An active part with no stock today is still a safer choice than an obsolete one, because its manufacturer is still making it. </p>
+<p>The method for each part has four steps (Figure 3.4).</p>
+<ol type="1">
+<li><strong>Check the lifecycle status.</strong> If the part is active and in stock, keep it.</li>
+<li><strong>Find the substitute the manufacturer names.</strong> An obsolete part, or one not recommended for new designs, usually has one. The datasheet or the distributor’s page names it.</li>
+<li><strong>Prove that it’s a true drop-in, from both datasheets.</strong> A ‘drop-in’ is a part that takes the original’s footprint and connections, so nothing else on the board changes. Compare the pin numbers, the package and the figures your circuit depends on. A substitute in the same package can still number its pins differently.</li>
+<li><strong>Record the change.</strong> The new part number goes into the symbol’s order fields, and the reason goes into the commit message.</li>
+</ol>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sourcing-method_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.4: The sourcing method as a flow. Every part starts at its lifecycle status. Whichever way a part leaves that first box, a substitute reaches the pin-for-pin check before it reaches the board, and a substitute that fails the check sends you back to look for another variant.</p>
+<p>Let’s apply it to the regulator, U2. The AP7370 datasheet carries the stamp “NOT RECOMMENDED FOR NEW DESIGN” and names its successor, the AP7375. So far this is step 2 of the method, and it looks finished. However, the AP7375 comes in two SOT-23 versions with different pin numbering. Its SA version puts VIN on pin 1 and GND on pin 3, the reverse of the AP7370’s SA version, which the original uses. Its SR version matches the original pin for pin (Figure 3.5). If you ordered the AP7375-33SA-7 because its package code matches the original’s, the regulator would be connected across the supply the wrong way round. I know this because the plan for this book first named the SA version, until the pin tables were compared side by side. The board uses the AP7375-33SR-7. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sot23-pinmaps_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.5: Three regulators in the same SOT-23 package. In the original AP7370-33SA, GND is on pin 1 and VIN on pin 3. The AP7375-33SA, with the same package code, swaps the two, while the AP7375-33SR keeps the original’s order, so it’s the true drop-in.</p>
+<p>U2 changes once more in this volume. In Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, the radio needs more current than a 300 mA regulator can supply. That chapter’s section on a radio sheet, and a regulator that can feed it chooses a larger one.</p>
+<p>The USB bridge, U1, is the next case. The FT232RQ is obsolete, and FTDI’s own successor is the FT232RNQ, in the same QFN-32 package. Every signal is on the same pin number in both datasheets. The centre pad of the package isn’t connected inside either chip, and FTDI recommends connecting it to ground. The only physical difference is the size of that centre pad, which FTDI’s datasheets give in three versions. </p>
+<table>
+<thead>
+<tr>
+<th>Part, and the datasheet that gives the pad</th>
+<th>Centre pad (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FT232RQ, FT_000053 version 2.13</td>
+<td>3.2 ± 0.1</td>
+</tr>
+<tr>
+<td>FT232RNQ, FT_001521 version 1.2</td>
+<td>3.0 to 3.2, nominal 3.1</td>
+</tr>
+<tr>
+<td>FT232RNQ made in Taiwan, FT_001602 version 1.1</td>
+<td>3.2 to 3.4</td>
+</tr>
+<tr>
+<td>KiCad’s <code>QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm</code></td>
+<td>3.1</td>
+</tr>
+</tbody>
+</table>
+<p>The standard footprint’s pad is the nominal size in FTDI’s general FT232RN datasheet and a little smaller than the largest parts. Because the pad carries only a ground connection, the standard footprint suits the new part. The FT232RNQ also draws 7 mA in normal operation where the FT232RQ drew 15 mA, which the power budget in the next section will use. </p>
+<p>The memory, U4, shows a different kind of change. The MB85RC1MT itself is current. However, the ordering code Antmicro used, <code>MB85RC1MTPNF-G-JNERE1</code>, is listed as obsolete, and RAMXEED’s product list now shows only two codes in mass production. Order <code>MB85RC1MTPNF-G-AMERE2</code>, which is the same chip in the same package, supplied on tape. A lifecycle status belongs to an ordering code, not to a part name, so check the full code. If the MB85RC1MT ever runs out, Infineon’s FM24V10-GTR is a proven drop-in, with the same pins, the same I2C address and the same commands in the same SOIC-8 package. </p>
+<p>The two LEDs, LD1 and LD2, need the most care. DigiKey doesn’t carry Antmicro’s KP-1608ZGC at all. Kingbright’s APT1608ZGC is the obvious replacement, with the same 0603 size and the same 525 nm green. However, the two number their pins in opposite directions. The KP-1608ZGC makes pin 1 the anode, and the APT1608ZGC makes pin 1 the cathode. This is the regulator’s SA and SR problem again, on a part with only two pins. KiCad’s standard <code>LED</code> symbol has its cathode on pin 1, like the APT1608ZGC, so with that symbol and that part you’ll draw each LED with its anode towards the positive supply, as the circuit needs. Always draw a polarised part from the datasheet of the part you’re going to buy, never from the symbol in someone else’s design. </p>
+<p>Every other part on the board is in the table below. Most were kept. Where a part was replaced, the reason column says why.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Original part</th>
+<th>Status</th>
+<th>Chosen part</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3</td>
+<td>STM32G474CET6</td>
+<td>Active</td>
+<td>kept</td>
+<td>No drop-in found in stock. Check stock when you order</td>
+</tr>
+<tr>
+<td>U5</td>
+<td>SHT45-AD1B-R2</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>U6</td>
+<td>BME280</td>
+<td>Active</td>
+<td>kept</td>
+<td>Supplier in the order fields is Mouser, which had none in stock but 356,330 on order</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>GCT USB4105-GF-A</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>J2, J3</td>
+<td>JST SM04B-SRSS-TB(LF)(SN)</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>BAT1</td>
+<td>BAT-HLD-012-SMT-TR</td>
+<td>Active</td>
+<td>kept</td>
+<td>Now sold by TE Connectivity</td>
+</tr>
+<tr>
+<td>Y1</td>
+<td>ECS-.327-12.5-34B-TR</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>Y2</td>
+<td>ABM3B-8.000MHZ-10-1-U-T</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>D1 to D4, D7, D9</td>
+<td>ESD9X5.0ST5G</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>D5, D6, D8</td>
+<td>TPD2E009DRTR</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>FB1 to FB3</td>
+<td>BLM18PG121SN1D</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>C1, C9, C10</td>
+<td>Murata GRM155R61A475MEAAD, 4.7 µF</td>
+<td>Active</td>
+<td>TDK C1005X5R1A475K050BC</td>
+<td>Original out of stock; same value, size and dielectric. None at DigiKey either, more due in April 2027</td>
+</tr>
+<tr>
+<td>C2, C3, C5, C6, C8, C12, C13, C15, C17 to C19, C22, C25 to C28</td>
+<td>Murata GRM155R61H104KE14D</td>
+<td>Active</td>
+<td>Yageo CC0402KRX5R9BB104</td>
+<td>Original out of stock; same value, size and dielectric</td>
+</tr>
+<tr>
+<td>C4, C7, C11, C20, C24</td>
+<td>TDK C1005X5R1A225K050BC, 2.2 µF</td>
+<td>Active</td>
+<td>kept</td>
+<td>Supplier in the order fields is Mouser</td>
+</tr>
+<tr>
+<td>C14, C16</td>
+<td>Walsin 0402N160J500CT, 16 pF</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>C21, C23</td>
+<td>Murata GCM1555C1H100GA16D, 10 pF</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+<tr>
+<td>Resistors</td>
+<td>Bourns CR0402 series; Panasonic ERJ-2GE0R00X (0 Ω)</td>
+<td>Active</td>
+<td>kept</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>That table and the four parts before it record what I found on 12 December 2026, when I checked each line at the distributor named in its order fields, DigiKey or Mouser. </p>
+<p>Stock changes from week to week, and a figure printed in a book is out of date the day the book is printed. Check every line again at a distributor when you order, and treat the table as a record of the decisions, not of the stock.</p>
+<p>With the parts chosen, let’s find their symbols. Follow the order from Volume 1’s Chapter 6, Finding, Importing, and Managing Parts. Look in the standard library first, then in a reliable source to import from, and only then draw a symbol of your own. KiCad 10.0.8’s standard library has most of the symbols this board needs, from <code>STM32G474CETx</code>, <code>SHT4x</code> and <code>BME280</code> to the USB-C receptacle, the crystals and the test points. It lacks five: the AP7375, the MB85RC1MT, the TPD2E009, the ESD9X5.0 and the FT232RNQ. Three of the near misses are close enough to mislead you. <code>FT232RL</code> is the same chip in a different package with different pin numbers. <code>FM24C64B</code> is a different FRAM, and <code>ESD9B5.0ST5G</code> is the bidirectional sibling of the ESD9X5.0. A bidirectional diode has no cathode to mark. </p>
+<p>Each missing symbol goes into a project library, <code>datalogger.kicad_sym</code>, in the project’s own folder. Create the datalogger project now, in a folder of its own, so that the library has a project to belong to. Don’t put it under Git yet. You’ll do that once its root sheet is planned, in the section on planning the hierarchy. Then create the project library and add it to the project’s library table, as Volume 2’s Chapter 1, Creating Custom Symbols, showed you. For each of the five symbols, use the method with the least work that still gives you a correct symbol. </p>
+<p>The AP7375 can be derived from a standard symbol. A ‘derived symbol’ takes its pins and its body from a parent symbol and changes only its fields, so the parent has to have the right pin map. The standard library has no AP7375, but it does have <code>AP2127N-3.3</code>, another SOT-23 regulator whose pins are 1 GND, 2 VO and 3 VI, the SR order, with the <code>SOT-23</code> footprint already linked. Be careful with the parent you choose, because the library holds SOT-23 regulators in four different pin orders, and <code>AP7381-33SA-7</code>, for example, has the SA order. </p>
+<p>A symbol can only be derived inside its parent’s library. If you try “Derive from Existing Symbol…” on the standard <code>AP2127N-3.3</code>, KiCad stops with “Symbol library ‘Regulator_Linear’ is not writable.” So first copy <code>AP2127N-3.3</code> from the standard library into <code>datalogger</code>. Then right-click the copy in your library and choose “Derive from Existing Symbol…”. The “New Symbol” dialogue opens with the banner “Deriving from symbol ‘AP2127N-3.3’.” and with the reference and unit options greyed, because a derived symbol can’t change them (Figure 3.6). Type <code>AP7375-33SR</code> as the name, tick “Keep linked footprint”, and click “OK”. In the new symbol’s properties, set its Value, Description and Datasheet to the AP7375’s. When you save, KiCad stores <code>AP7375-33SR</code> as a link to its parent with no pins of its own, so its pins are always the parent’s. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_derive-symbol_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.6: The “New Symbol” dialogue, deriving <code>AP7375-33SR</code> from the copy of <code>AP2127N-3.3</code> in the project library. The banner at the top names the parent. The greyed options are the ones a derived symbol inherits and can’t change, and “Keep linked footprint” brings the parent’s <code>SOT-23</code> footprint with it.</p>
+<p>The FT232RNQ is a 32-pin part, and a reliable symbol for it already exists, so import it instead of drawing it. Download it from SnapMagic, as Volume 1’s Chapter 6 showed you, then right-click <code>datalogger</code> and use “Import Symbol…” to bring it into your library. </p>
+<p>A downloaded symbol needs checking before you use it, and this one needs several changes. Rename it <code>FT232RNQ</code> and give it the reference prefix <code>U</code>. Set its footprint to the standard <code>QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm</code>, because SnapMagic’s own footprint name isn’t in your libraries, and delete the extra fields SnapMagic adds. Then open the symbol’s pin table and check every pin number against FTDI’s pin table. Check the pin types too. The symbol I downloaded gave all 33 pins the type Bidirectional, so I set each one from the datasheet. Pin 16 (3V3OUT) became a power output, pin 1 (VCCIO) and the ground pins power inputs, the six NC pins “Unconnected”, and the centre pad passive. When 3V3OUT feeds VCCIO, as it does on this board, the ERC then finds VCCIO driven. That’s why your schematic won’t raise the two VCCIO errors that the original did. </p>
+<p>The other three symbols are small enough to author yourself, as you learned in Volume 2’s Chapter 1, Creating Custom Symbols. Draw each one from its own datasheet’s pin table. The MB85RC1MT is an eight-pin memory, and its datasheet marks pin 1 NC, so give that pin the electrical type “Unconnected”. The TPD2E009 is a three-pin protection device, and the ESD9X5.0 is a two-pin diode. Onsemi numbers its cathode pin 1, at the band on the package, so put pin 1 at the bar of your diode symbol. </p>
+<p>Every footprint the board needs is in KiCad 10’s standard library, so you won’t need to draw any. However, the library changes between releases, and a footprint I chose may be renamed, revised or replaced by the time you read this. So check each footprint against its part’s datasheet before you use it, and take the most care with the specialist and critical parts, such as the fine-pitch ICs, the sensors, the protection devices and the crystals. If a footprint’s pads don’t match the land pattern in the datasheet, draw your own from that land pattern, as you learned in Volume 2’s Chapter 2, Creating Custom Footprints.</p>
+<p>On this board, two footprints need a decision with the datasheet open beside you. The first is the TPD2E009’s. It’s tempting to reach for <code>SOT-723</code>, a common package of about the same size. However, the TPD2E009DRTR, the version this board uses, comes in TI’s DRT package, 1.0 by 0.8 mm. The standard library has a footprint drawn for that package, <code>Package_TO_SOT_SMD:Texas_DRT-3</code>, and its pads are smaller and closer together than <code>SOT-723</code>’s. </p>
+<table>
+<thead>
+<tr>
+<th>Footprint</th>
+<th>Pads (mm)</th>
+<th>Pitch (mm)</th>
+<th>Row spacing (mm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Texas_DRT-3</code></td>
+<td>0.30 × 0.30</td>
+<td>0.70</td>
+<td>0.85</td>
+</tr>
+<tr>
+<td><code>SOT-723</code></td>
+<td>0.45 × 0.40</td>
+<td>0.80</td>
+<td>1.15</td>
+</tr>
+</tbody>
+</table>
+<p>TI’s datasheet for the TPD2E009 draws only the land pattern of its SOT-23 version. KiCad’s <code>Texas_DRT-3</code> takes its dimensions from the datasheet of another TI part in the same DRT package, so use it for D5, D6 and D8. </p>
+<p>The second decision is the 32.768 kHz crystal, Y1. No footprint in the standard library is named for ECS’s ECX-31B package, and the closest is <code>Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm</code>, which was drawn for a different maker’s crystal of the same size. Its pads are centred where ECS’s suggested land pattern puts them, and each pad is 0.1 mm smaller in both directions. The difference is small, so Y1 uses the standard footprint. </p>
+<p>One last detail is the coin cell. BAT1’s holder is rated for two sizes, CR1216 and CR1225, and not for the CR1220. This book uses the CR1225, the larger of the two, and that’s the value you’ll give BAT1 when you draw it. </p>
+<h2 id="sec:c03-planning-power">Planning the power before you draw</h2>
+<p>Let’s plan the power first, as you did for each board in Volume 2. Draw the power tree first, from the USB connector to the last load. Then give each branch its current, and compare the total on each rail with what its source can supply. On this board the tree has four power domains (Figure 3.7).</p>
+<ol type="1">
+<li><strong>VBUS.</strong> The 5 V from the USB-C receptacle, J1. It reaches only the protection diodes, one capacitor and the ferrite bead FB2. A ‘ferrite bead’ is a small part that passes direct current and blocks high-frequency noise.</li>
+<li><strong>+5V.</strong> VBUS after FB2. It supplies the FT232R, the power LED LD1 and the regulator U2.</li>
+<li><strong>+3V3.</strong> The output of U2. It supplies the microcontroller, the memory, the two sensors and the I2C bus.</li>
+<li><strong>VBAT.</strong> The coin cell, BAT1, which keeps the microcontroller’s real-time clock running while USB is unplugged.</li>
+</ol>
+<p>The FT232R also makes 3.3 V for itself. Its internal regulator’s output, 3V3OUT, feeds the chip’s VCCIO pin, which sets the voltage of its serial and modem pins. So the FT232R runs from <code>+5V</code>, but it talks to the microcontroller at 3.3 V. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_power-tree_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.7: The datalogger’s power tree, with the current of each load beside it. Every load on <code>+3V3</code> is also a load on <code>+5V</code>, because the regulator takes its current from <code>+5V</code>. The total box compares each rail with the limit of its source. The FT232R’s own 3.3 V supply, 3V3OUT, appears as a short branch that feeds only the chip’s VCCIO pin.</p>
+<p>Let’s start the budget with <code>+3V3</code>, the rail with the most loads. For each one, take two figures from its datasheet, the typical current and the worst case.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Load on <code>+3V3</code></th>
+<th>Typical (mA)</th>
+<th>Worst case (mA)</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3, STM32G474</td>
+<td>29.5</td>
+<td>42</td>
+<td>Run mode at 170 MHz; worst case at 85 °C</td>
+</tr>
+<tr>
+<td>U4, MB85RC1MT</td>
+<td>0.24</td>
+<td>0.44</td>
+<td>I2C clock at 1 MHz</td>
+</tr>
+<tr>
+<td>U5, SHT45</td>
+<td>0.32</td>
+<td>0.5</td>
+<td>While measuring</td>
+</tr>
+<tr>
+<td>U6, BME280</td>
+<td>0.71</td>
+<td>0.71</td>
+<td>During a pressure measurement; the datasheet gives a maximum only</td>
+</tr>
+<tr>
+<td>LD2, from a 3.3 V pin through 470 Ω</td>
+<td>1.4</td>
+<td>1.4</td>
+<td>Read from the LED’s forward-current curve</td>
+</tr>
+<tr>
+<td>R37 and R38, the I2C pull-ups</td>
+<td>1.3</td>
+<td>1.3</td>
+<td>Both lines held low</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>about 33</td>
+<td>about 46</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Budget with the worst case. The microcontroller’s typical figure is measured at 25 °C, and a board in a warm enclosure draws more. A supply sized for the typical total has no margin for that. </p>
+<p>Be careful with the LED rows. LED datasheets list the forward voltage at a test current, which for the APT1608ZGC is 3.3 V at 20 mA, and it’s easy to budget 20 mA for each LED. However, the current is set by the supply, the resistor and the voltage the LED needs at that current. LD2 is driven from a 3.3 V pin, so with the table’s 3.3 V it would seem to get no current at all. The forward-current curve shows that at about 1.4 mA the LED needs only about 2.65 V, so LD2 is dim but lit. Always read an LED’s current from the curve, not from the test column. </p>
+<p>The <code>+5V</code> rail carries all of <code>+3V3</code>, because a linear regulator draws from its input the same current that it delivers at its output. On top of that come the FT232RNQ, which draws 7 mA in normal operation, and LD1. LD1 sits on <code>+5V</code> with its own 470 Ω resistor, and its curve gives about 4 mA. That brings <code>+5V</code> to about 60 mA in the worst case. </p>
+<p>Now compare each rail with its source.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rail</th>
+<th>Source</th>
+<th>Source’s limit</th>
+<th>Worst-case load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+5V</code></td>
+<td>A USB 2.0 port, through FB2</td>
+<td>500 mA</td>
+<td>about 60 mA</td>
+</tr>
+<tr>
+<td><code>+3V3</code></td>
+<td>U2, AP7375-33SR-7</td>
+<td>300 mA</td>
+<td>about 46 mA</td>
+</tr>
+<tr>
+<td>VCCIO</td>
+<td>U1’s 3V3OUT</td>
+<td>50 mA</td>
+<td>U1’s own serial and modem pins</td>
+</tr>
+<tr>
+<td>VBAT</td>
+<td>BAT1, a CR1225 cell</td>
+<td>the cell’s capacity</td>
+<td>the real-time clock</td>
+</tr>
+</tbody>
+</table>
+<p>The board uses about a sixth of what the regulator can supply, and about an eighth of what a USB 2.0 port provides. When Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, adds a radio to this board, the budget no longer fits in 300 mA. That chapter’s section on a radio sheet, and a regulator that can feed it starts from this table. </p>
+<p>A linear regulator also turns the voltage it drops into heat, so check its temperature as well. U2 drops 1.7 V, from 5.0 V to 3.3 V. At the rounded budget of 50 mA, that’s 85 mW. The AP7375’s datasheet gives its SOT-23 package a thermal resistance of 164 °C/W from the chip to the surrounding air, which means the chip warms by 164 °C for every watt. So 85 mW warms U2 by about 14 °C above the air around it, and a rise of 14 °C is no concern. U2’s dropout, the smallest difference between input and output at which it still regulates, is at most 360 mV at 100 mA. From 5 V, U2 has about 1.3 V more than it needs. </p>
+<p>Two branches of the tree need further explanation before you draw them, because they don’t follow the regulator’s <code>+3V3</code> rail like the rest. The first is VDDA, the microcontroller’s analogue supply pin. It has a filter of its own, made of FB3 (a second BLM18PG121SN1D ferrite bead) with C19 (100 nF) and C20 (2.2 µF) to ground. You’ll draw the filter as the original has it. Chapter 4, Simulation: Checking a Circuit Before Copper, checks it with the bead maker’s own model in its section on the analog supply filter.</p>
+<p>The second is VBAT. BAT1 connects straight to U3’s VBAT pin, with no diode and no resistor. The STM32 has a power switch inside that selects VBAT when its main supply, VDD, is absent. So the cell needs nothing more on the board.</p>
+<p>The tree also shows where you’ll need power flags. Remember that the ERC reports “Input Power pin not driven by any Output Power pins” when a net feeds a power input pin and nothing on the net is marked as a source. A ferrite bead’s pins are passive, so a rail that reaches its loads through a bead has no source the ERC can see. This board needs four flags, and if you remove any one of them, the error comes back. VBUS needs none, because every pin on VBUS is passive, the VBUS pins of the standard USB-C receptacle symbol included. Antmicro’s connector symbol made its VBUS pin a power input, and that’s the J1 error in the original’s ERC. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Net</th>
+<th>Sheet</th>
+<th>Why it needs a flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GND</code></td>
+<td><code>usb_power</code></td>
+<td>No pin on <code>GND</code> is a power output</td>
+</tr>
+<tr>
+<td><code>+5V</code></td>
+<td><code>usb_power</code></td>
+<td><code>+5V</code> comes from VBUS through FB2, a passive part</td>
+</tr>
+<tr>
+<td>VDDA</td>
+<td><code>mcu</code></td>
+<td>VDDA comes from <code>+3V3</code> through FB3. The flag goes between FB3 and U3’s pin 21</td>
+</tr>
+<tr>
+<td><code>VBAT</code></td>
+<td><code>storage_backup</code></td>
+<td>The coin cell’s symbol has no power output pin, so U3’s VBAT pin has no source</td>
+</tr>
+</tbody>
+</table>
+<p>You’ll place each flag when you draw its sheet. </p>
+<h2 id="sec:c03-planning-hierarchy">Planning the hierarchy</h2>
+<p>Before you draw any circuit, you’ll have to decide which sheets the design needs, what goes on each one, and which signals cross between them. In Chapter 1 the sheet boundaries came with the design, because the LED-matrix array was four copies of one cell. Antmicro’s sheet has no boundaries at all, so here you choose them yourself. My rule is one sheet for each function of the board. With that rule, each net that crosses a boundary is a signal from one function to another. Its name says what it carries.</p>
+<p>The board’s nine blocks become six sheets under the root (Figure 3.8). Blocks A and B share <code>usb_power</code>, because the USB input and the regulator form a single power path and VBUS never needs to leave it. The coin cell is a single part, so it shares a sheet with the memory, and the sheet’s name, <code>storage_backup</code>, says that it holds both. The mounting holes of block I go on the root.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Blocks</th>
+<th>Parts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usb_power</code></td>
+<td>A, B</td>
+<td>J1, D1 to D5, R1, R3, R4, FB1, FB2, C2, C4, C7, C8, U2, C10, LD1, R12, TP9, TP10</td>
+</tr>
+<tr>
+<td><code>usb_uart</code></td>
+<td>C</td>
+<td>U1, C1, C3, C5, C6, R2, R5 to R11, R13 to R16</td>
+</tr>
+<tr>
+<td><code>mcu</code></td>
+<td>D, and part of G</td>
+<td>U3, Y1, Y2, FB3, C9, C11, C12, C14 to C17, C19 to C24, R17 to R25, R27 to R30, LD2, TP1 to TP6, TP8</td>
+</tr>
+<tr>
+<td><code>storage_backup</code></td>
+<td>E, F</td>
+<td>U4, C18, R26, R31 to R34, TP7, BAT1</td>
+</tr>
+<tr>
+<td><code>i2c_expansion</code></td>
+<td>the rest of G</td>
+<td>J2, D6, D7, C13, R37, R38, TP11, TP12</td>
+</tr>
+<tr>
+<td><code>sensor_island</code></td>
+<td>H</td>
+<td>U5, U6, C25 to C28, D8, D9, R35, R36, J3</td>
+</tr>
+<tr>
+<td>the root</td>
+<td>I</td>
+<td>MP1 to MP3</td>
+</tr>
+</tbody>
+</table>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_hierarchy-plan_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.8: The hierarchy plan for the datalogger. Each child sheet holds one function of the board, and each line between two sheets is a signal that crosses a boundary. The I2C bus is the only signal that reaches four sheets. The rails are listed in a note instead of drawn, because they reach every sheet through power symbols.</p>
+<p>Inside that split, four parts could go on either side of a boundary, and each needs a decision.</p>
+<ol type="1">
+<li><strong>The 32.768 kHz crystal stays with the microcontroller.</strong> Y1 serves the real-time clock, and the clock’s backup cell is on <code>storage_backup</code>. However, a crystal’s two nets belong beside the two pins they connect to, so Y1 is drawn on U3’s sheet, and only VBAT crosses to the other sheet.</li>
+<li><strong>The I2C pin-selection resistors stay with the microcontroller, and the pull-ups go with the bus.</strong> R21 to R23, R27 and R28 choose which microcontroller pins reach the bus, so they’re part of the microcontroller’s circuit. R37 and R38 belong to the bus itself, so they sit with its connector, J2.</li>
+<li><strong>Decoupling follows its IC.</strong> Each capacitor goes on the sheet of the IC it serves. For the <code>+3V3</code> capacitors that’s a judgement, made from where the original places them. C9, C11, C12, C15 and C17 go with the microcontroller, C18 with the memory, and C13 with J2.</li>
+<li><strong>There’s no “connectors” sheet.</strong> It’s tempting to give the connectors and indicators a sheet of their own, which is something I have done in the past. However, each of them belongs to the block it serves. J1 is part of the power input, LD1 shows that the power is on, and LD2 belongs to the microcontroller. Once they’ve gone to their blocks, what’s left is the I2C bus and its connector, and that’s the sixth sheet, <code>i2c_expansion</code>.</li>
+</ol>
+<p>Let’s decide how each signal crosses between sheets. A signal that stays on one sheet takes a local label. A rail takes power symbols, and a power symbol connects on every sheet, as a global label does. Every other signal crosses as a hierarchical label, which connects only to the sheet pin of the same name on the root. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Between</th>
+<th>Crosses as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GND</code>, <code>+3V3</code>, <code>+5V</code></td>
+<td>every sheet</td>
+<td>Power symbols</td>
+</tr>
+<tr>
+<td><code>VBUS</code>, <code>GNDREF</code></td>
+<td>inside <code>usb_power</code> only</td>
+<td>Local labels</td>
+</tr>
+<tr>
+<td><code>USB_D_P</code>, <code>USB_D_N</code></td>
+<td><code>usb_power</code> and <code>usb_uart</code></td>
+<td>Hierarchical labels</td>
+</tr>
+<tr>
+<td><code>LPUART_1_STM_TX</code>, <code>LPUART_1_STM_RX</code></td>
+<td><code>usb_uart</code> and <code>mcu</code></td>
+<td>Hierarchical labels</td>
+</tr>
+<tr>
+<td><code>SWDIO-JTMS</code>, <code>SWCLK-JTCK</code>, <code>JTDI</code>, <code>JTDO</code>, <code>JTRST</code>, <code>NRST</code></td>
+<td><code>usb_uart</code> and <code>mcu</code></td>
+<td>Hierarchical labels, one for each signal</td>
+</tr>
+<tr>
+<td><code>FTDI_USER_PB</code></td>
+<td><code>usb_uart</code> and <code>mcu</code></td>
+<td>Hierarchical label</td>
+</tr>
+<tr>
+<td><code>FRAM_WP</code></td>
+<td><code>mcu</code> and <code>storage_backup</code></td>
+<td>Hierarchical label</td>
+</tr>
+<tr>
+<td><code>VBAT</code></td>
+<td><code>storage_backup</code> and <code>mcu</code></td>
+<td>Hierarchical label</td>
+</tr>
+<tr>
+<td><code>I2C_1_SDA</code>, <code>I2C_1_SCL</code></td>
+<td><code>mcu</code>, <code>storage_backup</code>, <code>i2c_expansion</code> and <code>sensor_island</code></td>
+<td>Hierarchical labels</td>
+</tr>
+</tbody>
+</table>
+<p>Two rows need an explanation. VBAT is a power domain, but it isn’t a standard rail, and it links exactly two sheets, so it crosses as a hierarchical label and the root shows where it goes. The six JTAG signals cross as six separate labels. A bus could carry them through a single sheet pin, but six labels need nothing you haven’t already used, and they replace the original’s mixture of local and global labels with one label for each signal.</p>
+<p>The I2C bus reaches four sheets, more than any signal other than the power rails, so you need to decide how it crosses between them. Global labels would connect the four sheets by name alone. Hierarchical labels would show each connection as a wire on the root. A bus that reaches four sheets is the usual case for global labels, and that’s what Antmicro used. Chapter 1, Hierarchical and Multi-Sheet Schematics, compares the two kinds in its section on hierarchical labels, global labels, and when to use them. I’ve chosen hierarchical labels here, because the bus is the connection that changes when you break the sensor island off the board. With hierarchical labels, the root draws the bus as two wires, from <code>mcu</code> to each of the other three sheets, and you can see the island’s connection on the root. With global labels, the island would join the bus by name alone, and no wire anywhere would show it. </p>
+<p>The <code>sensor_island</code> sheet also gets a use beyond the schematic. Chapter 7, Rules as Code: the Design Rule Language, uses it to select the island’s copper for its own design rules, in its section on scoping across a hierarchy.</p>
+<p>The cost of hierarchical labels is that the bus needs a label on each of four sheets and a matching pin on each of four sheet symbols. A hierarchical label connects only to a sheet pin with the same name, so type <code>I2C_1_SDA</code> and <code>I2C_1_SCL</code> the same way every time. The names are case-sensitive, and the later chapters use them as they’re written here. </p>
+<p>Let’s implement the plan in KiCad. Open the <code>datalogger</code> project that you created in the previous section, and open its root sheet in the Schematic Editor. Click “Draw Hierarchical Sheets” in the right toolbar, or press “S”, and click twice to set the two corners of the first sheet symbol. The “Sheet Properties” dialogue opens. Type the sheet’s name, <code>usb_power</code>, and its file name, <code>usb_power.kicad_sch</code>, and click “OK”. Draw the other five in the same way, in the order of the sheet table above, each with its file named after it. Arrange them from left to right in the order the signals flow, with <code>mcu</code> drawn tall and the three sheets on the I2C bus in a column to its right (Figure 3.9). </p>
+<p>Next, set up the title block. Choose “Page Settings…” from the “File” menu, and fill in the paper size and the fields from the table below. Every sheet is A4 so that the whole schematic prints on A4 paper.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size and orientation</td>
+<td>A4, landscape</td>
+</tr>
+<tr>
+<td>Title</td>
+<td><code>MCU Datalogger (after Antmicro Environment Sensor)</code></td>
+</tr>
+<tr>
+<td>Revision</td>
+<td><code>A</code></td>
+</tr>
+<tr>
+<td>Company</td>
+<td><code>Tech Explorations</code></td>
+</tr>
+<tr>
+<td>Comment1</td>
+<td><code>Derived from antmicro/environment-sensor @ c8761240, Apache-2.0; modified</code></td>
+</tr>
+<tr>
+<td>Comment2</td>
+<td><code>${VCSSHORTHASH}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Comment1 meets the licence’s duty to say that you changed the files, in a single line. Comment2 prints the hash of the current commit, as Chapter 2 put it on the board, and it shows “no hash” until the project has its first commit. Beside the paper size and beside each field there’s an “Export to other sheets” tick box. Tick every one of them, so that the six child sheets get the same title block. When I built this project I left those boxes clear, and the six child sheets carried empty title blocks until I noticed at the end of the chapter. </p>
+<p>The root holds two more things. Place the three mounting holes, <code>Mechanical:MountingHole_Pad</code>, and type <code>MP1</code>, <code>MP2</code> and <code>MP3</code> as their references as you place them, as you’ll do for every part on this board. Put a no-connect flag on each one’s pin. Then click “Add Text” in the right toolbar, or press “T”, and place the credit for Antmicro’s design somewhere clear of the title block:</p>
+<pre class="text"><code>Based on the Antmicro Environment Sensor,
+github.com/antmicro/environment-sensor, commit c8761240.
+Copyright (c) 2022-2025 Antmicro.
+Licensed under the Apache License 2.0 (see LICENSE).
+Modified by Tech Explorations: redrawn as a hierarchy
+with KiCad standard-library parts.</code></pre>
+<p>This text keeps Antmicro’s copyright notice on the schematic, in place of the logos you’ve left off. </p>
+<p>Now give each sheet its interface. Remember that a sheet pin can only be added for a hierarchical label that already exists, so the labels come first. Enter each child sheet, click “Add Hierarchical Label” in the right toolbar, and place the labels from the table below with the shapes it gives. Place nothing else on the child sheets yet. </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Hierarchical labels, by shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>usb_power</code></td>
+<td>Bidirectional: <code>USB_D_P</code>, <code>USB_D_N</code></td>
+</tr>
+<tr>
+<td><code>usb_uart</code></td>
+<td>Bidirectional: <code>USB_D_P</code>, <code>USB_D_N</code>, <code>SWDIO-JTMS</code>, <code>NRST</code>. Output: <code>LPUART_1_STM_RX</code>, <code>SWCLK-JTCK</code>, <code>JTDI</code>, <code>JTRST</code>, <code>FTDI_USER_PB</code>. Input: <code>LPUART_1_STM_TX</code>, <code>JTDO</code></td>
+</tr>
+<tr>
+<td><code>mcu</code></td>
+<td>Bidirectional: <code>SWDIO-JTMS</code>, <code>NRST</code>, <code>I2C_1_SDA</code>, <code>I2C_1_SCL</code>. Input: <code>LPUART_1_STM_RX</code>, <code>SWCLK-JTCK</code>, <code>JTDI</code>, <code>JTRST</code>, <code>FTDI_USER_PB</code>. Output: <code>LPUART_1_STM_TX</code>, <code>JTDO</code>, <code>FRAM_WP</code>. Passive: <code>VBAT</code></td>
+</tr>
+<tr>
+<td><code>storage_backup</code></td>
+<td>Bidirectional: <code>I2C_1_SDA</code>, <code>I2C_1_SCL</code>. Input: <code>FRAM_WP</code>. Passive: <code>VBAT</code></td>
+</tr>
+<tr>
+<td><code>i2c_expansion</code></td>
+<td>Bidirectional: <code>I2C_1_SDA</code>, <code>I2C_1_SCL</code></td>
+</tr>
+<tr>
+<td><code>sensor_island</code></td>
+<td>Bidirectional: <code>I2C_1_SDA</code>, <code>I2C_1_SCL</code></td>
+</tr>
+</tbody>
+</table>
+<p>The shapes follow the direction of each signal, seen from the sheet that holds the label. <code>LPUART_1_STM_RX</code> is an output on <code>usb_uart</code>, because the FT232R sends on it, and an input on <code>mcu</code>, where the microcontroller receives it. A pin’s shape has no electrical effect, but it tells the reader of the root which way each signal goes. </p>
+<p>Back on the root, click “Add Sheet Pin” in the right toolbar and click on a sheet symbol. KiCad attaches the pin of the first label that has none to your cursor. Click on the symbol’s border to place it, and keep clicking until the tool shows “No new hierarchical labels found.” Put each pin on the edge that faces the sheet it connects to, so that the wires on the root stay short. Then wire each pin to its partner. The I2C pair runs as two wires that branch from <code>mcu</code> to <code>storage_backup</code>, <code>i2c_expansion</code> and <code>sensor_island</code>. The root needs no labels and no power symbols, because the rails reach every sheet through the power symbols you’ll place on each one (Figure 3.10). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_root-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.9: The root sheet at stage 01. At this size the pin names can’t be read, so the figure shows the arrangement only. The signals flow from left to right, from <code>usb_power</code> through <code>usb_uart</code> to <code>mcu</code>, and the three sheets on the I2C bus form a column on the right. The mounting holes and the credit text sit at the bottom, clear of the title block.</p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_root-i2c_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.10: The I2C bus on the root. Two wires leave <code>mcu</code> and branch to the three sheets on its right, one for <code>I2C_1_SDA</code> and one for <code>I2C_1_SCL</code>. The wire to <code>sensor_island</code> is the connection that a cable from J2 to J3 replaces when the island is broken off.</p>
+<p>If you run the ERC now, it reports every hierarchical label inside the child sheets as not connected. Nothing is wired to them yet, so this is what the ERC should say at this stage. The errors go, sheet by sheet, as you draw each circuit. </p>
+<p>Let’s put the project under Git, with the hierarchy plan as its first commit. Save the schematic. In the Project Manager’s “Project Files” tree, right-click any file and choose “Version Control”, then “Add Project to Version Control…”, and click “Skip” when the dialogue asks for a remote. KiCad creates the repository and writes its <code>.gitignore</code>, as it did for Chapter 2’s blinker. Then right-click again and choose “Version Control”, then “Commit Project…”. Tick every file in the “Commit Changes” list, the project library and its library table included, and type a message that says what this commit holds, such as <code>Plan the hierarchy: root sheet, six sheets and their interfaces</code>. Click “OK”. From here on, each sheet you draw gets a commit of its own. </p>
+<h2 id="sec:c03-sheet-by-sheet">Sheet by sheet</h2>
+<p>Let’s draw the six child sheets. You’ll draw them in the order of the stages: <code>usb_power</code> first, then <code>usb_uart</code> and <code>mcu</code>, then <code>storage_backup</code> and <code>i2c_expansion</code> together, and <code>sensor_island</code> last. Each sheet already holds the hierarchical labels you placed when you planned the hierarchy. A circuit you draw is connected to the rest of the board as soon as it’s wired to those labels. For each sheet you’ll find what it does, a table of its parts, the points to watch while you draw it, and the commit that records it.</p>
+<p>To open a sheet, double-click its symbol on the root, or click its name in the Schematic Hierarchy panel (“Ctrl+H”). With six sheets you’ll move between them often. Chapter 1, Hierarchical and Multi-Sheet Schematics, covers every way to do it in its section on navigating a hierarchy, and the schematic selection filter. </p>
+<p>Draw every sheet in the same way.</p>
+<ol type="1">
+<li><strong>Type each reference as you place the part.</strong> KiCad gives a new symbol the next free number. Change it to the reference in the table, in the Properties panel or by pressing “E” over the part, so that your board keeps Antmicro’s numbering.</li>
+<li><strong>Type values in a short form.</strong> Write <code>100n</code>, <code>4.7u</code>, <code>5.1k</code>, <code>470R</code> and <code>0R</code>, as you did on Volume 2’s capstone. Give the ICs, the LEDs and the connectors their part names as values.</li>
+<li><strong>Leave DNP until the next section.</strong> The tables mark the 13 DNP parts so that you know which ones they are. You’ll set the flag on all of them in one window, once every sheet is drawn.</li>
+<li><strong>Draw polarised parts pin for pin.</strong> A resistor, a capacitor, a ferrite bead and Y1 have two interchangeable pins, so either way round gives the same circuit. A diode, an LED, an IC or a connector must be wired exactly as its table and its datasheet say.</li>
+</ol>
+<p>When I compared my finished schematic with Antmicro’s, 28 of the two-pin passives were drawn with their pins the other way round from the original, and every net still matched. </p>
+<p>Run the ERC each time you finish a sheet. Until the last sheet is drawn, it reports the hierarchical labels on the undrawn sheets as not connected, as it did after the plan. Ignore those messages, and look for any that name the sheet you’ve just drawn. When the sheet is clean, save it, and commit it from the Project Manager with “Version Control”, then “Commit Project…”, as you did for the plan. Each sheet below ends with the commit message I used. </p>
+<h3 id="sec:c03-sheet-usb-power">The <code>usb_power</code> sheet</h3>
+<p><code>usb_power</code> holds blocks A and B. Power and data arrive at the USB-C receptacle, J1. The two CC resistors tell the source that a device is attached, and the protection diodes guard every line that leaves the connector. VBUS then passes through FB2 to become <code>+5V</code>, and U2 makes <code>+3V3</code> from it. LD1 lights when <code>+5V</code> is present. The connector’s shield has a network of its own, which joins it to ground through a ferrite bead and a capacitor, with a 1 MΩ resistor as a DNP option. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J1</td>
+<td>USB4105-GF-A</td>
+<td><code>Connector:USB_C_Receptacle_USB2.0_16P</code></td>
+<td>SBU1 (A8) and SBU2 (B8) take no-connect flags; the shield, SH, goes to <code>GNDREF</code></td>
+</tr>
+<tr>
+<td>R3, R4</td>
+<td>5.1k</td>
+<td><code>Device:R</code></td>
+<td>CC1 and CC2 to <code>GND</code></td>
+</tr>
+<tr>
+<td>D1 to D4</td>
+<td>ESD9X5.0</td>
+<td><code>datalogger:ESD9X5.0</code></td>
+<td>Cathode on the line: D1 and D2 on <code>VBUS</code>, D3 on CC1, D4 on CC2; anode on <code>GND</code></td>
+</tr>
+<tr>
+<td>D5</td>
+<td>TPD2E009</td>
+<td><code>datalogger:TPD2E009</code></td>
+<td>D+ and D− on <code>USB_D_P</code> and <code>USB_D_N</code>, 0.7 pF a line</td>
+</tr>
+<tr>
+<td>FB1, C2, R1</td>
+<td>BLM18PG121SN1D, 100n, 1M (DNP)</td>
+<td><code>Device:FerriteBead_Small</code>, <code>Device:C</code>, <code>Device:R</code></td>
+<td>All three between <code>GNDREF</code> and <code>GND</code></td>
+</tr>
+<tr>
+<td>C4</td>
+<td>2.2u</td>
+<td><code>Device:C</code></td>
+<td>On <code>VBUS</code></td>
+</tr>
+<tr>
+<td>FB2</td>
+<td>BLM18PG121SN1D</td>
+<td><code>Device:FerriteBead_Small</code></td>
+<td><code>VBUS</code> to <code>+5V</code></td>
+</tr>
+<tr>
+<td>C7, C8</td>
+<td>2.2u, 100n</td>
+<td><code>Device:C</code></td>
+<td>On <code>+5V</code></td>
+</tr>
+<tr>
+<td>U2</td>
+<td>AP7375-33SR</td>
+<td><code>datalogger:AP7375-33SR</code></td>
+<td>Pin 3 VI on <code>+5V</code>, pin 2 VO on <code>+3V3</code>, pin 1 on <code>GND</code></td>
+</tr>
+<tr>
+<td>C10</td>
+<td>4.7u</td>
+<td><code>Device:C</code></td>
+<td>U2’s output capacitor, on <code>+3V3</code></td>
+</tr>
+<tr>
+<td>LD1, R12</td>
+<td>APT1608ZGC, 470R</td>
+<td><code>Device:LED</code>, <code>Device:R</code></td>
+<td>Anode on <code>+5V</code>, cathode to R12, R12 to <code>GND</code></td>
+</tr>
+<tr>
+<td>TP9, TP10</td>
+<td><code>+3V3</code>, <code>GND</code></td>
+<td><code>Connector:TestPoint</code></td>
+<td>One on each net</td>
+</tr>
+</tbody>
+</table>
+<p>Two nets on this sheet stay inside it, <code>VBUS</code> and <code>GNDREF</code>, so they take local labels. Use labels for them, not power symbols. <code>GNDREF</code> is a separate net from <code>GND</code>, and it reaches <code>GND</code> only through FB1, C2 and R1. The rails <code>+5V</code>, <code>+3V3</code> and <code>GND</code> take power symbols, and this sheet also takes two of the board’s four power flags. Place one on a <code>GND</code> wire and one on a <code>+5V</code> wire. <code>+5V</code> reaches its loads through FB2, whose pins are passive, so without its flag the ERC finds nothing that drives it. </p>
+<p>Take the orientation of each diode from its datasheet. Onsemi numbers the ESD9X5.0’s cathode pin 1, at the band, and each of D1 to D4 has its cathode on the line it protects and its anode on <code>GND</code>. A diode drawn the other way would conduct from the line to ground. LD1 needs the same care. KiCad’s <code>LED</code> symbol makes pin 1 the cathode, K, like the APT1608ZGC, so draw LD1 with its anode, A, on <code>+5V</code> and its cathode towards R12. Don’t copy the LED’s orientation by eye from the original sheet. There, the bar of Antmicro’s symbol is at the <code>+5V</code> end, because that symbol labels the KP-1608ZGC’s anode <code>C</code> (Figure 3.3). When I drew this sheet, my first pass had LD1 and the four diodes the wrong way round, and I only found them by checking the finished file against the table. </p>
+<p>U2 is the symbol you derived from <code>AP2127N-3.3</code>, so its pins are already in the SR order. Pin 3, VI, takes <code>+5V</code>, and pin 2, VO, makes <code>+3V3</code>. </p>
+<p>Antmicro’s sheet carries two notes on this circuit, and I copied both onto this sheet as text, with “Add Text” (“T”). The first, above J1, reads “VBUS can be 5V only due to ESD diode V_RWM”. V_RWM is the ESD9X5.0’s reverse working voltage, 5.0 V, so the board must only ever receive 5 V on VBUS. Beside U2, the second reads “3V3 LDO, 300mA max output current”, and LDO is short for ‘low-dropout regulator’. Neither note changes a net. Each one records a limit of the design on the sheet where it applies, where the next person to change the circuit will read it (Figure 3.11). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-usb-power_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.11: The finished <code>usb_power</code> sheet. J1 is on the left, with its CC resistors, its protection diodes and the shield network. The power path runs to the right, through FB2 and U2, with LD1 on <code>+5V</code>. The two text notes sit beside the parts whose limits they record.</p>
+<p>When the ERC reports only the labels on the undrawn sheets, commit with the message <code>Draw usb_power: USB-C input, protection and the 3.3V regulator</code>. </p>
+<h3 id="sec:c03-sheet-usb-uart">The <code>usb_uart</code> sheet</h3>
+<p><code>usb_uart</code> holds block C, the FT232RNQ. The chip converts the USB data pair to a serial port for the microcontroller. It runs from <code>+5V</code> but drives its serial and modem pins at the voltage on its VCCIO pin, and here VCCIO comes from the chip’s own 3.3 V regulator output, 3V3OUT. The serial lines reach the microcontroller through two 0 Ω links. Two more links, both DNP, connect the same lines crossed, in case TX and RX need swapping. The FT232R’s six modem lines are unusual. They don’t go to a modem at all. Each one reaches one of the microcontroller’s JTAG pins through a 0 Ω link, so that the USB cable can program the microcontroller as well as talk to it. </p>
+<p>In its bit-bang mode<a data-jump="fn5" tabindex="0" class="footnote-ref note-jump" id="fnref5" role="doc-noteref"><sup>5</sup></a>, the FT232R switches its eight serial and modem lines to general-purpose pins that software on the computer sets and reads. That’s how a pin such as RI#, an input in normal use, can drive a JTAG signal. So the label shapes on this sheet follow the JTAG directions, not the pins’ serial-port names. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U1</td>
+<td>FT232RNQ</td>
+<td><code>datalogger:FT232RNQ</code></td>
+<td>Pin 19 VCC on <code>+5V</code>; pins 4, 17, 20, 24 (AGND), 26 (TEST) and 33 (the centre pad) on <code>GND</code></td>
+</tr>
+<tr>
+<td>C1, C3</td>
+<td>4.7u, 100n</td>
+<td><code>Device:C</code></td>
+<td>On <code>+5V</code>, at pin 19</td>
+</tr>
+<tr>
+<td>C5, C6</td>
+<td>100n</td>
+<td><code>Device:C</code></td>
+<td>On the net that joins pin 1 VCCIO to pin 16 3V3OUT</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>1k</td>
+<td><code>Device:R</code></td>
+<td>Pin 18 RESET# up to <code>+5V</code></td>
+</tr>
+<tr>
+<td>R13, R14</td>
+<td>0R</td>
+<td><code>Device:R</code></td>
+<td>Pin 30 TXD to <code>LPUART_1_STM_RX</code>; pin 2 RXD to <code>LPUART_1_STM_TX</code></td>
+</tr>
+<tr>
+<td>R15, R16</td>
+<td>0R (DNP)</td>
+<td><code>Device:R</code></td>
+<td>The crossed pair: TXD to <code>LPUART_1_STM_TX</code>, RXD to <code>LPUART_1_STM_RX</code></td>
+</tr>
+<tr>
+<td>R5 to R10</td>
+<td>0R</td>
+<td><code>Device:R</code></td>
+<td>DTR# (31), RTS# (32), DSR# (6), DCD# (7), CTS# (8) and RI# (3) to <code>SWDIO-JTMS</code>, <code>SWCLK-JTCK</code>, <code>JTRST</code>, <code>NRST</code>, <code>JTDO</code> and <code>JTDI</code></td>
+</tr>
+<tr>
+<td>R11</td>
+<td>0R (DNP)</td>
+<td><code>Device:R</code></td>
+<td>Pin 22 CBUS0 to <code>FTDI_USER_PB</code></td>
+</tr>
+</tbody>
+</table>
+<p>USB’s data pair goes from pins 14 and 15 to the <code>USB_D_P</code> and <code>USB_D_N</code> labels. The names of the serial labels are the microcontroller’s. <code>LPUART_1_STM_RX</code> is the line the microcontroller receives on, so the FT232R’s TXD drives it. </p>
+<p>Be careful with VCCIO. The FT232R accepts anything from 1.8 V to 5.25 V on that pin, so wiring it to <code>+5V</code> raises no error. However, the chip would then drive its serial and JTAG lines at 5 V into a microcontroller that runs at 3.3 V. Wire pin 1 to pin 16, as the original does, and put C5 and C6 on that net. </p>
+<p>Six of U1’s pins aren’t used on this board, CBUS1 to CBUS4, OSCI and OSCO. Put a no-connect flag on each one, with “Place No Connect Flags” in the right toolbar or the “Q” hotkey. Six more are the chip’s NC pins, 5, 12, 13, 23, 25 and 29, which FTDI says must not be connected. On your symbol their electrical type is “Unconnected”, and KiCad draws a small X at the end of a pin of that type. That X looks like a no-connect flag, but it isn’t one. A flag is a separate object on the sheet, and you can select, move and delete it. The X is part of the symbol, and the ERC never reports a missing flag on such a pin. </p>
+<p>I mistook the X for a placed flag on this sheet, and again later on the memory’s NC pin. My advice is to put a real flag on all twelve pins, so that every pin you’ve decided to leave open carries an object that shows the decision (Figure 3.12). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-usb-uart_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.12: <code>usb_uart</code> at stage 03. U1 sits in the middle with its decoupling. The bank of 0 Ω links on its right-hand side carries the serial and JTAG lines to the sheet’s labels. At the top of the bank, R15 and R16, the DNP pair, connect TXD and RXD to the opposite labels from R13 and R14. Each unused pin carries a no-connect flag.</p>
+<p>Your symbol has a second effect on the ERC. Its pin 16 is a power output and its pin 1 a power input, so the ERC sees VCCIO driven, and the two VCCIO errors of the original don’t appear. At this stage the ERC also adds a warning, “Label connected to only one pin”, on several of this sheet’s labels. Each of those labels has its other end on <code>mcu</code>, which isn’t drawn yet. Both kinds of message go away when you draw <code>mcu</code>. Then commit with <code>Draw usb_uart: FT232RNQ bridge, UART and JTAG links</code>. </p>
+<h3 id="sec:c03-sheet-mcu">The <code>mcu</code> sheet</h3>
+<p><code>mcu</code> holds block D and the microcontroller’s end of the I2C bus. It’s the busiest sheet. U3, the STM32G474 in its 48-pin package, has its decoupling, two crystals, a filtered analogue supply, the reset, debug and boot resistors, a user LED, and the resistors that choose which of its pins drive the I2C bus. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3</td>
+<td>STM32G474CET6</td>
+<td><code>MCU_ST_STM32G4:STM32G474CETx</code></td>
+<td>Pins 24, 36 and 48 (VDD) on <code>+3V3</code>; pins 19 (VSSA) and 23 (VSS) on <code>GND</code></td>
+</tr>
+<tr>
+<td>C9, C11, C12, C15, C17</td>
+<td>4.7u, 2.2u, 100n × 3</td>
+<td><code>Device:C</code></td>
+<td><code>+3V3</code> decoupling</td>
+</tr>
+<tr>
+<td>FB3, C19, C20</td>
+<td>BLM18PG121SN1D, 100n, 2.2u</td>
+<td><code>Device:FerriteBead_Small</code>, <code>Device:C</code></td>
+<td>FB3 from <code>+3V3</code> to pin 21 VDDA; C19 and C20 on VDDA</td>
+</tr>
+<tr>
+<td>C22, C24</td>
+<td>100n, 2.2u</td>
+<td><code>Device:C</code></td>
+<td>On pin 20 VREF+, and nothing else on that pin</td>
+</tr>
+<tr>
+<td>Y2, C21, C23, R25</td>
+<td>8MHz, 10p, 10p, 1M (DNP)</td>
+<td><code>Device:Crystal_GND24</code>, <code>Device:C</code>, <code>Device:R</code></td>
+<td>Pin 5 PF0 and pin 6 PF1; Y2’s pins 2 and 4 on <code>GND</code></td>
+</tr>
+<tr>
+<td>Y1, C14, C16, R18</td>
+<td>32.768kHz, 16p, 16p, 1M (DNP)</td>
+<td><code>Device:Crystal</code>, <code>Device:C</code>, <code>Device:R</code></td>
+<td>Pin 3 PC14 and pin 4 PC15, through the local labels <code>OSC32_IN</code> and <code>OSC32_OUT</code></td>
+</tr>
+<tr>
+<td>R19</td>
+<td>100k</td>
+<td><code>Device:R</code></td>
+<td><code>NRST</code> up to <code>+3V3</code></td>
+</tr>
+<tr>
+<td>R24</td>
+<td>100k</td>
+<td><code>Device:R</code></td>
+<td><code>JTRST</code> up to <code>+3V3</code></td>
+</tr>
+<tr>
+<td>R20</td>
+<td>0R</td>
+<td><code>Device:R</code></td>
+<td><code>JTDI</code> to pin 39 PA15</td>
+</tr>
+<tr>
+<td>R29, R30, TP8</td>
+<td>100k, 100k (DNP), <code>BOOTSEL</code></td>
+<td><code>Device:R</code>, <code>Connector:TestPoint</code></td>
+<td>Pin 45 PB8-BOOT0: R29 up to <code>+3V3</code>, R30 down to <code>GND</code></td>
+</tr>
+<tr>
+<td>R27, R28</td>
+<td>100R</td>
+<td><code>Device:R</code></td>
+<td>PB8 (45) to <code>I2C_1_SCL</code>; PB9 (46) to <code>I2C_1_SDA</code></td>
+</tr>
+<tr>
+<td>R21, R22, R23</td>
+<td>100R (DNP)</td>
+<td><code>Device:R</code></td>
+<td>PA8 (30) to <code>I2C_1_SDA</code>; PA9 (31) and PA15 (39) to <code>I2C_1_SCL</code></td>
+</tr>
+<tr>
+<td>LD2, R17</td>
+<td>APT1608ZGC, 470R</td>
+<td><code>Device:LED</code>, <code>Device:R</code></td>
+<td>Anode on pin 13 PA5, through the local label <code>LD2</code>; cathode to R17, R17 to <code>GND</code></td>
+</tr>
+<tr>
+<td>TP1 to TP6</td>
+<td><code>NRST</code>, <code>JTRST</code>, <code>JTMS</code>, <code>JTCK</code>, <code>JTDO</code>, <code>JTDI</code></td>
+<td><code>Connector:TestPoint</code></td>
+<td>One on each JTAG signal</td>
+</tr>
+</tbody>
+</table>
+<p>The rest of U3’s signal pins go straight to the sheet’s labels. VBAT is pin 1, <code>FTDI_USER_PB</code> pin 2, <code>NRST</code> pin 7, the serial pair pins 10 and 11, <code>FRAM_WP</code> pin 25, and four of the JTAG signals pins 37, 38, 40 and 41. The fifth, <code>JTDI</code>, reaches pin 39 through R20. Every other signal pin takes a no-connect flag. </p>
+<p>Keep each crystal on the same sheet as the two pins it drives. A crystal’s two nets carry a small, sensitive signal between the crystal and the microcontroller. If you split them across a boundary, you add two sheet pins and two labels to a circuit that connects only to U3. That’s why the plan kept Y1 here, although the backup cell that keeps its clock running is on <code>storage_backup</code>. </p>
+<p>The analogue supply takes the third of the board’s power flags. Place it on the VDDA net, between FB3 and pin 21, for the same reason as <code>+5V</code> on <code>usb_power</code>. VDDA comes from <code>+3V3</code> through a ferrite bead, and the bead’s pins are passive. VREF+, pin 20, has only C22 and C24 on it. Nothing on the board feeds it, because the microcontroller can supply that pin from a reference buffer inside the chip, which the firmware switches on. </p>
+<p>PB8 is the boot pin, the second of the three places you read in the original. It’s BOOT0 and the I2C clock at once, so four parts meet on pin 45: R27 to the bus, R29 up, R30 down as a DNP option, and the test point TP8. Draw them as the table gives them, and you keep the original’s boot behaviour unchanged. LD2 follows LD1’s rule. Its anode goes to the <code>LD2</code> label on PA5, and its cathode goes towards R17 (Figure 3.13). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-mcu_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.13: <code>mcu</code>, the busiest of the six sheets. U3 is in the centre with a row of decoupling capacitors above it. Y2, the VDDA filter and the boot resistors on PB8 sit beside the pins they connect to, and the I2C selection resistors lead to the bus labels. Y1 and LD2, at the top right, connect to U3 through local labels.</p>
+<p>On a sheet this busy, a label can be hard to find. When I was wiring the bus resistors, I couldn’t see the <code>I2C_1_SCL</code> label that I’d placed at the plan stage, and I nearly placed a new global label with that name instead. The Search panel finds a label by its name. Open it from the “View” menu, under “Panels”, “Search”, or with “Ctrl+G”. It lists items from the whole schematic in tabs. Type a name in its filter box and click the “Labels” tab, and it lists every label on that net, on every sheet. If the panel is on its “Symbols” tab, a label’s name finds nothing, because that tab lists only symbols. Click an entry, and KiCad opens its sheet and selects it. </p>
+<p>When you run the ERC on this sheet, one new error appears, “Input Power pin not driven by any Output Power pins” on U3’s pin 1. VBAT’s power flag belongs on <code>storage_backup</code>, beside the coin cell, and you’ll place it there next. Leave the error for now, and commit with <code>Draw mcu: STM32G474, clocks, reset, boot and the I2C pin choice</code>. </p>
+<h3 id="sec:c03-sheet-storage-i2c">The <code>storage_backup</code> and <code>i2c_expansion</code> sheets</h3>
+<p>These two sheets are small, and together they finish the main board. They share one commit. The first, <code>storage_backup</code>, holds the memory and the coin cell, blocks E and F. <code>i2c_expansion</code> holds the rest of block G, the bus’s pull-ups and the connector that carries the bus to the island. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BAT1</td>
+<td>CR1225</td>
+<td><code>Device:Battery_Cell</code></td>
+<td>+ on the <code>VBAT</code> label, − on <code>GND</code>; no diode</td>
+</tr>
+<tr>
+<td>U4</td>
+<td>MB85RC1MT</td>
+<td><code>datalogger:MB85RC1MT</code></td>
+<td>Pin 5 SDA and pin 6 SCL on the bus labels; pin 7 WP on <code>FRAM_WP</code>; pin 1 NC takes a no-connect flag</td>
+</tr>
+<tr>
+<td>C18</td>
+<td>100n</td>
+<td><code>Device:C</code></td>
+<td>U4’s decoupling, on <code>+3V3</code></td>
+</tr>
+<tr>
+<td>R32, R34</td>
+<td>100k</td>
+<td><code>Device:R</code></td>
+<td>Pins 2 (A1) and 3 (A2) down to <code>GND</code>, which sets address 0x50</td>
+</tr>
+<tr>
+<td>R31, R33</td>
+<td>100k (DNP)</td>
+<td><code>Device:R</code></td>
+<td>The same pins up to <code>+3V3</code>, for another address</td>
+</tr>
+<tr>
+<td>R26, TP7</td>
+<td>1k, <code>FRAM_WP</code></td>
+<td><code>Device:R</code>, <code>Connector:TestPoint</code></td>
+<td>R26 pulls <code>FRAM_WP</code> up to <code>+3V3</code></td>
+</tr>
+</tbody>
+</table>
+<p>BAT1 needs two small corrections as you place it. The <code>Battery_Cell</code> symbol takes <code>BT</code> as its default reference, so change it to <code>BAT1</code>. Its value is <code>CR1225</code>, the cell the sourcing section chose. Then place the fourth power flag on the wire between BAT1’s + pin and the <code>VBAT</code> label. The cell’s symbol has no power output pin, and the flag is what tells the ERC that U3’s VBAT pin has a source. With this flag in place, the error you left on <code>mcu</code> goes away. </p>
+<p><code>FRAM_WP</code> is the memory’s write-protect line. R26 pulls it up to <code>+3V3</code>, and the microcontroller’s PB11 drives it, so that the firmware decides when the memory can be written. The memory’s pin 1 is NC, of type “Unconnected”, so it shows the same X as U1’s NC pins did. Give it a real no-connect flag too (Figure 3.14). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-storage_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.14: The <code>storage_backup</code> sheet. U4’s address straps stand in two columns to its left, with the fitted resistors below, to <code>GND</code>, and the DNP ones above, to <code>+3V3</code>. BAT1 and its power flag connect to the <code>VBAT</code> label, and <code>FRAM_WP</code> carries R26 and the test point TP7.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J2</td>
+<td>SM04B-SRSS-TB</td>
+<td><code>Connector_Generic_MountingPin:Conn_01x04_MountingPin</code></td>
+<td>Pin 1 <code>GND</code>, pin 2 <code>+3V3</code>, pin 3 <code>I2C_1_SDA</code>, pin 4 <code>I2C_1_SCL</code>; the mounting pin takes a no-connect flag</td>
+</tr>
+<tr>
+<td>R37, R38</td>
+<td>5.1k</td>
+<td><code>Device:R</code></td>
+<td>The bus pull-ups, <code>I2C_1_SCL</code> and <code>I2C_1_SDA</code> up to <code>+3V3</code></td>
+</tr>
+<tr>
+<td>D6</td>
+<td>TPD2E009</td>
+<td><code>datalogger:TPD2E009</code></td>
+<td>D+ on <code>I2C_1_SCL</code>, D− on <code>I2C_1_SDA</code></td>
+</tr>
+<tr>
+<td>D7</td>
+<td>ESD9X5.0</td>
+<td><code>datalogger:ESD9X5.0</code></td>
+<td>Cathode on <code>+3V3</code>, anode on <code>GND</code></td>
+</tr>
+<tr>
+<td>C13</td>
+<td>100n</td>
+<td><code>Device:C</code></td>
+<td>On <code>+3V3</code>, at J2</td>
+</tr>
+<tr>
+<td>TP11, TP12</td>
+<td><code>SDA</code>, <code>SCL</code></td>
+<td><code>Connector:TestPoint</code></td>
+<td>One on each bus line</td>
+</tr>
+</tbody>
+</table>
+<p><code>i2c_expansion</code> is where the bus leaves the main board. J2’s four pins carry ground, <code>+3V3</code> and the two bus lines, so the cable to the island carries power as well as the bus. D6 and D7 protect the three lines other than ground, because a connector is where static discharge enters a board. The two pull-ups for the whole bus are on this sheet, R37 and R38, and every device on the bus shares them. Their 5.1 kΩ, together with the capacitance of the cable to the island, sets how fast the bus lines rise. Chapter 4, Simulation: Checking a Circuit Before Copper, measures that rise time against the length of the cable in its section on the sensor island’s I2C link (Figure 3.15). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-i2c_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.15: <code>i2c_expansion</code>, the smallest sheet. D6 sits between the two bus labels, with the pull-ups R37 and R38 above it and the test points below. J2 is drawn with its pins in order from 1 to 4, and C13 and D7 share the <code>+3V3</code> rail beside it.</p>
+<p>With both sheets drawn, the ERC reports nothing on the main board. Only the labels on <code>sensor_island</code> are left as not connected. Commit with <code>Draw storage_backup and i2c_expansion: FRAM, coin cell and the bus</code>. </p>
+<h3 id="sec:c03-sheet-sensor-island">The <code>sensor_island</code> sheet</h3>
+<p><code>sensor_island</code> holds block H, the part of the board that breaks off. It carries the two sensors, their capacitors, the strap that sets the BME280’s address, and J3, the island’s end of the cable. J3 and its protection repeat the arrangement of J2 on the main board, so that the island is protected on its own when it’s connected by a cable. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value or part</th>
+<th>Symbol</th>
+<th>What matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U5</td>
+<td>SHT45</td>
+<td><code>Sensor_Humidity:SHT4x</code></td>
+<td>Pin 1 SDA, pin 2 SCL, pin 3 VDD, pin 4 VSS; address 0x44</td>
+</tr>
+<tr>
+<td>U6</td>
+<td>BME280</td>
+<td><code>Sensor:BME280</code></td>
+<td>Pin 3 SDI is the I2C data line and pin 4 SCK the clock; CSB (pin 2), VDDIO (6) and VDD (8) on <code>+3V3</code>; pins 1 and 7 on <code>GND</code></td>
+</tr>
+<tr>
+<td>R36</td>
+<td>100k</td>
+<td><code>Device:R</code></td>
+<td>U6’s pin 5 SDO down to <code>GND</code>, which sets address 0x76</td>
+</tr>
+<tr>
+<td>R35</td>
+<td>100k (DNP)</td>
+<td><code>Device:R</code></td>
+<td>SDO up to <code>+3V3</code>, for the other address</td>
+</tr>
+<tr>
+<td>C25 to C28</td>
+<td>100n</td>
+<td><code>Device:C</code></td>
+<td><code>+3V3</code> decoupling, beside the sensors</td>
+</tr>
+<tr>
+<td>J3</td>
+<td>SM04B-SRSS-TB</td>
+<td><code>Connector_Generic_MountingPin:Conn_01x04_MountingPin</code></td>
+<td>Pinned as J2; the mounting pin takes a no-connect flag</td>
+</tr>
+<tr>
+<td>D8</td>
+<td>TPD2E009</td>
+<td><code>datalogger:TPD2E009</code></td>
+<td>D+ on SCL, D− on SDA</td>
+</tr>
+<tr>
+<td>D9</td>
+<td>ESD9X5.0</td>
+<td><code>datalogger:ESD9X5.0</code></td>
+<td>Cathode on <code>+3V3</code>, anode on <code>GND</code></td>
+</tr>
+</tbody>
+</table>
+<p>The two sensors and the memory share the bus, so each needs an address of its own. The memory is at 0x50, the SHT45 at 0x44 and the BME280 at 0x76. You fix the SHT45’s address by the version you order. On the BME280, the SDO pin sets it, and R36 holds that pin low. </p>
+<p>Wire the sheet with the two bus labels you placed at the plan stage. Once it’s wired, the labels read <code>I2C_1_SDA</code> and <code>I2C_1_SCL</code> beside pins that the BME280 calls SDI and SCK. To make the island’s sheet read like the sensor’s datasheet, rename its two bus labels to <code>SDI</code> and <code>SCK</code>. Click each label, press “E”, and type the new name. Everything wired to the labels stays wired (Figure 3.16). </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_sheet-island_v10.png" style="width:100.0%" /></p>
+<p>Figure 3.16: The <code>sensor_island</code> sheet at stage 06, with its bus labels renamed to <code>SDI</code> and <code>SCK</code> as the steps describe. The two sensors share these labels, with their decoupling capacitors on the <code>+3V3</code> rail. R35 and R36 set the BME280’s address, and J3 with D8 and D9 brings the bus and its power in from the cable.</p>
+<p>When you run the ERC on this sheet, it reports four errors, two on <code>sensor_island</code> and two on the root, about hierarchical labels and sheet pins. Leave them for now, as you left the VBAT error on the <code>mcu</code> sheet. The next section runs the ERC across the whole hierarchy and deals with them. Save the sheet and commit it with <code>Draw sensor_island: SHT45, BME280 and the cable connector</code>. </p>
+<p>All six sheets are now drawn, and your history holds a commit for each step. Before you go on, open the stage folders from <code>02-usb-power/</code> to <code>06-sensor-island/</code> and compare each sheet with your own. Look at the polarised parts first, then at the power flags and the no-connect flags. Where your drawing differs, find out why before you change anything, because the difference might be a placement choice and not a fault. The next section gives every part its footprint and its order codes, and then runs the ERC across the whole hierarchy.</p>
+<h2 id="sec:c03-annotate-associate-erc">Annotate, associate, and ERC across the hierarchy</h2>
+<p>Every part on the six sheets now has a symbol and a reference, but nothing yet says which footprint it takes, where to buy it, or whether it’s fitted at all. This section finishes the schematic. You’ll check the references first. Then you’ll give every part its footprint, its order fields and its DNP setting, all in one window. Last, you’ll run the ERC across the whole hierarchy.</p>
+<p>Let’s start with the references. Open “Annotate Schematic” from the top toolbar. Choose “Entire schematic” and “Keep existing annotations”, and click “Annotate” (Figure 3.17). On this board annotation is a check, not a numbering step, just in case you missed a reference. You typed every reference as you placed its part, so the only parts KiCad renumbers are any you missed, whose references still end in <code>?</code>. When I ran it on my finished sheets it changed nothing, and the board kept all 107 of its references. The original has 109, and the two that are missing are the logos you left off. </p>
+<p>Be careful not to choose “Reset existing annotations” in this dialogue. That option renumbers every part on the board, and Antmicro’s numbering, which this book and every later chapter use, would be gone. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_annotate_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.17: The “Annotate Schematic” dialogue, set to check the entire schematic and keep the references that are already there. With these settings, annotation numbers only a part whose reference still ends in <code>?</code>.</p>
+<p>The footprints, the order fields and the DNP flags all go in through one window. Open it from the “Tools” menu with “Bulk Edit Symbol Fields…”. The dialogue that opens is titled “Symbol Fields Table”, and it lists every symbol in the whole hierarchy, not only those on the sheet you’re looking at. By default it groups identical symbols into one row, so the sixteen 100 nF capacitors share a row and so do the twelve 0 Ω links. Click a row, and KiCad highlights its symbols on the canvas, which is a quick way to check what a group holds. </p>
+<p>Type each footprint into the “Footprint” cell of its group row (Figure 3.18). One edit reaches every symbol in the group. Every resistor and capacitor takes the 0402 footprints, <code>Resistor_SMD:R_0402_1005Metric</code> and <code>Capacitor_SMD:C_0402_1005Metric</code>. The other parts are in the table below. A symbol whose library entry already names its footprint, such as <code>AP7375-33SR</code> with the <code>SOT-23</code> it kept from its parent, arrives with the cell filled, so check it instead of typing it. </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parts</th>
+<th>Footprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1 to D4, D7, D9</td>
+<td><code>Diode_SMD:D_SOD-923</code></td>
+</tr>
+<tr>
+<td>D5, D6, D8</td>
+<td><code>Package_TO_SOT_SMD:Texas_DRT-3</code></td>
+</tr>
+<tr>
+<td>FB1 to FB3</td>
+<td><code>Inductor_SMD:L_0603_1608Metric</code></td>
+</tr>
+<tr>
+<td>LD1, LD2</td>
+<td><code>LED_SMD:LED_0603_1608Metric</code></td>
+</tr>
+<tr>
+<td>J1</td>
+<td><code>Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal</code></td>
+</tr>
+<tr>
+<td>J2, J3</td>
+<td><code>Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal</code></td>
+</tr>
+<tr>
+<td>BAT1</td>
+<td><code>Battery:BatteryHolder_LINX_BAT-HLD-012-SMT</code></td>
+</tr>
+<tr>
+<td>Y1</td>
+<td><code>Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm</code></td>
+</tr>
+<tr>
+<td>Y2</td>
+<td><code>Crystal:Crystal_SMD_Abracon_ABM3B-4Pin_5.0x3.2mm</code></td>
+</tr>
+<tr>
+<td>U1</td>
+<td><code>Package_DFN_QFN:QFN-32-1EP_5x5mm_P0.5mm_EP3.1x3.1mm</code></td>
+</tr>
+<tr>
+<td>U2</td>
+<td><code>Package_TO_SOT_SMD:SOT-23</code></td>
+</tr>
+<tr>
+<td>U3</td>
+<td><code>Package_QFP:LQFP-48_7x7mm_P0.5mm</code></td>
+</tr>
+<tr>
+<td>U4</td>
+<td><code>Package_SO:SOIC-8_3.9x4.9mm_P1.27mm</code></td>
+</tr>
+<tr>
+<td>U5</td>
+<td><code>Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad</code></td>
+</tr>
+<tr>
+<td>U6</td>
+<td><code>Package_LGA:Bosch_LGA-8_2.5x2.5mm_P0.65mm_ClockwisePinNumbering</code></td>
+</tr>
+<tr>
+<td>MP1 to MP3</td>
+<td><code>MountingHole:MountingHole_2.7mm_M2.5_Pad</code></td>
+</tr>
+<tr>
+<td>TP1 to TP6</td>
+<td><code>TestPoint:TestPoint_Pad_D1.5mm</code></td>
+</tr>
+<tr>
+<td>TP7 to TP12</td>
+<td><code>TestPoint:TestPoint_Pad_D1.0mm</code></td>
+</tr>
+</tbody>
+</table>
+<p>KiCad also has an “Assign Footprints…” tool for this job. I used the table because the order fields and the DNP flags go in through the same window, so one window does all three jobs. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_fields-footprints_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.18: Footprints in the Symbol Fields Table. Each row is a group of identical symbols, with its references and its quantity. The selected <code>100n</code> row holds sixteen capacitors, and the single footprint typed into its “Footprint” cell applies to all of them.</p>
+<p>Check each cell before you move on. A footprint name that doesn’t exist in any library raises an ERC warning. When I filled this table, I pasted Y2’s part number into its “Footprint” cell by mistake, and the ERC flagged Y2 with a warning that named the footprint. </p>
+<p>Let’s add the order fields next. They use Volume 2’s field names: <code>MPN</code> for the manufacturer’s part number, <code>Manufacturer</code>, and <code>Supplier</code> for the distributor you’ll order from. Define them once for the project, in “Schematic Setup”, on its “Field Name Templates” page under “General”. Back in the Symbol Fields Table, each template field appears in the list of fields with its “Include” box clear. Tick “Include” for all three, and each one becomes a column of the table. </p>
+<p>Then fill the columns a group at a time, from the parts you chose in the section on sourcing the parts (Figure 3.19). Leave all three fields empty on the mounting holes and the test points, because nobody buys those parts. Don’t type <code>none</code> into them. A BOM prints whatever a field holds, so a literal <code>none</code> becomes a part number on every test point’s line. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_fields-table_v10.png" style="width:85.0%" /></p>
+<p>Figure 3.19: The order fields in place. Each group row now carries its manufacturer’s part number and its manufacturer, and these fields become columns of the bill of materials.</p>
+<p>Here I want to clarify something about the field list. It shows every field that any symbol in the design carries, and a library symbol can carry fields of its own. <code>Device:Crystal_GND24</code>, the symbol of Y2, has two private library fields named <code>KLC_S3.3</code> and <code>KLC_S4.1</code>. When I applied the table, KiCad added both, empty, to every other symbol, and they appeared as two empty columns in the BOM. If a field you didn’t define appears in the list, select its row in the field list, click the bin button under the list, and click “Apply”. Then close the table, open it again, and check that the field hasn’t come back. In my project the first attempt left the fields on every symbol, and a second attempt in the same way removed them for good. </p>
+<p>The last column is DNP. The 13 DNP parts are all resistors, spread across several groups, and the grouping makes it hard to tick only the right ones. Untick “Group symbols” so that every symbol has a row of its own. Use the filter box to show only the resistors. Then drag the “DNP” column to the left, next to “Reference”, so that each tick goes in the row you mean. Tick R1, R11, R15, R16, R18, R21 to R23, R25, R30, R31, R33 and R35, and click “Apply”. On the sheets, KiCad draws a cross over each DNP part. </p>
+<p>A BOM exported with DNP parts excluded leaves all 13 out. On my board it lists 91 parts, where the full list has 104. The mounting holes aren’t in either list, because their symbols are excluded from the BOM. </p>
+<p>Now let’s run the ERC across the whole hierarchy. Open the “Electrical Rules Checker” from the “Inspect” menu, as in Volume 1, and click “Run ERC”. The labels that were waiting on undrawn sheets are all connected now, so you might expect a clean report. However, the report lists the four errors you left when you finished the island (Figure 3.20). </p>
+<ul>
+<li>“Sheet pin I2C_1_SDA has no matching hierarchical label inside the sheet”, on the root</li>
+<li>“Sheet pin I2C_1_SCL has no matching hierarchical label inside the sheet”, on the root</li>
+<li>“Hierarchical label SCK has no matching sheet pin in the parent sheet”, on <code>sensor_island</code></li>
+<li>“Hierarchical label SDI has no matching sheet pin in the parent sheet”, on <code>sensor_island</code></li>
+</ul>
+
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_erc-3a_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.20: The ERC across the hierarchy, with the sensor island’s labels renamed. Two errors are on the root, where the <code>sensor_island</code> symbol has sheet pins named <code>I2C_1_SDA</code> and <code>I2C_1_SCL</code> with no labels to match inside. The other two are on the island, where the labels <code>SDI</code> and <code>SCK</code> have no sheet pins to match on the root.</p>
+<p>These errors are the mistake I told you about at the start of the chapter. You made it when you renamed the island’s labels to <code>SDI</code> and <code>SCK</code>, following my instructions in The <code>sensor_island</code> sheet. The four errors describe one fault from its two sides. A hierarchical label connects only to the sheet pin of the same name on the parent sheet. The rename changed the labels, but the sheet pins on the root kept their old names, and each side lost its partner. Every wire on the island is still intact, and so is every wire on the root. However, nothing connects the two, so the sensors are cut off from the bus. The island sheet looks tidy, and the names match the BME280’s datasheet, so you won’t find this fault by reading the sheet. The ERC finds it because it compares the two sides of the interface. Chapter 1 described this check in its section on ERC across a hierarchy. </p>
+<p>If you didn’t rename the labels, your report doesn’t list these four errors, and there’s nothing to fix, because your island already matches stage 07. Otherwise, fix the mistake where you made it. Open <code>sensor_island</code>, click the <code>SDI</code> label, press “E”, and type <code>I2C_1_SDA</code>. Do the same for <code>SCK</code>, which becomes <code>I2C_1_SCL</code>. You could clear the errors by renaming the two sheet pins on the root instead. However, the island’s sheet pins would then carry names that no other sheet uses for the same bus, and the later chapters use <code>I2C_1_SDA</code> and <code>I2C_1_SCL</code> on every sheet. A sheet’s interface has two sides, and the names on the two sides must match. If you want the BME280’s pin names on the sheet, the symbol already shows them beside its pins. </p>
+<p>Run the ERC again, and it reports no errors and no warnings (Figure 3.21). This board needed no exclusions. If the ERC reports something you’ve checked and decided to accept, right-click it in the list and choose “Exclude with comment…”. KiCad stores the exclusion and your comment in the <code>.kicad_pro</code> file. Chapter 7, Rules as Code: the Design Rule Language, shows how to keep exclusions under review in its section on exclusions, and keeping them honest under Git. </p>
+
+<p><img src="/assets/klp5e-vol3/ch03/ch03_erc-clean_v10.png" style="width:65.0%" /></p>
+<p>Figure 3.21: The ERC on the finished schematic, with nothing to report across the root and its six sheets.</p>
+<p>A clean ERC means that every connection is consistent, not that it’s the circuit you meant. So I compared my finished schematic with Antmicro’s, net by net, checking which parts connect to each net rather than what the nets are called. All 89 nets match. Some wiring mistakes pass the ERC, such as a wire on the wrong pin of the right part. Chapter 8, Automating KiCad: kicad-cli and Python on the Files, uses a script to find a mistake of this kind, in its section on reading checknet.py, and how you check the checker. </p>
+<p>Save every sheet and commit with <code>Fix the island's bus labels; add footprints, order fields and DNP</code>. Your schematic now matches stage <code>07-schematic-complete/</code>. </p>
+<h2 id="sec:c03-first-commits">The first commits</h2>
+<p>The datalogger has been under Git since you planned its hierarchy. Let’s read the history back. Open a terminal in the project folder and type <code>git log --oneline</code>. It lists your commits, newest first, one line each:</p>
+<pre class="text"><code>8d7564a Fix the island&#39;s bus labels; add footprints, order fields and DNP
+3169380 Draw sensor_island: SHT45, BME280 and the cable connector
+a60fabf Draw storage_backup and i2c_expansion: FRAM, coin cell and the bus
+dc4ff87 Draw mcu: STM32G474, clocks, reset, boot and the I2C pin choice
+ed69545 Draw usb_uart: FT232RNQ bridge, UART and JTAG links
+c8bdc53 Draw usb_power: USB-C input, protection and the 3.3V regulator
+ad8ee43 Plan the hierarchy: root sheet, six sheets and their interfaces</code></pre>
+
+<p>Your hashes will differ from mine, because a hash depends on the author, the time and the contents of the commit, but the messages should read the same. Read from the bottom up, they follow the order of the chapter. The plan comes first, then one commit for each step of the drawing, and the finishing work last. The book’s own repository has a few more commits than this, because I corrected two of the stages after I’d made them. Each stage folder holds the version this chapter describes. </p>
+<p>Two of the licence’s duties are still outstanding as files. Antmicro’s design came with a <code>LICENSE</code> file, and your version has to carry it. Copy <code>LICENSE</code> from your clone of the original into the project folder, unchanged. Copy only that one file. The rest of Antmicro’s repository stays in its own folder, and never in this one. If you commit the original design here, your repository holds two schematics of the same board, and its history no longer separates Antmicro’s work from yours. </p>
+<p>Then write a <code>README.md</code> in the project folder. It says where the design came from, at which commit, under which licence, and what you changed. A README along these lines is enough:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># MCU Datalogger</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>Derived from Antmicro&#39;s Environment Sensor,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ot">&lt;https://github.com/antmicro/environment-sensor&gt;</span>, at commit</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="in">`c8761240928e3aeb25eb5d77977b3b764567f9e0`</span>.</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>Copyright (c) 2022-2025 Antmicro. Licensed under the Apache License,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>Version 2.0; see <span class="in">`LICENSE`</span>.</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">## What changed</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>The schematic was redrawn in KiCad 10 as a root sheet and six child</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>sheets, using KiCad&#39;s standard library and a small project library.</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>Parts that can no longer be bought were replaced, and the Antmicro</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>and OSHW logos were removed.</span></code></pre></div>
+<p>With the README, the licence’s duties are met in three places. The README and Comment1 in the title block say what changed, the credit text on the root sheet and the README keep Antmicro’s copyright notice, and <code>LICENSE</code> ships with the design. Commit both files with a message such as <code>Add the licence and README: credit Antmicro's design</code>. </p>
+<p>Now look at the title block of any sheet. Comment2 holds <code>${VCSSHORTHASH}</code>, and it now prints the first eight characters of your latest commit. <code>git log --oneline</code> shows seven, so the title block’s hash is one character longer than the log’s and starts with the same seven. Because you ticked “Export to other sheets” when you set up the page, the hash appears on all seven sheets. The hash is the one of the last commit at the moment KiCad draws or plots the sheet. So commit first, then print or export the schematic, and the paper copy names the commit it came from. A copy of the project outside a Git repository prints “no hash”. </p>
+<p>The last step is to put the repository on GitHub, as you did for the blinker in Chapter 2, Version Control with Git, in its section on sharing on GitHub. Create an empty repository on GitHub, without a README, a licence or a <code>.gitignore</code>. Your project already has all three, and a second set created on GitHub would put a commit there that your project doesn’t have, so GitHub would refuse your first push. In KiCad, right-click a file in the “Project Files” tree, choose “Version Control”, then “Configure Default Remote…”, and enter the repository’s address, your account name and your access token. Then choose “Push main to origin/main” from the same menu. The status bar reads “Pushed main to origin/main.” when your history is on GitHub. </p>
+<p>The datalogger’s schematic is finished. It holds every circuit of Antmicro’s board, net for net, redrawn as a hierarchy with parts you can buy today, and its history records each decision in a commit. Before any of it becomes copper, you’ll check two of its circuits in a simulator. Chapter 4, Simulation: Checking a Circuit Before Copper, tests the analog supply filter and the sensor island’s I2C link. Then Chapter 6, Project: MCU Datalogger, Layout Two Ways, lays the board out, starting with the two-layer layout. Let’s move on to the simulator.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>JTAG</strong>: a standard interface for programming and debugging a chip through a few dedicated pins. Through it, a computer can load a program into a microcontroller and stop, step and inspect it while it runs.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><strong>Option bytes</strong>: a few bytes of flash memory in an STM32 that hold its configuration, including how it chooses where to start after a reset. ST ships every part with the same factory values.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p><strong>Lifecycle status</strong>: the manufacturer’s statement of where a part is in its production life. A part is usually active, not recommended for new designs, or obsolete. Distributors show the status beside each part number.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p><strong>Obsolete part</strong>: a part its manufacturer no longer makes. Whatever stock remains is all there will ever be.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>A <strong>bit-bang mode</strong> hands a chip’s pins over to software. The software then produces a protocol by setting and reading the pins one at a time, instead of using hardware built for that protocol. Working this way is called bit-banging.<a data-jump="fnref5" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
