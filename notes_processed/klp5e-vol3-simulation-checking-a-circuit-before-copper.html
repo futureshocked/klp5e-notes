@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Simulation: Checking a Circuit Before Copper — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Simulation: Checking a Circuit Before Copper</h1>
+
+<p>In Chapter 3, Project: MCU Datalogger, Schematic, you drew the schematic of the datalogger, the board that most of this volume is built around. The datalogger is based on Antmicro’s Environment Sensor. Its microcontroller reads two sensors over an I2C bus and stores the readings in a memory chip. The two sensors sit on the ‘sensor island’, a small part of the board that you can break off and connect with a cable. The next step for the datalogger is its layout, in Chapter 6, Project: MCU Datalogger, Layout Two Ways. Before that, this chapter checks two parts of the circuit, because a resistor or a capacitor is easier to change in the schematic than on a finished board.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c04-what-simulator-is" role="link" tabindex="0">What the simulator is and what it is not</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-simulation-workflow" role="link" tabindex="0">The simulation workflow</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-giving-symbol-model" role="link" tabindex="0">How to assign a model to a symbol</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-transient-analysis-blinker" role="link" tabindex="0">Transient analysis: watching the blinker run</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-i2c-rise-time" role="link" tabindex="0">The sensor island’s I2C link: rise time against cable length</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-supply-filter-ac" role="link" tabindex="0">The analogue supply filter: an AC analysis with the manufacturer’s model</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-reading-result-critically" role="link" tabindex="0">Reading a result critically</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c04-forward-pointer-ibis" role="link" tabindex="0">Forward pointer: driving this simulator with IBIS models</a>
+    </li>
+  </ul>
+</details>
+
+<p>The datalogger’s schematic passes KiCad’s Electrical Rules Check (ERC), so you know that its pins are connected in a consistent way. The ERC doesn’t tell you whether the circuit works. It checks connections, not values. For example, the ERC will not catch a resistor that’s ten times too large because it doesn’t know what the correct value is. Until now, the way to find such a mistake was to build the board and measure it, or to determine the correct values from reference designs, or to calculate them upfront. But what if you don’t have a reference design, or an upfront calculation is not possible or practical? In this chapter, you’ll learn to determine component values and circuit behaviours using the circuit simulator that’s built into KiCad.</p>
+<p>You have two reasons to use the simulator before you start the layout. In Chapter 3, you drew two circuits as the original design has them, and left a question open on each.</p>
+<ol type="1">
+<li><strong>How long may the sensor island’s cable be?</strong> The resistors R37 and R38 pull the two I2C lines up to 3.3 V. A longer cable adds capacitance, and with more capacitance the lines rise more slowly. You drew these resistors in the section that goes through the schematic sheet by sheet.</li>
+<li><strong>Does the analogue supply filter do its job?</strong> The ferrite bead FB3 and the capacitors C19 and C20 are there to keep noise away from VDDA, the microcontroller’s analogue supply pin. You met this filter in the section on planning the power.</li>
+</ol>
+<p>You won’t start with either of them. First, you’ll learn the simulator on a circuit you already know, the 555 LED blinker that you drew in Volume 1 and put under version control in Chapter 2. This way, you’ll know what the right answer looks like before the simulator gives you one, and if something is wrong you’ll recognise it. Then you’ll build two small circuits from the datalogger’s schematic, one for each question, and use the results to decide whether the design should change before layout.</p>
+<p>Each of the three circuits is a small project of its own. The finished projects are in this volume’s projects repository, <code>KLP-5e-Vol3-Projects</code>, under <code>ch04-simulation/</code>, next to the blinker you’ll start from. Let’s begin with what the simulator does, and what it can’t do.</p>
+
+<h2 id="sec:c04-what-simulator-is">What the simulator is and what it is not</h2>
+<p>KiCad doesn’t solve circuits itself. The program that does the calculation is called ‘ngspice’. KiCad ships with an instance of ngspice built in. It belongs to a family of circuit simulators known as SPICE<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a>. KiCad’s simulator window is the part you see (Figure 4.1).</p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_simulator-in-kicad_v10.png" style="width:100.0%" /></p>
+<p>Figure 4.1: ngspice at work inside KiCad. The “SPICE Simulator” window is in front, and part of the circuit it’s simulating is visible behind it, in the Schematic Editor. KiCad draws the plot, and the text below it comes from ngspice. This is the datalogger’s analogue supply filter, which you’ll simulate later in this chapter.</p>
+<p>KiCad and ngspice share the work in three steps (Figure 4.2). </p>
+<ol type="1">
+<li>KiCad turns your schematic into a ‘SPICE netlist’, a text file that lists every part, the nets it connects to, and its value.</li>
+<li>ngspice reads the netlist and calculates the voltages and currents in the circuit.</li>
+<li>KiCad plots the result.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_simulator-chain_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.2: How a schematic becomes a plot. KiCad writes the netlist and draws the result, and ngspice does the calculation in between. The models join the circuit at the netlist. The board isn’t part of the chain.</p>
+<p>You can read the netlist yourself. The command is “Show SPICE Netlist”, in the simulator’s “Simulation” menu. These are three of its lines for the blinker:</p>
+<pre class="text"><code>R1 VCC /DISCH 10k
+R2 /DISCH /TIMING 47k
+C2 /TIMING GND 10u</code></pre>
+<p>Each line names a part, the two nets it sits between, and its value. The file has no information about what the part looks like, who makes it or where it is on the board. ngspice only uses the information embedded in these lines and knows nothing else about your design. </p>
+<p>So how does ngspice know what a resistor does? Each part, like a resistor, is mathematically defined by a ‘model’. A model is a set of equations that describes how the part behaves. For R2, the equation is Ohm’s law, with a resistance of 47 kΩ. Your own R2 will differ a little from 47 kΩ, because every resistor has a tolerance, and its resistance also changes as it warms up. The model has neither effect unless somebody puts it there. The results you get are about the models, and they describe your circuit only as well as the models describe your parts. Keep this in mind for the whole chapter. For example, the datalogger’s capacitor C20 is labelled 2.2 µF, and that’s the value KiCad gives to its model. But a small ceramic capacitor loses capacitance when there’s a DC voltage across it. On our board, C20 has 3.3 V across it, and its capacitance drops to 0.91 µF. </p>
+<p>KiCad supplies the simplest models for you. If a symbol has exactly two pins and its reference begins with R, L or C, KiCad treats it as an ideal resistor, inductor or capacitor and reads its value from the symbol’s “Value” field. Every other part needs a model that you’ll have to find and assign to the part. If a part has no effect on the question you’re asking, as with a connector, you can leave it out of the simulation with the “Exclude from simulation” attribute. </p>
+<p>With a model for every part, ngspice can calculate the voltage on every net and the current through every part. You’ll use two kinds of analysis in this chapter. A ‘transient analysis’ calculates how voltages and currents change over time, like the screen of an oscilloscope. KiCad calls it “TRAN”, and you’ll use it for the blinker and for the I2C lines. An ‘AC analysis’ calculates how a circuit responds to signals of different frequencies. KiCad calls it “AC”, and you’ll use it for the supply filter. KiCad offers several more, such as “DC” and “NOISE”, but you don’t need them for these three circuits. </p>
+<p>Here I want to clarify something. A simulation with a good result doesn’t mean that the board will work. There are three kinds of fault that a simulator can’t find.</p>
+<ol type="1">
+<li><strong>Faults in the layout.</strong> The simulator reads the schematic, not the board. Physical phenomena such as the resistance of a long track, the coupling between two tracks that run side by side, and the temperature of a part next to a hot regulator are all outside the simulation.</li>
+<li><strong>Faults in a footprint.</strong> If a footprint’s pads are numbered in the wrong order, the part is wired wrongly on the board. The simulation still runs on the correct schematic, and the simulated plot will look right, but the real device will not work.</li>
+<li><strong>Faults in a model.</strong> If a model’s pins are connected in the wrong order, the simulator will calculate the wrong circuit and will give no warning. The ERC doesn’t report it either. You’ll see this happen to the blinker’s LED later in this chapter.</li>
+</ol>
+
+<p>The simulator doesn’t replace the ERC or the design rules check. It checks something that neither of them looks at, the effect of your parts’ values on the circuit.</p>
+<p>When should you simulate? My rule is to simulate when a value is in doubt and a formula isn’t offering a clear answer. The blinker’s frequency has a formula, so you don’t need a simulator to choose R2, and that makes it a good circuit to learn on. That’s because we can solve the same circuit with the formula and the simulator, and then compare the results. But the supply filter is different. Its behaviour depends on a ferrite bead that no single value describes, and on a capacitor whose capacitance changes with voltage. In this case, a simulation tells you much more than a quick calculation.</p>
+<p>I also keep each simulation small. It’s tempting to open the datalogger’s schematic and simulate the whole board, but I don’t recommend it. The microcontroller is the largest part of that circuit, its behaviour depends on its firmware, and I don’t know of any SPICE model that would be useful here. You would spend your time on models for parts that have nothing to do with your question. Take the few parts that decide the answer, draw them on a sheet of their own, and simulate those.</p>
+<h2 id="sec:c04-simulation-workflow">The simulation workflow</h2>
+<p>Every simulation in this chapter follows the same six steps.</p>
+<ol type="1">
+<li><strong>Draw only the circuit in question.</strong> Leave out everything that doesn’t affect the answer.</li>
+<li><strong>Add the sources.</strong> A simulation needs its own power supply and its own input signals.</li>
+<li><strong>Give every part a model, or exclude it.</strong> Resistors, capacitors and inductors already have theirs.</li>
+<li><strong>Choose an analysis.</strong> Decide whether you want to see the circuit over time or over frequency, and set the range.</li>
+<li><strong>Run it and plot the signals.</strong> Choose which voltages and currents to see.</li>
+<li><strong>Measure, and compare with an estimate made by hand.</strong> If the two don’t agree, find out why before you trust either of them.</li>
+</ol>
+
+<p>Let’s take the first two steps on the blinker. Copy the <code>ch04-simulation/blinker-start/</code> folder to the place where you keep your own projects, and open <code>ch02-blinky.kicad_pro</code> from your copy. This is the blinker as you finished it in Chapter 2, with one difference. R2 is 47 kΩ again, the value from Volume 1, because Chapter 2 ended with 100 kΩ. If you’d like to remind yourself how the circuit works, Volume 1’s Chapter 2, A Hands-On Tour: Schematic, has an explainer on how the blinker works.</p>
+<p>Don’t simulate in this project. Make a copy and work in that. A schematic for simulation contains things that the board doesn’t need, such as a battery that exists only as a symbol, and you don’t want them in a design that goes to a fabricator. In the Project Manager, choose “Save As…” from the “File” menu, or press “Ctrl+Shift+S”. Type <code>blinker-sim</code> as the name and click “Save”. KiCad creates a folder with that name, renames the project’s files to match, and opens the copy. </p>
+<p>The circuit is already as small as it can be, so step one is done. For step two, look at how the blinker gets its power. The battery connects through J1, and a connector has no voltage of its own. Replace it, for the simulation only, with a voltage source.</p>
+<ol type="1">
+<li>Open the schematic, select J1 and press “E” to open its properties. Tick “Exclude from simulation” and click “OK”. J1 stays on the sheet, but the simulator ignores it.</li>
+<li>Press “A”, and add the symbol <code>VDC</code> from the <code>Simulation_SPICE</code> library. This library comes with KiCad, and its symbols already have models.</li>
+<li>Set the source’s reference to V1 and its value to 9. For this symbol, the value is the voltage.</li>
+<li>Connect the source’s + pin to a <code>VCC</code> symbol and its − pin to a <code>GND</code> symbol.</li>
+<li>Save the schematic.</li>
+</ol>
+
+<p>Now open the simulator. Choose “Simulator” from the “Inspect” menu. A new window opens, titled “SPICE Simulator”, and KiCad immediately passes the circuit to ngspice. The messages in the lower part of the window come from ngspice. Two of them are complaints. One is “can’t find model ‘led’”. The other is “Unable to find definition of model”, and the line above it names <code>u1</code>. </p>
+<p>These two messages are what you should expect at this point. ngspice has a model for the three resistors, the two capacitors and the new source, and it has nothing for the LED and the 555. You haven’t completed step three yet. When you see a message like these on a circuit of your own, look for the part’s reference in the lines around it, because that’s the part that needs a model. </p>
+<p>Before you give the two parts their models, let’s look around the window (Figure 4.3).</p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_simulator-window_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.3: The “SPICE Simulator” window, as it will look when you’ve completed the next two sections. On the left are the plot (❶) and the console (❷). On the right are the signal list (❸), the cursors (❹), the measurements (❺) and the tuned values (❻). I’ve switched the plot to a white background so that it prints well.</p>
+<ol type="1">
+<li><strong>The plot (❶).</strong> Each analysis has its own tab here. The plot stays empty after a run until you choose a signal.</li>
+<li><strong>The console (❷).</strong> ngspice writes its messages here. Read them after every run.</li>
+<li><strong>The signal list (❸).</strong> This list holds every voltage and current you can plot. Tick a signal’s “Plot” box to draw it.</li>
+<li><strong>The cursors (❹).</strong> When you place a cursor on a curve, its position appears here.</li>
+<li><strong>The measurements (❺).</strong> Values that KiCad calculates from a curve, such as its maximum, appear here.</li>
+<li><strong>The tuned values (❻).</strong> This area is empty until you add a part to it. You’ll use it to try other values for R2 without editing the schematic.</li>
+</ol>
+
+<p>There are two mistakes that are easy to make in this window. If a run finishes and the plot is empty, the simulation hasn’t failed. No signal is ticked yet. The other mistake is about the “R” key, which runs the simulation. In the Schematic Editor, the same key rotates the selected symbol. So before you press “R”, click in the simulator window to bring it to the front, or use the “Run Simulation” button on its toolbar. </p>
+<p>The simulator’s setup isn’t part of the schematic. To keep it, choose “Save Workbook” from the simulator’s “File” menu, or press “Ctrl+S” with the simulator in front. KiCad writes a file with the extension <code>.wbk</code>. This ‘workbook’ holds your analyses, the signals you plotted and your measurements. It doesn’t hold the results or the tuned values. The next time you open the simulator in the same project, KiCad loads the workbook for you, and one press of “R” brings the plot back. There’s nothing to save yet, but you’ll do this at the end of each simulation in this chapter. </p>
+<p>If you’d like to see finished examples, KiCad comes with a set of demonstration circuits for the simulator. In the Project Manager, choose “Open Demo Project…” from the “File” menu, and look in the <code>simulation</code> folder. Before you change one of these projects, use “Save As…” to make a copy in a folder of your own. </p>
+<p>Two parts still have no model. Let’s give them one.</p>
+<h2 id="sec:c04-giving-symbol-model">How to assign a model to a symbol</h2>
+<p>A ‘SPICE model’ is a description of a part that a circuit simulator can calculate with. When a part doesn’t have one, I look for one in three places, in this order.</p>
+<ol type="1">
+<li><strong>KiCad’s built-in models.</strong> They cover the basic parts, such as diodes, transistors, switches and sources. You choose the kind of part and type its values.</li>
+<li><strong>The maker of the part.</strong> Many manufacturers publish SPICE models as files on their websites. You’ll use one from Murata later in this chapter.</li>
+<li><strong>A model of your own.</strong> This is the last choice, because you have to write it and then show that it’s right.</li>
+</ol>
+
+<p>The blinker needs two of these three. The LED is a diode, so a built-in model will do. The 555 is more difficult. KiCad’s 555 symbols have no model, and Texas Instruments offers one for the TLC555, the CMOS version of the chip, but I couldn’t find one for the NE555 on our board. So this book has its own. </p>
+<p>I wrote the model for the 555 with the help of an AI assistant, Anthropic’s Claude, and you can see it below. You don’t need to type it, because the file is in this volume’s projects repository as <code>ch04-simulation/blinker-sim/ne555.lib</code>. Copy <code>ne555.lib</code> into your own <code>blinker-sim</code> folder. The model has four blocks, the divider, the flip-flop, the output and the discharge transistor, and a comment at the start of each one names it.</p>
+<pre class="text"><code>* NE555 timer: a functional model for KiCad&#39;s simulator
+* KiCad Like a Pro 5e, Volume 3, Chapter 4
+* Written with an AI assistant (Anthropic&#39;s Claude) from TI&#39;s NE555
+* datasheet, SLFS022K (March 2026). Typical values at 25 degrees C.
+* Not modelled: supply current, pin currents, speed, temperature, spread.
+.subckt KLP_555 GND TRIG OUT RESET CONT THRES DISCH VCC
+* The divider: three equal resistors set 2/3 and 1/3 of the supply
+R1 VCC CONT 5k
+R2 CONT third 5k
+R3 third GND 5k
+* The flip-flop: RESET wins, then TRIG sets, then THRES resets, else hold
+B1 next GND V = V(RESET,GND) &lt; 0.7 ? 0 :
++ V(TRIG,GND) &lt; V(third,GND) ? 1 :
++ V(THRES,GND) &gt; V(CONT,GND) ? 0 :
++ V(q,GND) &gt; 0.5 ? 1 : 0
+R4 next q 1k
+C1 q GND 1n
+* The output: 1.36 V below VCC when high, GND when low, through 4 ohms
+B2 drive GND V = V(q,GND) &gt; 0.5 ? V(VCC,GND) - 1.36 : 0
+R5 drive OUT 4
+* The discharge transistor: on while the output is low
+B3 off GND V = 1 - V(q,GND)
+S1 DISCH GND off GND DIS
+.model DIS SW(VT=0.5 VH=0.1 RON=19 ROFF=1G)
+.ends</code></pre>
+
+<p>Lines that begin with an asterisk are comments. The line that begins with <code>.subckt</code> gives the model its name, <code>KLP_555</code>, and lists its eight pins in the order of the real chip. Between that line and <code>.ends</code> are four blocks, and they follow the explanation of the chip in Volume 1’s Chapter 2, A Hands-On Tour: Schematic, in its explainer on how the blinker works.</p>
+<ol type="1">
+<li><strong>The divider.</strong> Three equal resistors divide the supply into thirds. They set the two voltages that the timing capacitor is compared with.</li>
+<li><strong>The flip-flop.</strong> The line that begins with <code>B1</code> makes the decision. When TRIG falls below one third of the supply, the output goes high. When THRES rises above two thirds, the output goes low. Between the two, the output stays as it was. RESET overrides both.</li>
+<li><strong>The output.</strong> A high output is a little lower than the supply, and a low output is close to ground.</li>
+<li><strong>The discharge transistor.</strong> This is a switch that connects DISCH to ground while the output is low, and it empties the timing capacitor through R2.</li>
+</ol>
+
+<p>Why should you trust a model that was written with an AI assistant? You shouldn’t, until you know where its numbers come from. An assistant can write a model that runs, and that looks right, with a wrong value in it. So I checked every electrical value against Texas Instruments’ datasheet for the NE555 (document SLFS022K). This is where each one comes from:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>In the model</th>
+<th>Value</th>
+<th>In the datasheet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thresholds</td>
+<td>2/3 and 1/3 of the supply</td>
+<td>Sections 5.5 and 6.2</td>
+</tr>
+<tr>
+<td>Reset level</td>
+<td>0.7 V</td>
+<td>Section 5.5</td>
+</tr>
+<tr>
+<td>High output</td>
+<td>1.36 V below the supply, through 4 Ω</td>
+<td>Figure 5-4: 1.40 V below the supply at 10 mA</td>
+</tr>
+<tr>
+<td>Low output</td>
+<td>ground, through 4 Ω</td>
+<td>Figure 5-2: about 0.04 V at 10 mA</td>
+</tr>
+<tr>
+<td>Discharge switch</td>
+<td>19 Ω</td>
+<td>Section 5.5: 0.15 V at 8 mA</td>
+</tr>
+</tbody>
+</table>
+
+<p>The check was necessary. The first version of the model had three wrong values. One of them was the voltage that the chip loses at its output. The model used 1.7 V, and the datasheet does give 1.7 V, but at a current of 100 mA. Our LED takes about 12 mA, and at 10 mA the chip loses only 1.40 V. The blinker ran with the wrong values too, and with the same period, so nothing in the plot would have shown the mistake. Only the LED’s current was wrong, by about 7%. If you ask an assistant for a model, ask it for the source of every number as well, then open the datasheet and look. </p>
+<p>The result is a functional model. At its pins, the model does what the datasheet says a typical NE555 does at 25 °C. The model says nothing about how much current the chip itself uses, how fast its output switches, or how it changes with temperature. For a circuit that blinks about once a second, none of these affects the answer. </p>
+<p>Let’s give U1 its model.</p>
+<ol type="1">
+<li>In the schematic of <code>blinker-sim</code>, select U1 and press “E”. In “Symbol Properties”, click “Simulation Model…” at the bottom of the dialogue. The “Simulation Model Editor” opens on its “Model” tab.</li>
+<li>Choose “SPICE model from file (<em>.lib, </em>.sub or *.ibs)“. Click the folder button beside the”File” field and select <code>ne555.lib</code>.</li>
+<li>The list below the field shows the models in the file. This file has only one. Click <code>KLP_555</code> in the list to select it (Figure 4.4).</li>
+<li>Click “OK” to return to “Symbol Properties”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_model-from-file_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.4: The “Simulation Model Editor” for U1. The file is chosen and its one model, <code>KLP_555</code>, is selected in the list. Choosing the file alone isn’t enough.</p>
+<p>Don’t skip the click in step 3, even though the list has a single entry. Without it, KiCad reports “No model named”, and if you click “OK” anyway, it can store the model’s name as <code>&lt;unknown&gt;</code>. </p>
+<p>Now check the pins. Click “Simulation Model…” again and open the “Pin Assignments” tab. This table connects each pin of the symbol to a pin of the model. You should see eight rows, with pin 1 (GND) on GND, pin 2 (TRIG) on TRIG, and so on to pin 8 (VCC). If you open this tab before you’ve clicked “OK” for the first time, every pin reads “Not Connected”. That’s normal. Click “OK”, open the editor again, and the pins appear. Then click “OK” in both dialogues to keep your changes. </p>
+<p>Let’s continue with the LED, which takes less work. Open the “Simulation Model Editor” for D1 in the same way, and choose “Built-in SPICE model”. In the “Device” list, choose “Diode”. An ordinary diode needs a much lower voltage than an LED, so you have to change three values. In the “Parameters” table, open the “DC” group and set these (Figure 4.5): </p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Saturation current (is)”</td>
+<td><code>1e-18</code></td>
+</tr>
+<tr>
+<td>“Ohmic resistance (rs)”</td>
+<td><code>2</code></td>
+</tr>
+<tr>
+<td>“Emission Coefficient (n)”</td>
+<td><code>2</code></td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_led-parameters_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.5: The “Simulation Model Editor” for D1, with the three values typed in the “DC” group. “Sidewall Saturation current (jsw)” is between two of them, and it stays empty.</p>
+<p>Check each value against its name before you go on. If you type one into the wrong row, KiCad accepts it without a message, and the simulation runs with the wrong values. </p>
+<p>With these values, the diode has 1.94 V across it at 12.0 mA. That’s how a typical red LED behaves. The values don’t describe a particular part, so if you need one, look for a model from its maker. </p>
+<p>Be careful here, because KiCad now connects the LED the wrong way round. Click “OK”, open the “Simulation Model Editor” for D1 again, and go to the “Pin Assignments” tab (Figure 4.6). As with the 555, the table is filled in only after the first “OK”. Pin 1 of the symbol is the cathode, K, and KiCad has connected it to the model’s anode, A. Pin 2, the anode, is on the model’s cathode. </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_led-pins_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.6: The pins of D1 as KiCad leaves them after you choose “Diode” and click “OK”. This is wrong. The symbol’s cathode (pin 1, “K”) is connected to the model’s anode (“A”), and the anode to the cathode.</p>
+<p>You did nothing wrong. SPICE numbers a diode’s pins from the anode, and KiCad’s symbol numbers them from the cathode. When you choose the built-in model, KiCad connects pin 1 to pin 1 and pin 2 to pin 2, and that reverses the LED. KiCad’s developers have received a report about this and consider it the intended behaviour, so expect it for every diode you simulate. </p>
+<p>To repair it, set the model pin of pin 1 to K first. Pin 2 then changes to “Not Connected”, because you’ve taken the model pin it was using. Set pin 2 to A. Click “OK”, open the editor once more to check that K is on K and A is on A, then close both dialogues and save the schematic. </p>
+<p>What would have happened if you hadn’t looked? The ERC would report nothing, because the wiring of the schematic is correct. The simulation would run without an error, and the output would switch as it should. Only the LED’s current would show the fault, a few picoamperes in place of several milliamperes. Make a habit of it. After you give any part a model, open “Pin Assignments” and check for incorrect pairing in every row. </p>
+<p>Every part of the blinker now has a model or is excluded. Let’s run it.</p>
+<h2 id="sec:c04-transient-analysis-blinker">Transient analysis: watching the blinker run</h2>
+<p>A transient analysis starts at time zero and moves forward in small steps. At each step, ngspice calculates every voltage and current in the circuit. You choose two things. One is how long to simulate, which should cover a few cycles of the signal. The other is the size of the step, which should be small compared with one cycle. The blinker blinks a little more than once a second, so 5 seconds shows about seven cycles, and a step of 1 ms gives about 700 points in each. </p>
+<p>Let’s set up the analysis.</p>
+<ol type="1">
+<li>Open the simulator again (“Inspect”, then “Simulator”). The two complaints about missing models are gone.</li>
+<li>Choose “New Analysis Tab…” from the “Simulation” menu, or press “Ctrl+N”. The “New Simulation Tab” dialogue opens.</li>
+<li>In “Analysis type”, choose “TRAN”.</li>
+<li>Type <code>1m</code> in “Time step” and <code>5</code> in “Final time”. Both are in seconds.</li>
+<li>Tick “Use initial conditions” (Figure 4.7), and click “OK”.</li>
+<li>Press “R”, or click the “Run Simulation” button.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_tran-setup_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.7: A transient analysis of 5 seconds in steps of 1 ms. With “Use initial conditions” ticked, the timing capacitor starts empty.</p>
+<p>The tick box in step 5 tells ngspice how to start. With “Use initial conditions” ticked, the capacitors start with no charge, as they do when you connect the battery to the real board. </p>
+<p>The plot is empty, because you haven’t chosen a signal yet. In the signal list, tick the “Plot” box of <code>V(/BLINK)</code> and of <code>V(/TIMING)</code>. The letter V means a voltage, and the name in the brackets is the net’s name in the schematic. <code>/BLINK</code> is the output of the 555, and <code>/TIMING</code> is the timing capacitor, C2 (Figure 4.8). </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_blinker-waveforms_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.8: Five seconds of the blinker. The output, <code>V(/BLINK)</code>, is the square wave. The timing capacitor, <code>V(/TIMING)</code>, rises and falls between 3 V and 6 V, after a first rise from 0 V. The measurement reads “722mV” and means 0.722 s.</p>
+<p>Volume 1 described these two waveforms in words, and here they are. The capacitor charges until it reaches 6 V, two thirds of the 9 V supply. The output goes low at that moment, and the capacitor discharges until it reaches 3 V, one third of the supply. Then the output goes high again, at about 7.6 V. The first cycle is longer than the rest, because the capacitor has to charge from 0 V and not from 3 V. </p>
+<p>You could read the period from the plot, but KiCad can measure it for you. In the measurements list, click the first empty row of the “Measurement” column, type this line and press “Enter”:</p>
+<pre class="text"><code>TRIG V(/BLINK) VAL=4 RISE=2 TARG V(/BLINK) VAL=4 RISE=3</code></pre>
+<p>The line tells ngspice when to start the clock and when to stop it. <code>TRIG</code> is the start, when <code>V(/BLINK)</code> rises through 4 V for the second time. <code>TARG</code> is the stop, when it rises through 4 V for the third time. Any voltage between the low level and the high level would do in place of 4 V. I’ve started from the second rise to leave out the longer first cycle. </p>
+<p>The result is “722mV”. The number is right and the unit is wrong. KiCad shows a typed measurement in volts even when it’s a time, so read it as 722 ms, or 0.722 s. If you see a question mark instead of a number, the measurement failed. Check the spelling of the net, and check that you’ve run the simulation. </p>
+<p>Now compare the result with the formula, which is the last step of the workflow. The frequency of the blinker is 1.44 ÷ ((R1 + 2 × R2) × C2). With 10 kΩ, 47 kΩ and 10 µF, that’s 1.385 Hz, and one cycle takes 0.722 s. The formula and the simulation agree. </p>
+<p>Check the LED as well. Tick <code>I(D1)</code>, the current through the LED. It’s 12.0 mA when the output is high. Again, you can confirm this by hand. The output is at 7.59 V and the LED takes 1.94 V of it, so R3 has 5.65 V across its 470 Ω. Ohm’s law gives 12.0 mA. If your plot shows a few picoamperes instead, the LED is still the wrong way round, so return to its “Pin Assignments”. </p>
+<p>Save your setup now. Choose “Save Workbook” from the simulator’s “File” menu, and name the file <code>blinker-sim.wbk</code> in the project’s folder. </p>
+<p>In Chapter 2, Version Control with Git, you gave R2 a value of 22 kΩ on one branch and 100 kΩ on the other, in the section on holding two design decisions at once. You can try both here without editing the schematic. KiCad calls this ‘tuning’.</p>
+<ol type="1">
+<li>Choose “Add Tuned Value…” from the “Simulation” menu, or press “Shift+T”. KiCad brings the Schematic Editor to the front. The simulator window may disappear behind it, but it’s still open.</li>
+<li>Move the pointer over R2. The symbol is highlighted when KiCad can tune it. Click it, and return to the simulator. A “Tune R2” panel has appeared at the lower right (Figure 4.9).</li>
+<li>Leave the first list on “Single Run”.</li>
+<li>The panel has three fields. The top one is the highest value allowed, the bottom one is the lowest, and the middle one is the value to simulate. KiCad sets the limits to double and half of R2’s value. Type <code>100k</code> in the top field and press “Enter”. Type <code>22k</code> in the bottom field and press “Enter”.</li>
+<li>Type <code>22k</code> in the middle field and press “Enter”. KiCad runs the simulation again and updates the plot and the measurement. Then do the same with <code>100k</code>.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_tune-r2_v10.png" style="width:45.0%" /></p>
+<p>Figure 4.9: The “Tune R2” panel, with its range widened to 22 kΩ at the bottom and 100 kΩ at the top. The middle field holds the value that the plot shows.</p>
+<p>Set the limits before the value, as in step 4. If you type a value outside the limits, KiCad replaces it with the nearest limit and doesn’t tell you. With the original limits, <code>22k</code> becomes <code>23.5k</code>, and you’d be reading the period of a different circuit. </p>
+<table>
+<thead>
+<tr>
+<th>R2</th>
+<th>Period, from the formula</th>
+<th>Period, simulated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>22 kΩ</td>
+<td>0.375 s</td>
+<td>0.375 s</td>
+</tr>
+<tr>
+<td>47 kΩ</td>
+<td>0.722 s</td>
+<td>0.722 s</td>
+</tr>
+<tr>
+<td>100 kΩ</td>
+<td>1.458 s</td>
+<td>1.46 s</td>
+</tr>
+</tbody>
+</table>
+
+<p>At 100 kΩ, the blinker runs at about 0.7 Hz, the frequency you wrote in your commit message in Chapter 2. </p>
+<p>The panel has a “Save” button. Don’t click it here. It writes the tuned value into the schematic, and we want R2 to stay at 47 kΩ. In a design of your own, “Save” is how you keep a value once you’ve found the right one. </p>
+<p>You’ve now completed all six steps of the workflow, and at every point where you could check the simulator by hand, it agreed with you. Let’s use it on a question that nobody has answered yet, the length of the sensor island’s cable.</p>
+<h2 id="sec:c04-i2c-rise-time">The sensor island’s I2C link: rise time against cable length</h2>
+<p>In Chapter 3, Project: MCU Datalogger, Schematic, you drew the two pull-up resistors, R37 and R38, and the connector that takes the bus to the sensor island. The section that goes through the schematic sheet by sheet left one question for this chapter. How long can the cable to the island be?</p>
+<p>The length matters because of how I2C works. A device on the bus can only pull a line down to ground. When the device stops pulling, the pull-up resistor brings the line back up to 3.3 V, and to do that it has to charge all the capacitance connected to the line. The chips, the track and the cable each add some. A longer cable adds more, so the line takes longer to rise.</p>
+<p>The I2C specification sets a maximum rise time for each bus speed.<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> The ‘rise time’ is the time the line takes to go from 0.3 to 0.7 of the supply voltage, which is from 0.99 V to 2.31 V on our board. At 100 kHz, the maximum is 1000 ns. At 400 kHz, it’s 300 ns. If the datalogger passes at 400 kHz it also passes at 100 kHz, so let’s test the faster speed. </p>
+<p>You don’t need the whole bus for this question. The two lines work in the same way, so one of them is enough. I chose SDA, because it has the longer track on Antmicro’s board. Figure 4.10 shows what’s left when you keep only the parts that decide the rise time. </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_i2c-reduction_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.10: The SDA line on the board, and the circuit that replaces it in the simulation. A switch takes the place of the microcontroller’s output. C1 holds the capacitance of everything on the two boards, and C2 holds the cable’s.</p>
+<p>The microcontroller’s SDA pin reaches the bus through R28, and R38 is the pull-up. Both are in the simulation with their real values. Two capacitors represent everything else, and we need a value for each. </p>
+<p>C1 is the capacitance of the two boards. It’s the sum of these:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>On the SDA line</th>
+<th>Capacitance</th>
+<th>Where the number comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3, the microcontroller</td>
+<td>10 pF</td>
+<td>The most that I2C allows for one device. ST gives 5 pF as typical</td>
+</tr>
+<tr>
+<td>U4, the FRAM</td>
+<td>8 pF</td>
+<td>The maximum in its datasheet</td>
+</tr>
+<tr>
+<td>SHT45</td>
+<td>10 pF</td>
+<td>The most that I2C allows. The datasheet gives no figure</td>
+</tr>
+<tr>
+<td>BME280</td>
+<td>10 pF</td>
+<td>The most that I2C allows. The datasheet gives no figure</td>
+</tr>
+<tr>
+<td>D6 and D8, the static protection</td>
+<td>1.4 pF</td>
+<td>Their datasheet, 0.7 pF for each line</td>
+</tr>
+<tr>
+<td>The track</td>
+<td>7 pF</td>
+<td>An estimate, about 1 pF for each centimetre</td>
+</tr>
+<tr>
+<td>The vias</td>
+<td>2 pF</td>
+<td>An estimate</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>about 48 pF</strong></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+
+<p>Only two of the seven rows are published figures for the part itself. Where a datasheet gives a maximum, or gives nothing, I’ve used the highest value allowed, so the real total is probably lower than 48 pF. For this question, that’s the safe direction for an error. </p>
+<p>C2 is the cable, and here I had to make another estimate. I couldn’t find a capacitance from any maker of the small JST-SH cables that fit J2. Belden publishes figures for flat cables with wires of the same thickness, 28 AWG<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a>, and they range from 33 to 66 pF per metre between two neighbouring wires. In our cable, SDA has a neighbouring wire on each side, <code>+3V3</code> and SCL, and each of them adds capacitance. The total for SDA can be close to double the figure for a single pair. I’ve used 50 pF per metre as the low estimate and 100 pF per metre as the high one. At the high estimate, a 200 mm cable adds 20 pF. </p>
+<p>Let’s draw the circuit. Close the blinker, create a new project named <code>i2c-sim</code>, and place these parts in its schematic. Those that begin with V and S come from the <code>Simulation_SPICE</code> library.</p>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Symbol</th>
+<th>Value</th>
+<th>Represents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td><code>VDC</code></td>
+<td><code>3.3</code></td>
+<td>The 3.3 V supply</td>
+</tr>
+<tr>
+<td>V2</td>
+<td><code>VPULSE</code></td>
+<td>leave it</td>
+<td>The signal that operates the switch</td>
+</tr>
+<tr>
+<td>S1</td>
+<td><code>SWITCH</code></td>
+<td>leave it</td>
+<td>The output transistor inside U3</td>
+</tr>
+<tr>
+<td>R28</td>
+<td><code>R</code></td>
+<td><code>100</code></td>
+<td>R28 on the board</td>
+</tr>
+<tr>
+<td>R38</td>
+<td><code>R</code></td>
+<td><code>5.1k</code></td>
+<td>R38 on the board</td>
+</tr>
+<tr>
+<td>C1</td>
+<td><code>C</code></td>
+<td><code>48p</code></td>
+<td>The two boards</td>
+</tr>
+<tr>
+<td>C2</td>
+<td><code>C</code></td>
+<td><code>20p</code></td>
+<td>200 mm of cable</td>
+</tr>
+</tbody>
+</table>
+
+<p>Wire them as in Figure 4.11. The + pin of V1 goes to a <code>+3V3</code> symbol, and its − pin goes to a <code>GND</code> symbol. Put the local label <code>SDA</code> on the net where R28, R38, C1 and C2 meet. Place a power flag on <code>+3V3</code> and another on <code>GND</code>, because the ERC doesn’t count a simulation source as a power output. </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_i2c-schematic_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.11: The <code>i2c-sim</code> schematic. V2 closes S1, and S1 pulls the <code>SDA</code> net down through R28. When S1 opens, R38 charges C1 and C2.</p>
+<p>The pulse source and the switch already have models, but their values have to match our circuit. Select each one, press “E”, click “Simulation Model…”, and set these in the “Parameters” table:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V2</td>
+<td>“Initial value (y1)”</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Pulsed value (y2)”</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Delay (td)”</td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Rise time (tr)”</td>
+<td><code>10n</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Fall time (tf)”</td>
+<td><code>10n</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Pulse width (tw)”</td>
+<td><code>1.3u</code></td>
+</tr>
+<tr>
+<td>V2</td>
+<td>“Period (per)”</td>
+<td><code>2.5u</code></td>
+</tr>
+<tr>
+<td>S1</td>
+<td>“Threshold voltage (thr)”</td>
+<td><code>0.5</code></td>
+</tr>
+<tr>
+<td>S1</td>
+<td>“Hysteresis voltage (his)”</td>
+<td><code>0.1</code></td>
+</tr>
+<tr>
+<td>S1</td>
+<td>“Resistance when closed (ron)”</td>
+<td><code>20</code></td>
+</tr>
+</tbody>
+</table>
+
+<p>V2 now repeats every 2.5 µs, which is one period at 400 kHz. For 1.3 µs of that time it holds the switch closed and the line is low. For the rest, the switch is open and R38 pulls the line up. The 20 Ω of the closed switch is my estimate, based on the microcontroller’s datasheet. For this pin in its strongest drive mode, ST gives a low output of no more than 0.4 V at 20 mA, and 0.4 V ÷ 20 mA is 20 Ω. The value changes how low the line goes, and it has no effect on the rise, because the switch is open by then. </p>
+<p>Save the schematic, run the ERC, and open the simulator. Create a “TRAN” analysis as you did for the blinker, with <code>2n</code> in “Time step” and <code>5u</code> in “Final time”. This time, leave “Use initial conditions” unticked. ngspice then works out the settled state of the circuit first, and the run starts with the line at 3.3 V. Press “R” and tick <code>V(/SDA)</code>. </p>
+<p>The line falls almost immediately and rises in a slow curve. To measure the rise, type this line in the measurements list:</p>
+<pre class="text"><code>TRIG V(/SDA) VAL=0.99 RISE=1 TARG V(/SDA) VAL=2.31 RISE=1</code></pre>
+<p>It’s the same kind of line you used for the blinker’s period. The clock starts when <code>V(/SDA)</code> rises through 0.99 V and stops when it rises through 2.31 V. The result is “294nV”, with the wrong unit again, so read it as 294 ns (Figure 4.12). </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_i2c-rise_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.12: One rising edge of <code>V(/SDA)</code> with 20 pF of cable. The cursors are at 0.99 V and 2.31 V, the two levels that the I2C specification measures between. The time from one to the other is 294 ns.</p>
+<p>The limit is 300 ns, so 200 mm of cable passes even at the high estimate, but only by 6 ns. At the end of the chapter, we’ll look at how far you can trust such a small difference. Save the workbook as <code>i2c-sim.wbk</code>, and let’s see what happens with other lengths. </p>
+<p>With the blinker, you tried one value at a time. KiCad can also run a range of values and draw all the curves in one plot.</p>
+<ol type="1">
+<li>Press “Shift+T”. KiCad brings the Schematic Editor to the front, and the simulator window may disappear behind it. The simulator hasn’t closed. It’s still running, and you’ll return to it in step 3.</li>
+<li>The pointer is now a probe. Click C2 with it.</li>
+<li>Bring the simulator back to the front. Click the “Simulator” button in the Schematic Editor’s toolbar, or switch windows with your operating system’s shortcut, such as “Alt+Tab” on Windows and Linux. A “Tune C2” panel has appeared in the simulator.</li>
+<li>Change the first list from “Single Run” to “Multi Run”, and leave “Steps” at 5.</li>
+<li>Type <code>50p</code> in the top field and press “Enter”. The bottom field should already say <code>10p</code>. If it doesn’t, type <code>10p</code> there and press “Enter”.</li>
+</ol>
+<p>You don’t need to press “R” this time. KiCad runs the simulation when you choose “Multi Run”, and again each time you press “Enter” in one of the fields. If you do press “R” while the cursor is in a field, you only add a letter to the value. </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_i2c-sweep_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.13: Five values of C2 in one plot, from 10 pF to 50 pF in steps of 10 pF. The fastest curve, on the left, is 10 pF.</p>
+<p>You should see five curves (Figure 4.13). If you see only one, the other four are missing, and KiCad shows no message about it. KiCad draws all the curves only when every run returns the same number of points, and that depends on the time step. With <code>5n</code> in place of <code>2n</code>, this circuit gives one curve. If it happens in a project of your own, make the time step smaller and run again. </p>
+<p>The measurement now reads “423nV”, which is the last run only, the one with 50 pF. To get the others, change the list back to “Single Run” and type each value in the middle field. These are the results, with the length of cable that each one represents: </p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Cable capacitance</th>
+<th>Length at 100 pF/m</th>
+<th>Length at 50 pF/m</th>
+<th>Rise time</th>
+<th>At 400 kHz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 pF</td>
+<td>100 mm</td>
+<td>200 mm</td>
+<td>251 ns</td>
+<td>Passes</td>
+</tr>
+<tr>
+<td>20 pF</td>
+<td>200 mm</td>
+<td>400 mm</td>
+<td>294 ns</td>
+<td>Passes</td>
+</tr>
+<tr>
+<td>30 pF</td>
+<td>300 mm</td>
+<td>600 mm</td>
+<td>337 ns</td>
+<td>Fails</td>
+</tr>
+<tr>
+<td>40 pF</td>
+<td>400 mm</td>
+<td>800 mm</td>
+<td>380 ns</td>
+<td>Fails</td>
+</tr>
+<tr>
+<td>50 pF</td>
+<td>500 mm</td>
+<td>1000 mm</td>
+<td>423 ns</td>
+<td>Fails</td>
+</tr>
+</tbody>
+</table>
+
+<p>The limit is crossed just above 21 pF. These cables are sold in lengths of 50, 100, 200 and 500 mm, and for those four the answer is clear. A 200 mm cable passes at both estimates. A 500 mm cable has at least 25 pF, which gives 315 ns, so it fails at both. We don’t need the exact capacitance of the cable to choose between them. </p>
+<p>What should we do with this result? There are three choices.</p>
+<ol type="1">
+<li><strong>Keep the 5.1 kΩ pull-ups and limit the cable to 200 mm.</strong> Nothing on the board changes.</li>
+<li><strong>Use stronger pull-ups.</strong> With 2.2 kΩ, the rise time at 20 pF falls to 127 ns, and the cable can add about 113 pF before the rise time reaches 300 ns. That’s more than a metre. In exchange, the low level rises from 76 mV to 171 mV, and each line draws about 1.4 mA while it’s low, where it drew 0.6 mA before.</li>
+<li><strong>Run the bus at 100 kHz.</strong> The limit is then 1000 ns, and 5.1 kΩ allows 183 pF, also more than a metre. Only the firmware changes.</li>
+</ol>
+
+<p>I chose the first for our datalogger. The island is there to keep the sensors away from the warm parts of the main board, and 200 mm is plenty for that. A limit is only useful if people know about it, so the datalogger’s README says “cable up to 200 mm at 400 kHz”. If your island has to be further away, use 2.2 kΩ for both R37 and R38. </p>
+<p>The last step of the workflow is the comparison by hand. The I2C specification’s design notes lead to a formula for a pull-up and a capacitance: the rise time is 0.8473 × Rp × Cb, where Rp is the pull-up and Cb is all the capacitance on the line. With 5.1 kΩ and 68 pF, that’s 294 ns, the same as the simulation. </p>
+<p>So you could have answered this question with a calculator. That’s true for as long as the circuit is one resistor and one capacitor, and it’s useful to have seen the two agree. The next circuit has a part that no single resistor, capacitor or inductor describes, and there the simulator does the work.</p>
+<h2 id="sec:c04-supply-filter-ac">The analogue supply filter: an AC analysis with the manufacturer’s model</h2>
+<p>The second question is about VDDA, the microcontroller’s analogue supply pin. In Chapter 3, Project: MCU Datalogger, Schematic, you gave it a filter in the section on planning the power. The ferrite bead FB3 connects <code>+3V3</code> to VDDA, and two capacitors, C19 (100 nF) and C20 (2.2 µF), go from VDDA to ground. The filter should let the 3.3 V through and keep the noise out.</p>
+<p>You met the ferrite bead in Chapter 3 as a part that blocks high-frequency noise. Now we need more detail. At low frequencies, a bead behaves like an inductor. At high frequencies, it behaves mostly like a resistor and turns the noise into heat. FB3 is Murata’s BLM18PG121SN1D, and it’s sold as a 120 Ω bead. That number is its impedance<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a> at 100 MHz, with a tolerance of 25%. It tells you nothing about the bead at 100 kHz.</p>
+<p>We want to know how the filter behaves at every frequency, and that’s what an AC analysis is for. ngspice applies a small signal at the input, changes its frequency in steps, and calculates how much of the signal arrives at the output. The result is in decibels<a data-jump="fn5" tabindex="0" class="footnote-ref note-jump" id="fnref5" role="doc-noteref"><sup>5</sup></a>. At 0 dB, the noise on VDDA is the same as the noise on <code>+3V3</code>. Below 0 dB, the filter reduces the noise, and above 0 dB it makes the noise larger. </p>
+<p>First, you need a model of the bead. Murata publishes one, free and without an account, but its terms don’t allow us to pass it on to you. You’ll have to download it yourself.</p>
+<ol type="1">
+<li>Create a new project named <code>vdda-sim</code>.</li>
+<li>Download <a href="https://www.murata.com/-/media/webrenewal/tool/netlist/ferritebeads/v22/blm18-n-v22.ashx" target="_blank" rel="noopener noreferrer">Murata’s BLM18 models</a>, a ZIP file.</li>
+<li>Find <code>BLM18PG121SN1.mod</code> in the ZIP file, and copy it into the <code>vdda-sim</code> folder.</li>
+</ol>
+
+<p>If you open the finished <code>vdda-sim</code> from this volume’s projects repository, do the same. Without the file, the simulator opens with two error messages, and they name the file that’s missing. Copy it into the project’s folder and press “R”. You don’t have to restart KiCad. </p>
+<p>Now place these parts, and wire them as in Figure 4.14:</p>
+<table>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Symbol</th>
+<th>Value</th>
+<th>Represents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V1</td>
+<td><code>VSIN</code></td>
+<td>leave it</td>
+<td><code>+3V3</code>, with noise on it</td>
+</tr>
+<tr>
+<td>R2</td>
+<td><code>R</code></td>
+<td><code>10m</code></td>
+<td>Almost nothing for now. You’ll use it later</td>
+</tr>
+<tr>
+<td>FB3</td>
+<td><code>FerriteBead</code></td>
+<td><code>BLM18PG121SN1D</code></td>
+<td>FB3 on the board</td>
+</tr>
+<tr>
+<td>C19</td>
+<td><code>C</code></td>
+<td><code>100n</code></td>
+<td>C19 on the board</td>
+</tr>
+<tr>
+<td>C20</td>
+<td><code>C</code></td>
+<td><code>2.2u</code></td>
+<td>C20 on the board</td>
+</tr>
+<tr>
+<td>R1</td>
+<td><code>R</code></td>
+<td><code>15m</code></td>
+<td>The resistance inside C20</td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_vdda-schematic_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.14: The <code>vdda-sim</code> schematic. The input net has the label <code>+3V3_IN</code>, and the output net has the label <code>VDDA</code>. R1 is in series with C20, because it’s the resistance inside that capacitor and not a part on the board.</p>
+<p>Let’s focus on R1. A real capacitor has a small resistance of its own, the ‘equivalent series resistance’ (ESR). KiCad’s ideal capacitor doesn’t have one, so we draw it as a separate resistor. TDK, the maker of C20, publishes a graph of the ESR, and it shows 15 mΩ at 170 kHz. You’ll soon see why I read it at that frequency. </p>
+<p>Two parts need their models set.</p>
+<ol type="1">
+<li><strong>V1.</strong> In the “Simulation Model Editor”, set “DC offset (dc)” to <code>3.3</code>. Further down, in the “AC” group, check that “AC magnitude (ac)” is <code>1</code>. With an input of 1 V, the output in decibels is the gain of the filter.</li>
+<li><strong>FB3.</strong> Attach the model as you did for the 555. Choose the file <code>BLM18PG121SN1.mod</code>, click <code>BLM18PG121SN1</code> in the list, and click “OK”. Then open the editor again and check “Pin Assignments”. Pin 1 should be on <code>port1</code> and pin 2 on <code>port2</code>.</li>
+</ol>
+
+<p>Place a power flag on <code>GND</code>, save the schematic and run the ERC. Then open the simulator and set up the analysis. </p>
+<ol type="1">
+<li>Press “Ctrl+N”, and choose “AC” in “Analysis type”.</li>
+<li>Type <code>100</code> in “Number of points per decade”<a data-jump="fn6" tabindex="0" class="footnote-ref note-jump" id="fnref6" role="doc-noteref"><sup>6</sup></a>, <code>1k</code> in “Start frequency” and <code>100Meg</code> in “Stop frequency” (Figure 4.15). Click “OK”.</li>
+<li>Press “R”, and tick <code>V(/VDDA) (gain)</code> in the signal list.</li>
+<li>Right-click the same signal and choose “Measure Max”. Right-click it again and choose “Measure Frequency of Max”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_ac-setup_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.15: An AC analysis from 1 kHz to 100 MHz, with 100 points in each decade. The stop frequency is typed as <code>100Meg</code>, not <code>100M</code>.</p>
+<p>Be careful with <code>100Meg</code> in step 2. If you type <code>100M</code>, KiCad reads it as 100 millihertz, accepts it, and stops the sweep at 1 MHz without a message. To check, look at the console after the run. It should say “No. of Data Rows : 501”. If it says 301, the stop frequency is wrong. This affects only the fields of the analysis. In the value of a part, <code>1M</code> means one megaohm, as you’d expect. </p>
+<p>Now look at the plot. The filter works to attenuate a signal at high frequencies. At 1 MHz the gain is −37.6 dB, so only about one part in 75 of the noise gets through, and at 10 MHz it’s −68.1 dB. The gain at low frequencies is 0 dB, so everything gets through, as it should. But between the two there’s a sharp peak. It reaches 19.0 dB at 112 kHz, and that’s a gain of about 9. Noise at that frequency comes out of our filter nine times larger than it went in. </p>
+<p>Before you decide what to do about the peak, there’s a mistake to correct in the circuit, and the simulator gives no warning about it. C20 isn’t 2.2 µF on our board. A small ceramic capacitor of this type loses capacitance when there’s a DC voltage across it, and C20 has 3.3 V across it all the time. TDK publishes a graph of this effect too (Figure 4.16). At 3.3 V, C20 has 0.91 µF, 41% of the value on its label. </p>
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_c20-dc-bias_v10.png" style="width:65.0%" /></p>
+<p>Figure 4.16: The capacitance of C20 against the DC voltage across it. At its rated voltage of 10 V, only 0.22 µF is left. The values are read from TDK’s graph for this part.</p>
+<p>Change C20’s value in the schematic to <code>0.91u</code>, return to the simulator and press “R” (Figure 4.17). </p>
+<table>
+<thead>
+<tr>
+<th>C20</th>
+<th>Highest gain</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.2 µF, on the label</td>
+<td>19.0 dB</td>
+<td>112 kHz</td>
+</tr>
+<tr>
+<td>0.91 µF, on our board</td>
+<td>21.9 dB</td>
+<td>170 kHz</td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_vdda-gain_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.17: The gain from <code>+3V3</code> to VDDA, with C20 at the capacitance it has on our board. The peak is at 170 kHz. Above 240 kHz, the gain is below 0 dB and the filter reduces the noise.</p>
+<p>With the real capacitance, the peak is higher and at a different frequency. Noise at 170 kHz comes out about 12 times larger. Murata’s model is valid only from 1 MHz, so this peak is outside its range, and we’ll look at what that means in the section on reading a result critically. Save the schematic, and save the workbook as <code>vdda-sim.wbk</code>. </p>
+<p>Where does the peak come from? At these frequencies the bead is an inductor, of about 0.87 µH. An inductor and a capacitor together form a ‘resonant circuit’, in which energy moves back and forth between the two parts at one particular frequency. Noise at that frequency adds a little energy in every cycle, and the voltage grows until the resistance in the circuit turns the same amount of energy into heat. Our circuit has very little resistance, so the voltage grows to about 12 times its original size. </p>
+<p>You can check the frequency by hand. It’s 1 ÷ (2π × √(L × C)). With 0.87 µH and the 1.01 µF of C19 and C20 together, the result is 170 kHz, the same as the simulation. </p>
+<p>This also tells us how to remove the peak. The circuit needs more resistance, and R2 is in the right place to provide it. Let’s use a multi run to find out how much.</p>
+<ol type="1">
+<li>Press “Shift+T” and click R2 in the schematic. In the “Tune R2” panel, choose “Multi Run” and leave “Steps” at 5.</li>
+<li>Type <code>1.5</code> in the top field and press “Enter”. Type <code>10m</code> in the bottom field and press “Enter”. KiCad runs the five simulations and draws the curves.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch04/ch04_vdda-damping_v10.png" style="width:85.0%" /></p>
+<p>Figure 4.18: The same filter with five values of R2, from 10 mΩ to 1.5 Ω. The peak gets lower as R2 increases, and it’s gone at 1.5 Ω. Above 1 MHz, the five curves are almost the same.</p>
+<table>
+<thead>
+<tr>
+<th>R2</th>
+<th>Highest gain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 mΩ</td>
+<td>21.9 dB</td>
+</tr>
+<tr>
+<td>0.38 Ω</td>
+<td>6.6 dB</td>
+</tr>
+<tr>
+<td>0.76 Ω</td>
+<td>2.1 dB</td>
+</tr>
+<tr>
+<td>1.13 Ω</td>
+<td>0.2 dB</td>
+</tr>
+<tr>
+<td>1.5 Ω</td>
+<td>no peak</td>
+</tr>
+</tbody>
+</table>
+
+<p>The two measurements belong to the last run only, as before. With 1.5 Ω they show a tiny negative gain at 1 kHz, where the sweep begins, and that’s how you know that no peak is left. </p>
+<p>A resistor of 1.5 Ω removes the peak, and the filter is as good as before at 1 MHz and above (Figure 4.18). If I’d kept C20 at 2.2 µF, the simulation would have shown that 1 Ω is enough. With the real capacitance, 1 Ω leaves a small peak of 0.6 dB. The wrong capacitance would have led to the wrong resistor. </p>
+<p>Should you add the resistor to the datalogger? I’ve decided not to, for now. The filter matters when the microcontroller measures an analogue voltage, and ours doesn’t measure any. Both sensors are digital and send their readings over I2C, and no signal from outside the microcontroller reaches an analogue input. Rev A keeps the filter as Antmicro drew it. </p>
+<p>If your version of the board does measure a voltage, add a 1.5 Ω resistor between <code>+3V3</code> and FB3. It’s also on my list of candidates for the next revision. We’ll return to that list in Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, in the section on why a board gets a Rev B. </p>
+<p>You now have an answer to both questions from Chapter 3, and each answer has a number in it. How far should you trust those numbers? Let’s look at that next.</p>
+<h2 id="sec:c04-reading-result-critically">Reading a result critically</h2>
+<p>The simulator shows three digits for every result, even when the models behind it are rough. The plot of the supply filter says 21.9 dB, but nothing in the simulator’s results indicates how close this number is to its counterpart on the real board. You have to work that out yourself. I ask three questions about any result before I use it.</p>
+<ol type="1">
+<li><strong>What did the models leave out?</strong> Every model is a simplification. The question is whether the missing part affects the answer.</li>
+<li><strong>Was each model used inside its valid range?</strong> A manufacturer’s model is made for certain frequencies, temperatures and currents, and the simulator doesn’t check that you’ve stayed within them.</li>
+<li><strong>Does the conclusion change when the uncertain values change?</strong> If it doesn’t, you can use the conclusion even when the numbers are only estimates.</li>
+</ol>
+<p>Let’s apply them to the three circuits of this chapter.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Circuit</th>
+<th>What the models leave out</th>
+<th>What still holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blinker</td>
+<td>The tolerance of the resistors and the capacitor; the current that the 555 itself uses</td>
+<td>The way the circuit works, and its period to within the tolerance of the parts</td>
+</tr>
+<tr>
+<td>I2C link</td>
+<td>The real output transistor; the exact capacitance of the board and the cable</td>
+<td>A 200 mm cable is safe at 400 kHz</td>
+</tr>
+<tr>
+<td>Supply filter</td>
+<td>The bead’s behaviour below 1 MHz and with a DC current; the resistance of the supply</td>
+<td>There’s a peak between 100 and 200 kHz, and a series resistor removes it</td>
+</tr>
+</tbody>
+</table>
+
+<p>The blinker is the simplest case. Its period depends on R1, R2 and C2, and the simulation uses exactly the values you typed. If the C2 on your board is 10% larger than its label says, the period will be 10% longer too. The 555 model was checked against typical values from the datasheet, so it’s good enough for the period and for the LED’s current. Don’t use it to estimate how long a battery will last, because the current that the chip uses isn’t in the model at all. </p>
+<p>The I2C result needs more care. We measured 294 ns against a limit of 300 ns, and it would be a mistake to call those 6 ns a margin. An error of 3% in the capacitance would use them up. But we also took the highest value that I2C allows for three of the four chips. If the microcontroller has 5 pF, which ST gives as typical, the rise time with a 200 mm cable falls to about 272 ns. The error that’s most likely makes the real circuit faster, so “200 mm is safe” stands. </p>
+<p>The result for the 500 mm cable is weaker. With that same 5 pF and the low estimate for the cable, the rise time would be 294 ns, and the cable would pass. So the simulation doesn’t prove that a 500 mm cable fails. It shows that we can’t be sure that it works, and that’s enough reason to leave it out of the README. </p>
+<p>Now look at the supply filter, where the second question matters most. Murata’s model is valid from 1 MHz to 3 GHz, and the peak is at 170 kHz. The most important result of that section is outside the range of the model that produced it. The calculation by hand doesn’t settle the matter either, because its 0.87 µH comes from the same model. The model also assumes that no DC current flows through the bead, and VDDA does draw some. </p>
+<p>Does this make the result useless? The third question helps here. I changed the uncertain values, one at a time, and ran the simulation again:</p>
+<table>
+<thead>
+<tr>
+<th>What I changed</th>
+<th>Highest gain</th>
+<th>Frequency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nothing: C20 at 0.91 µF, with 15 mΩ inside it</td>
+<td>21.9 dB</td>
+<td>170 kHz</td>
+</tr>
+<tr>
+<td>No resistance inside C20</td>
+<td>23.4 dB</td>
+<td>170 kHz</td>
+</tr>
+<tr>
+<td>50 mΩ inside C20</td>
+<td>19.1 dB</td>
+<td>170 kHz</td>
+</tr>
+<tr>
+<td>Another 0.1 Ω in the supply</td>
+<td>14.6 dB</td>
+<td>168 kHz</td>
+</tr>
+<tr>
+<td>C20 10% below 0.91 µF</td>
+<td>22.2 dB</td>
+<td>178 kHz</td>
+</tr>
+<tr>
+<td>C20 10% above 0.91 µF</td>
+<td>21.6 dB</td>
+<td>162 kHz</td>
+</tr>
+</tbody>
+</table>
+
+<p>The height of the peak changes a lot, from 14.6 dB to 23.4 dB, and its frequency changes a little. The peak itself never goes away. I couldn’t change the bead in this way, but the formula for the resonance helps. If the bead’s inductance is 25% higher or lower than the model says, the peak is at 152 kHz or 196 kHz. </p>
+<p>So I don’t trust “21.9 dB”, but I do trust that this filter has a strong peak somewhere between 100 and 200 kHz, and that it needs damping if it’s going to supply a measurement. Those are the statements I used to make the decision. </p>
+<p>You can do the same with your own circuits. Find the values you’re least sure of, change them by as much as they could be wrong, and run again. If the decision stays the same, you have your answer. If it changes, you know which value you need to find out, and that’s useful as well.</p>
+<p>The last check is always the real board. When you have the datalogger on your bench, an oscilloscope on the SDA test point, TP11, will show you the rise time of your own board with your own cable. The probe has a capacitance too, often about 10 pF, and by the same formula, 10 pF adds about 43 ns to the rise time. Subtract it before you compare your reading with the 300 ns limit. </p>
+<h2 id="sec:c04-forward-pointer-ibis">Forward pointer: driving this simulator with IBIS models</h2>
+<p>The models in this chapter describe what’s inside a part. The makers of fast chips often don’t publish that, because it would reveal how the chip is designed. Many of them publish an ‘IBIS model’<a data-jump="fn7" tabindex="0" class="footnote-ref note-jump" id="fnref7" role="doc-noteref"><sup>7</sup></a> instead, which describes only how the chip’s pins behave. KiCad’s simulator can read these too. You may have noticed <code>*.ibs</code> in the name of the option you chose when you attached the 555’s model. </p>
+<p>You need an IBIS model when a signal’s edges are so fast that the track itself changes the signal’s shape. Nothing on the datalogger needs this. The I2C lines take hundreds of nanoseconds to rise, and a signal crosses the few centimetres of their tracks in less than one.</p>
+<p>Volume 4 is about boards where it does matter. Its Chapter 8, Verification, simulates one net with IBIS and ngspice, in this same simulator.</p>
+<p>You’ve now answered the two questions that the schematic left open, before spending anything on a board. The pull-ups stay at 5.1 kΩ, with a 200 mm limit for the cable, and the supply filter stays as it is. The next decision is about the board itself. How many copper layers should it have? Let’s find out in Chapter 5, Going Multi-Layer.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>SPICE</strong>: Simulation Program with Integrated Circuit Emphasis. A circuit simulator first written at the University of California, Berkeley. Many of today’s simulators, ngspice among them, are derived from it and read circuits in a similar text format.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>NXP Semiconductors, <strong>UM10204</strong>, <em>I2C-bus specification and user manual</em>, Rev. 7.0, 1 October 2021. The limits are in the table titled “Characteristics of the SDA and SCL bus lines”. NXP publishes it at <a href="https://www.nxp.com/docs/en/user-guide/UM10204.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.nxp.com/docs/en/user-guide/UM10204.pdf</a>.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p><strong>AWG</strong>: American Wire Gauge, a scale for the thickness of a wire. A higher number means a thinner wire. A solid 28 AWG wire has a diameter of about 0.32 mm.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p><strong>Impedance</strong>: how strongly a part opposes an alternating current, in ohms. Unlike resistance, it can change with frequency.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p><strong>Decibel (dB)</strong>: a way to write a ratio. For voltages, 20 dB is ten times, and every further 20 dB is another ten times. A negative number means that the output is smaller than the input.<a data-jump="fnref5" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>A <strong>decade</strong> is a range in which the frequency becomes ten times higher, such as 1 kHz to 10 kHz.<a data-jump="fnref6" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p><strong>IBIS</strong>: I/O Buffer Information Specification. A standard text format that describes how the pins of a chip behave electrically.<a data-jump="fnref7" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
