@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Going Multi-Layer — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Going Multi-Layer</h1>
+
+<p>Over the last two chapters, you drew the schematic of this volume’s project, the MCU datalogger, and checked two of its circuits in KiCad’s simulator. The datalogger is a small board with a microcontroller, a USB-C connector and two sensors, and it’s derived from Antmicro’s open-source Environment Sensor. The sensors sit in one corner, on an island that you can break off. Chapter 4 ended with the next decision, which is about the board itself. How many copper layers should it have?</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c05-two-more-layers" role="link" tabindex="0">What two more layers make possible</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-return-current" role="link" tabindex="0">Return current: from the two-layer pour you know to a plane</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-four-layer-stackups" role="link" tabindex="0">Four-layer stackups, the two common orders, and reading a fab’s stackup table</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-assigning-planes-splitting" role="link" tabindex="0">Assigning planes, and splitting power</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-four-layer-template" role="link" tabindex="0">Starting from your four-layer template</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-four-layers-cost" role="link" tabindex="0">Four-layer cost</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c05-two-layers-right-answer" role="link" tabindex="0">When two layers is still the right answer</a>
+    </li>
+  </ul>
+</details>
+
+<p>Antmicro built their board on four copper layers. The same parts also fit on two layers, on a board of the same 50.0 × 26.5 mm, because all of them sit on an outer layer. So size doesn’t settle the question “2 or 4 layers?”. The answer also depends heavily on what the two inner layers do for the circuit, and that’s what you’ll learn in this chapter. In Chapter 6, we’ll lay the datalogger out both ways and choose between the two layouts on the evidence. </p>
+<p>Every board you designed in Volumes 1 and 2 had two copper layers, because a two-layer board is the right place to learn placement, routing and zones. Volume 1 of this book left boards with four, six and more layers for the later volumes. In this chapter, you’ll learn what the inner layers do, how to read and choose a four-layer stackup, how to set up planes in KiCad, and what four layers cost. (The ‘stackup’ is the ordered set of layers that a board is built from.) Then you can decide for yourself when a board needs them.</p>
+<h2 id="sec:c05-two-more-layers">What two more layers make possible</h2>
+<p>Here I want to clarify something. You may be thinking of a four-layer board as a board with twice the room for tracks. That’s exactly how I used to think when I was considering two- or four-layer boards, until I started looking closer. On most four-layer boards, the two inner layers carry very few tracks. In most cases, those inner layers contain continuous sheets of copper, each one given to a single net. Two more copper layers give a board three things.</p>
+<ol type="1">
+<li><strong>A reference under the outer tracks.</strong> A continuous sheet of ground copper lies under the tracks of the outer layers and carries their return current. The next section explains why that matters.</li>
+<li><strong>Power on a sheet of copper.</strong> The supply reaches every part through a copper sheet, instead of through a tree of routed tracks.</li>
+<li><strong>Outer layers for signals.</strong> The outer layers no longer have to carry the ground and power connections, so they’re free for signal tracks.</li>
+</ol>
+<p>Antmicro’s datalogger shows all three. The table below lists what each of its layers carries. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Layer</th>
+<th>What it carries</th>
+<th>Track on the layer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F.Cu</td>
+<td>105 of the 109 parts, signal tracks, a ground pour, small +3V3 and VBUS pours</td>
+<td>567.7 mm</td>
+</tr>
+<tr>
+<td>In1.Cu</td>
+<td>ground, over the whole board except the sensor island</td>
+<td>16.0 mm</td>
+</tr>
+<tr>
+<td>In2.Cu</td>
+<td>+3V3 over 40.20 mm of the board’s 50.0 mm length, and VBUS over the 9.55 mm at the USB end</td>
+<td>161.2 mm</td>
+</tr>
+<tr>
+<td>B.Cu</td>
+<td>the other 4 parts, signal tracks, a ground pour</td>
+<td>255.6 mm</td>
+</tr>
+</tbody>
+</table>
+<p>Most of the routing is on the outer layers, and most of the inner copper is in zones, ground on In1.Cu and the two supplies on In2.Cu. None of these zones reaches the sensor island, because a rule area keeps zone copper out of it on all four layers. However, the inner layers aren’t pure sheets of copper. In2.Cu also carries tracks on 13 nets, among them the lines of the debug interface, the reset line <code>NRST</code> and the I2C pair. In1.Cu carries 16.0 mm of track, of which 5.8 mm is <code>+3V3</code>. A real board is a set of compromises. We’ll come back to the <code>+3V3</code> track on In1.Cu at the end of the next section. </p>
+<p>To see what the inner layers were doing, I took them away. On a copy of Antmicro’s board, I deleted every track on In1.Cu and In2.Cu and the two In2.Cu zones, kept the ground pours on F.Cu and B.Cu, and set the board to two copper layers. Then I refilled the zones and ran the design rules check. The check reported 39 unconnected items, and 15 of them were on <code>+3V3</code>. Those 15 connections had been made through the inner layers. </p>
+<p>A two-layer version of this board has to do the inner layers’ work by hand. The <code>+3V3</code> supply has to reach its parts through a tree of routed tracks. The 161 mm of track that ran on In2.Cu has to move to the outer layers. And every track added to the back copper cuts into the ground pour there, which is the copper that carries the return current. </p>
+<p>Notice that none of this is about space for parts. Parts sit only on the outer layers, on a two-layer board as on a four-layer one, so the inner layers never give you more room for them. They change how ground and power reach the parts and where the return current flows. </p>
+
+<h2 id="sec:c05-return-current">Return current: from the two-layer pour you know to a plane</h2>
+<p>Every current that leaves a pin comes back to its source. In Volume 2, you used the ground pour as the return path for that current. In this chapter, we need a name for the current itself. ‘Return current’ is the current that flows back to the source through the ground (or another reference net) after it has passed through a load. On a board, it flows in the copper of the ground net.</p>
+<p>Where on the ground copper does the return current flow? The answer depends on how fast the current changes.</p>
+<ul>
+<li>At DC, the return current takes the path of lowest resistance. On a pour, it spreads out across the copper between the two pins, on the shortest and widest route (Figure 5.1, a).</li>
+<li>At high frequency, the return current takes the path of lowest impedance (the resistance, plus the opposition to a changing current that comes from the loop’s inductance). That path is the one that encloses the smallest loop with the signal track, and it lies in the copper directly beside the track, under it when the copper is on the next layer down (Figure 5.1, b).</li>
+</ul>
+<p>Texas Instruments describes this in their high-speed layout guidelines.<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> For any signal with fast edges, the route of the signal track decides where its return current flows. A ground pour only helps where it lies under that route without a break. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_return-current-paths_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.1: The return current of one track, in three cases. (a) At DC, the return current takes the shortest route across the ground copper, from the load back to the source. (b) At high frequency, the return current flows directly under the track (it’s drawn beside the track here, so that you can see both), and the loop between the two is as small as it can be. (c) A slot, which is a gap in the copper of the ground plane, lies across the track’s path. The track is on the layer above, so it crosses over the slot, but the return current has to flow around the end of it. The hatched area is the loop that the detour opens. Redrawn after Texas Instruments, SCAA082A, Figure 6.</p>
+<p>On a two-layer board, that condition is hard to meet. Remember the back pour of Volume 2’s LED matrix array. Inside the display band, the routing cut it into ten fragments, and each cell’s driver sat on a different fragment from its own decoupling capacitors (Volume 2, Chapter 7, at Figure 7.65). The stitching vias you added there gave the return current a way between the fragments. However, the current still had to leave the back copper to get there.</p>
+<p>A four-layer board meets that condition with a plane. A ‘plane’ is a copper layer given over to one net, usually ground or a supply, and unbroken except where something has to pass through it. The ground plane lies under every track on the layer next to it, whatever route the track takes.</p>
+<p>A plane also lies much closer to the tracks than the far copper of a two-layer board (Figure 5.2). The table below compares the distance from a track on F.Cu to the nearest return copper below it. </p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Nearest return copper under an F.Cu track</th>
+<th>Distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two layers, 1.6 mm (Volume 2)</td>
+<td>B.Cu</td>
+<td>1.51 mm</td>
+</tr>
+<tr>
+<td>This chapter’s four-layer template</td>
+<td>In1.Cu, ground plane</td>
+<td>0.077 mm</td>
+</tr>
+<tr>
+<td>Antmicro’s datalogger</td>
+<td>In1.Cu, ground plane</td>
+<td>0.12 mm</td>
+</tr>
+</tbody>
+</table>
+<p>On the template, the return copper is about a twentieth of the two-layer distance away. The closer the return copper is to the track, the smaller the loop between the track and its return current, and the less the loop radiates. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_two-vs-four-layer-section_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.2: A two-layer board and a four-layer board, in cross-section. On the two-layer board, the return copper for a track on F.Cu is the back copper, 1.51 mm down. On the four-layer board, it’s the ground plane on In1.Cu, 0.077 mm down. The copper and the thin insulating layers are drawn thicker than they are, so that you can see them.</p>
+<p>Be careful with this advantage, because a plane only keeps it while it’s unbroken. If the plane has a slot across the track’s path, the return current can’t flow under the track. It flows around the end of the slot, and the loop becomes large again (Figure 5.1, c). Texas Instruments recommends avoiding any slots in the ground plane. </p>
+<p>You might expect that a plane only gets a slot if somebody draws one. In KiCad, a via on another net cuts a hole through the plane, as wide as the via plus the zone’s clearance on each side. A new zone’s clearance is 0.5 mm, so a 0.6 mm via cuts a hole of 1.6 mm. A ground via is different. Inside a ground zone, it joins the plane solidly, with copper all round it, even when the zone’s “Pad connections:” setting is “Thermal reliefs”. So you won’t find thermal spokes around the ground vias in a plane. Only vias on other nets make holes. </p>
+<p>A row of vias can join those holes into a slot. I tested this on a scratch board, with eight signal vias of 0.6 mm in a row through a ground plane on In1.Cu. At the default 0.5 mm clearance, the eight holes merge into one slot at any pitch up to 1.80 mm (Figure 5.3). The threshold is the via’s diameter, plus twice the clearance, plus 0.25 mm, the zone’s default “Minimum width” of copper. The table below gives the result for two clearances. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Zone clearance</th>
+<th>One slot at a pitch of</th>
+<th>Separate holes from a pitch of</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5 mm (KiCad’s default)</td>
+<td>1.80 mm or less</td>
+<td>1.85 mm</td>
+</tr>
+<tr>
+<td>0.2 mm</td>
+<td>1.20 mm or less</td>
+<td>1.25 mm</td>
+</tr>
+</tbody>
+</table>
+<p>For example, 1.27 mm is a common pitch for the pins of a connector. If each pin of an eight-pin connector at this pitch has a via beside it, then at the default clearance the row of vias makes a slot about 10.5 mm long and 1.6 mm wide in the plane under it. The return current of every track that crosses the row has to flow around that slot. Texas Instruments warns against this, and recommends ground vias around a signal via, so that the return current can follow the signal when it changes layers. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_via-row-slot_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.3: The ground plane on In1.Cu of a scratch board, with two rows of eight 0.6 mm signal vias through it, at the default 0.5 mm zone clearance. In the top row, the vias are 2.0 mm apart, and each one cuts its own round hole. In the bottom row, they are 1.27 mm apart, and their holes merge into one slot.</p>
+<p>Via stitching has a second use on a four-layer board (Volume 2, Chapter 4, Copper Zones and Fills, introduced it in its section on via stitching). Where a signal changes layers, its return current also has to move to other copper. Put a ground via beside the signal via, so that the return current can cross at the same point. On a two-layer board, stitching joined two ground pours into one. On a four-layer board, a ground via joins the ground copper of every layer that has some. However, a ground via can’t join a ground plane to a power plane, because the two are different nets. In the next section, you’ll see how the return current crosses between those two. </p>
+<p>Even a plane on a professionally designed board isn’t always complete. Antmicro’s ground plane on In1.Cu also carries 5.8 mm of <code>+3V3</code> track. In Chapter 6, we’ll check whether any signal crosses it. </p>
+<h2 id="sec:c05-four-layer-stackups">Four-layer stackups, the two common orders, and reading a fab’s stackup table</h2>
+<p>Let’s read a four-layer stackup in KiCad. The stackup is on the same page you used for the two-layer motor driver (Volume 2, Chapter 3, Board Setup, in its section on the stackup). Open “Board Setup…” from the “File” menu, and click “Physical Stackup” in the tree on the left. “Copper layers:” at the top of the page sets how many copper layers the board has, and the table below it lists the layers of the board from top to bottom (Figure 5.4). </p>
+<p>A two-layer board has one insulating layer, the core between its two copper layers. On a four-layer board, there are two kinds of insulating layer. A ‘core’ is a rigid sheet of cured laminate, with copper foil already bonded to both of its faces. ‘Prepreg’, short for pre-impregnated, is glass cloth soaked in resin that hasn’t cured yet. The fab builds a four-layer board by stacking a sheet of prepreg and a copper foil on each side of a core, then pressing the stack under heat until the resin cures and bonds the layers into one board. In KiCad’s table, the “Type” list of each insulating row offers “Core” and “PrePreg”. </p>
+<p>The table below gives the stackup of this chapter’s four-layer template, which you’ll start a project from later in the chapter (in the section on starting from your four-layer template). </p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Type</th>
+<th>Thickness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F.Cu</td>
+<td>copper</td>
+<td>0.035 mm</td>
+</tr>
+<tr>
+<td>Dielectric 1</td>
+<td>prepreg</td>
+<td>0.077 mm</td>
+</tr>
+<tr>
+<td>In1.Cu</td>
+<td>copper</td>
+<td>0.0175 mm</td>
+</tr>
+<tr>
+<td>Dielectric 2</td>
+<td>core</td>
+<td>1.265 mm</td>
+</tr>
+<tr>
+<td>In2.Cu</td>
+<td>copper</td>
+<td>0.0175 mm</td>
+</tr>
+<tr>
+<td>Dielectric 3</td>
+<td>prepreg</td>
+<td>0.077 mm</td>
+</tr>
+<tr>
+<td>B.Cu</td>
+<td>copper</td>
+<td>0.035 mm</td>
+</tr>
+</tbody>
+</table>
+<p>All three insulating layers are FR4, with an “Epsilon R” of 4.2 (the dielectric constant of the material). The copper and the insulating layers add up to 1.524 mm. The total that KiCad shows in “Board thickness from stackup:”, at the foot of the page, also counts the two 0.01 mm layers of solder mask, so it reads 1.544 mm. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_physical-stackup_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.4: The “Physical Stackup” page of a project made from the four-layer template. “Copper layers:” reads 4. The table lists the solder mask, the copper and the insulating layers from top to bottom, with a prepreg under F.Cu, the core between In1.Cu and In2.Cu, and a second prepreg over B.Cu. “Board thickness from stackup:” at the foot of the page is the sum of the thickness column, solder mask included.</p>
+<p>Look at where the thickness is. The prepreg puts each outer layer 0.077 mm from an inner one, and that’s why the ground plane of the previous section lies so close to the tracks above it. The core puts the two inner layers 1.265 mm apart, more than sixteen times as far. Two of NextPCB’s other 1.6 mm stackups use a thicker prepreg and a thinner core, and Antmicro’s board has 0.12 mm of prepreg on each side of a 1.2 mm core. Each of them has two thin insulating layers on the outside and a thick one in the middle. </p>
+<p>A four-layer board has two planes and two signal layers to put in order. Two orders are worth knowing (Figure 5.5).</p>
+<ol type="1">
+<li><strong>Order A: signal, ground, power, signal.</strong> The template and Antmicro’s board both use this order. Texas Instruments lists it as Model 2 in their table of four-layer stackups, with the layers SIG, GND, VCC and SIG.<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a></li>
+<li><strong>Order B: signal with poured power, ground, ground, signal with poured power.</strong> Both inner layers are ground planes. The supplies reach the parts through copper poured on the outer layers, between the signal tracks. This order is Rick Hartley’s answer to the problems he finds in the conventional four-layer board.<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a></li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_two-orders_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.5: The two four-layer orders. In order A, the ground and power planes sit together in the middle, 1.265 mm apart on the template. A signal that changes layers also changes the plane it’s referenced to. In order B, both inner layers are ground, so every signal layer lies next to a ground plane, and the power is poured on the outer layers. Order B after Rick Hartley, AltiumLive 2018.</p>
+<p>Hartley names two problems with a 1.6 mm board that has both of its planes in the middle. The first is poor containment of the fields when signals change layers. In order A, a track on F.Cu has its return current in the ground plane, and a track on B.Cu has it in the power plane. When a signal goes through a via from one to the other, its return current has to cross from one plane to the other. Up to about 250 MHz, Hartley says, it can cross through the decoupling capacitors nearby. At higher frequencies, it has to cross through the capacitance between the two planes. Hartley accepts this when the planes are 0.2 mm apart or less. On a conventional board they’re much further apart, and the fields spread out and couple energy into the other vias and tracks nearby.</p>
+<p>The second problem is poor power delivery to the ICs at high frequencies. Order B addresses both problems. Hartley also proposes an alternative to it, with ground planes on both outer layers and the signals and poured power on the two inner layers. In his words, both of his solutions have “many design challenges”, but he finds them a vast improvement on the conventional board. On the datalogger, we’ll use order A, the template’s order. </p>
+<p>Texas Instruments gives the argument for order A. A power plane next to a ground plane forms a capacitor between the supply and ground, and “the closer the planes, the less impedance is present.” TI’s table rates order A good for decoupling, and bad for EMC<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a> and for signal integrity<a data-jump="fn5" tabindex="0" class="footnote-ref note-jump" id="fnref5" role="doc-noteref"><sup>5</sup></a>. </p>
+<p>However, the planes of a 1.6 mm board aren’t close. On the template, the two planes are 1.265 mm apart, more than six times Hartley’s 0.2 mm, and over the datalogger’s 50.0 × 26.5 mm they make about 39 pF. A single 100 nF decoupling capacitor has about 2,600 times as much. The planes of a four-layer board don’t replace your decoupling capacitors, so keep every one that the schematic asks for. The capacitors also carry the return current between the planes. </p>
+<p>KiCad stores the stackup, but there is no way to compare it with the stackup your fab will build. KiCad uses the thickness when it exports the board as a 3D model, and when it works out the length of the vias in a net’s length. Check for yourself that the numbers match the fab’s. </p>
+<p>Let’s read a fab’s stackup. NextPCB publishes its standard stackups in a stackup tool on its website, at nextpcb.com/impedance-control-stackups. Set it to “4 Layers” and “1.6 mm”, and it lists six solutions, each drawn as a stack of layers with their names and thicknesses (Figure 5.6). The first is “4L-1.6mm-0.5oz-1080”. Read it from the top, and translate each row into KiCad’s terms. </p>
+<ul>
+<li><strong>The outer layers.</strong> L1 and L4 read “Finish 1oz(0.5oz+Plated)”. The board starts with 0.5 oz copper foil, 0.0175 mm thick, which is the thickness the tool prints beside it. Plating brings it to 1 oz. In KiCad, enter the finished copper, 0.035 mm, as NextPCB’s own KiCad templates do.</li>
+<li><strong>The prepreg.</strong> Each “pp” row is a prepreg. 1080 is the style of its glass cloth, and 0.077 mm is its thickness.</li>
+<li><strong>The core.</strong> The inner layers, L2 and L3, are one core, “1.3 H/H incl. copper”. The core is 1.3 mm thick, including the half-ounce (H) copper on each face. KiCad lists that copper as its own rows, In1.Cu and In2.Cu, 0.0175 mm each, so the core’s row takes what’s left, 1.265 mm.</li>
+<li><strong>The dielectric constant.</strong> The tool gives no dielectric constant for the laminate. The “Er=3.5” in its technical note is for the solder mask. NextPCB’s capabilities page, at nextpcb.com/pcb-capabilities, gives 4.2 for its board material, so that’s the value for “Epsilon R”.</li>
+</ul>
+
+<p>The layers add up to 1.524 mm, under the 1.6 mm you’d order. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_nextpcb-stackup-tool_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.6: NextPCB’s stackup tool at nextpcb.com/impedance-control-stackups, set to “4 Layers” and “1.6 mm”, on 15 December 2026. The “4L-1.6mm-0.5oz-1080” solution is the stackup this chapter’s template follows. The tool may look different, and offer different solutions, when you visit it.</p>
+<p>Now compare your template with the fab’s stackup. When I opened my own template for this chapter, the prepreg was right, but three other values were not. </p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>My template, as I found it</th>
+<th>NextPCB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outer copper</td>
+<td>0.0115 mm</td>
+<td>0.035 mm (1 oz finished)</td>
+</tr>
+<tr>
+<td>Prepreg</td>
+<td>0.077 mm</td>
+<td>0.077 mm (1080)</td>
+</tr>
+<tr>
+<td>Core</td>
+<td>1.368 mm</td>
+<td>1.265 mm</td>
+</tr>
+<tr>
+<td>Epsilon R</td>
+<td>4.5</td>
+<td>4.2</td>
+</tr>
+</tbody>
+</table>
+<p>The copy of the template in this volume’s projects repository carries NextPCB’s values. Whichever copy you use, a stackup saved in a template records what was true on the day it was saved. Compare it with your fab’s current stackup before you start a new board. </p>
+<p>The “Impedance controlled” option at the top of the “Physical Stackup” page is for boards whose tracks must have a set impedance. We’ll work with impedance-controlled stackups in Volume 4. </p>
+<h2 id="sec:c05-assigning-planes-splitting">Assigning planes, and splitting power</h2>
+<p>Let’s turn the inner layers into planes. Start on the “Board Editor Layers” page of Board Setup, just above “Physical Stackup” in the tree. Each copper layer has a name and a type, and the type list offers “signal”, “power plane”, “mixed” and “jumper”. Be careful with the type, because it doesn’t make a layer a plane. The KiCad manual says that the type “is intended as a guide for the user only. Tracks and zones can be routed on any copper layer, no matter what the type is configured to in this dialog.” A layer typed “power plane” still takes tracks, and a layer typed “signal” can still hold a plane. </p>
+<p>Even so, name each layer for what it carries, and set its type to agree with the name. The template names its inner layers “In1.Cu - GND” and “In2.Cu - PWR”. In my template as I found it, the back layer was named “B.Cu - SIGNAL” but typed “power plane”. The copy in the projects repository types it “signal”. </p>
+<p>What makes In1.Cu a ground plane is a zone. On a board that already has its outline and its nets, draw the zone like this:</p>
+<ol type="1">
+<li>In the “Layers” tab of the Appearance panel, click “In1.Cu - GND” to make it the active layer.</li>
+<li>Click “Draw Filled Zones” on the right toolbar (or press “Ctrl+Shift+Z”), and click the first corner of the outline. The “Copper Zone Properties” dialogue opens, and only the active layer is ticked in its “Layers:” list. If F.Cu is ticked there, clear it and tick In1.Cu.</li>
+<li>Choose <code>GND</code> in “Net name:”, and click “OK”.</li>
+<li>Click the remaining corners, around the whole board, and double-click the last one to close the outline.</li>
+<li>Press “B” to fill the zone. Until you do, the plane is only an outline.</li>
+</ol>
+
+<p>One zone can cover several layers. On Antmicro’s board, a single <code>GND</code> zone covers F.Cu, In1.Cu and B.Cu, in the same way as the ground pour of Volume 2’s motor driver covered both of its layers (Volume 2, Chapter 8, at Figure 8.38). You’ll draw these zones on the datalogger in Chapter 6, Project: MCU Datalogger, Layout Two Ways, in its section on the four-layer layout. </p>
+<p>Leave the ground plane in one piece. Texas Instruments advises against splitting ground planes, because a split ground plane acts as a slot antenna and radiates. A track routed over the gap also opens a large loop, because its return current can’t flow beside it. Their advice is to use one continuous ground plane. </p>
+<p>Power is different. A board with two supplies can share one layer between them. A ‘split plane’ is a plane layer divided between two or more nets, each in its own zone, with a gap between the zones. Antmicro’s In2.Cu is a split plane (Figure 5.7). <code>+3V3</code> covers most of the board, and <code>VBUS</code> covers the end with the USB connector, where that supply enters the board. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_antmicro-in2-split_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.7: The In2.Cu layer of Antmicro’s board, a split plane. The <code>+3V3</code> zone covers most of the board, and the <code>VBUS</code> zone covers the USB end. Between them, the narrow line is the split. The corner at the top right is empty because it’s the sensor island, where a rule area keeps zones out. The holes and channels through both zones are the vias and the signal tracks that also run on this layer. From Antmicro’s open-source Environment Sensor design, under the Apache-2.0 licence.</p>
+<p>You can draw the two zones of a split plane in two ways. Antmicro drew the two outlines 0.25 mm apart, which is also the zones’ clearance. Their fills stop at their outlines and never meet, so the gap is wherever the outlines put it. </p>
+<p>The other way is to draw the two zones so that they overlap where the split should be. KiCad then sets the boundary when it fills them. I tested this on a scratch board, with a <code>+3V3</code> zone and a <code>VBUS</code> zone on In2.Cu that overlapped by 2 mm. The zone with the higher priority filled the whole overlap, and the other stopped short of it. The gap between the two fills was the zone clearance, 0.5 mm by default. (The measured gap was 0.506 mm, because KiCad allows a fill’s edge an error of up to 0.005 mm.) Overlapping zones are easier to draw, because the gap comes out the right width wherever the outlines cross. However, they make the zones’ priority matter. </p>
+<p>Priority decides which zone fills the overlap. In KiCad 10, a zone’s priority is its place in the Zone Manager’s list, which you open with “Zone Manager…” in the “Tools” menu. A zone higher in the list has a higher priority. The higher zone fills its whole outline, and the lower one stops a clearance short of it. To move the boundary from one side of the overlap to the other, move the zones in the list (Volume 2, Chapter 8, at Figure 8.41). </p>
+<p>Watch for two overlapping zones with the same priority. You can also type a zone’s priority as a number in the properties panel, so two zones can end up with the same value. In that case, you can’t tell from the board which zone will fill the overlap. I drew the same two overlapping zones on ten scratch boards, at equal priority. <code>+3V3</code> filled the overlap on four of them, and <code>VBUS</code> on the other six. Refilling a board didn’t change its result. KiCad decides between equal zones by an internal identifier that each zone receives when you draw it, and you don’t see that identifier in the editor. The design rules check reports nothing either way, because the two fills never touch. If you overlap the zones of a split, give them different priorities. Antmicro’s two zones have the same priority, which is safe on their board because the outlines don’t overlap. </p>
+<p>The split also limits where you route. In order A, B.Cu lies next to In2.Cu, so the return current of a track on B.Cu flows in the power plane. If that track crosses the gap from <code>+3V3</code> to <code>VBUS</code>, its return current can’t follow it across the gap and has to take a longer way, the same detour as around the slot in Figure 5.1. Texas Instruments advises against routing signals over a gap. Keep the tracks on B.Cu on one side of the split, or cross it on F.Cu, over the unbroken ground plane. </p>
+<h2 id="sec:c05-four-layer-template">Starting from your four-layer template</h2>
+<p>Let’s start a four-layer project. In Volume 2, I turned the setup of a four-layer board, my USB drive, into a project template called “4-Layer Starter (NextPCB)” (Volume 2, Chapter 10, Intermediate Recipes, in its section on project templates). A project started from the template begins with the stackup, the constraints and the net classes already set, so that you don’t have to enter them again for each new board. If you made your own template with that recipe, it’s in your user template folder. If you didn’t, this volume’s projects repository, <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol3-Projects</a>, has a copy in its <code>ch05-four-layer-template/</code> folder. The folder’s README explains how to install it in your user template folder, the folder that <code>KICAD_USER_TEMPLATE_DIR</code> names in the Project Manager under “Preferences” &gt; “Configure Paths…”. </p>
+<p>With the template installed, create the project:</p>
+<ol type="1">
+<li>In the Project Manager, choose “New Project…” from the “File” menu (or press “Ctrl+N”). KiCad opens the “Project Template Selector” (Figure 5.8).</li>
+<li>Set the filter above the list, which reads “All Templates”, to “User Templates”.</li>
+<li>Click <code>NextPCB_four_layer_stackup</code>. Each row of the list shows a template’s folder name, and the page on the right shows the template’s description, headed “4-Layer Starter (NextPCB)”.</li>
+<li>Click “OK”. In the “New Project Folder” dialogue, type a name for the project in “Name:”, leave “Create a new folder for the project” ticked, and click “Save”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_template-selector_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.8: The “Project Template Selector”, with the filter set to “User Templates” and <code>NextPCB_four_layer_stackup</code> selected. The list shows each template by its folder name. The page on the right is the template’s own description, from the <code>info.html</code> file in its <code>meta</code> folder. It lists what the template holds and the first steps for a new board.</p>
+<p>KiCad creates a folder with the name you typed and copies the template’s files into it, each renamed to match the new project. The <code>.kicad_dru</code> file, which holds the template’s custom rules, comes with them. In the PCB editor, the “Layers” tab of the Appearance panel lists the four copper layers by the template’s names, from “F.Cu - SIGNAL” to “B.Cu - SIGNAL”. </p>
+<p>Before you route anything, check what the new project has inherited. A template holds everything that was left in the project it was made from. When I opened my own template for this chapter, it still held settings that belonged to the USB drive. The table below lists what I found, and what the copy in the projects repository holds instead. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>My template, as I found it</th>
+<th>The cleaned copy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom rules</td>
+<td>15 rules, 14 of them naming one of the drive’s parts, such as <code>U601</code></td>
+<td>1 general rule, <code>same_footprint_pad_clearance</code></td>
+</tr>
+<tr>
+<td>Design variants</td>
+<td>the drive’s four: <code>debug_full</code>, <code>debug_testing</code>, <code>production</code> and <code>production_minimal</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Plot output folder</td>
+<td><code>Gerbers-Smart_USB_v1.1/</code></td>
+<td>not set</td>
+</tr>
+<tr>
+<td>Net classes</td>
+<td>7, with 16 net-name patterns written for the drive’s nets</td>
+<td>2: Default, and POWER for <code>GND</code>, <code>+3V3</code>, <code>+5V</code> and <code>VBUS</code></td>
+</tr>
+</tbody>
+</table>
+<p>I didn’t expect to find the custom rules, because the template’s description page says that the part-specific rules were removed. They weren’t. None of these leftovers stops you from routing a new board. However, a rule that names <code>U601</code> doesn’t match anything in a new board, so it can be confusing and even misleading. Additionally, the first Gerber files you plot would go into a folder named after the drive. The copy in the projects repository is my template after a clean-up. It also has the stackup and the layer types from the previous two sections. If you use your own template from Volume 2, check it for the same leftovers, and delete whatever belongs to the old board. </p>
+<p>Check the constraints too. The template’s smallest track is 0.11 mm and its smallest via 0.3 mm. NextPCB’s “Simple” KiCad template, the one Volume 2 suggested for everyday boards, has a 0.127 mm track and a 0.48 mm via as its limits. The cleaned copy keeps the drive’s tighter values. A board routed down to them may cost more to make. If your board doesn’t need them, raise them on the “Constraints” page of Board Setup. </p>
+<p>A board that already exists can take the template’s stackup without a new project. Volume 2 used the same dialogue to bring a fab’s design rules into a board (Volume 2, Chapter 10, Intermediate Recipes, in its section on importing a fab’s design rules). This time, you’ll import one group of settings only:</p>
+<ol type="1">
+<li>Open “Board Setup…” from the “File” menu, and click “Import Settings from Another Board…” at the foot of the dialogue.</li>
+<li>In the “Import Settings” dialogue, click the folder button beside “Import from:” and choose the template’s <code>.kicad_pcb</code> file, or the board of a project you started from it.</li>
+<li>Click “Deselect All”, because the dialogue remembers the file and the ticks from its last use.</li>
+<li>Tick “Board layers and physical stackup”, and click “Import Settings” (Figure 5.9). KiCad returns you to Board Setup, which now lists the template’s layers.</li>
+<li>Click “OK” in Board Setup to apply the import. If you click “Cancel”, your board keeps its two layers.</li>
+</ol>
+<p>Leave the other boxes empty. Your board already has its own constraints, net classes and rules, and you want to keep them. </p>
+
+<p><img src="/assets/klp5e-vol3/ch05/ch05_import-stackup-only_v10.png" style="width:85.0%" /></p>
+<p>Figure 5.9: The “Import Settings” dialogue, opened from Board Setup on a copy of Volume 2’s motor driver. “Import from:” points at the four-layer template’s board, and only “Board layers and physical stackup” is ticked. Clicking “Import Settings” brings in the template’s copper layers and stackup, and none of the other groups in the list.</p>
+<p>I tried this on a copy of Volume 2’s routed DRV8833 motor driver. After the import, the board had four copper layers. In1.Cu and In2.Cu were empty, and they had the template’s names. The parts, tracks, vias and pours stayed where they were, and the design rules check gave the same result before and after the import. KiCad showed no message about the change, so open “Physical Stackup” afterwards and check that “Copper layers:” reads 4. </p>
+<p>We’ll use this import to make the datalogger’s four-layer version in Chapter 6, Project: MCU Datalogger, Layout Two Ways. In its section on branching for a four-layer variant, we’ll create a <code>four-layer</code> branch from the placed two-layer board and import the template’s stackup into it.</p>
+<h2 id="sec:c05-four-layers-cost">Four-layer cost</h2>
+<p>Four layers cost more than two, in money, in repairs and in design effort. Let’s start with money. On 15 December 2026, NextPCB’s prototype page advertised prototypes from $5 for boards of one or two layers, up to 100 × 100 mm, and from $30 for four-layer boards. Its quick-turn times were 24 hours and 48 hours. A starting price is the lowest price the page offers. The page says that the real price depends on the board’s size, its layer count, its surface finish, the quantity and the turnaround. </p>
+<p>For a real comparison, I quoted the datalogger itself on NextPCB’s quote page, on the same day. I entered the board’s size, 50.0 × 26.5 mm, and the quantity, and left every other setting at the page’s default, which is a 1.6 mm FR-4 board with lead-free HASL. The table below gives the results, in US dollars. </p>
+<table>
+<thead>
+<tr>
+<th>Layers</th>
+<th>Price for 5 or for 10 boards</th>
+<th>Build time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>$19.99</td>
+<td>72 hours</td>
+</tr>
+<tr>
+<td>4</td>
+<td>$32.99</td>
+<td>4 days</td>
+</tr>
+</tbody>
+</table>
+<p>Four layers cost about 1.65 times as much as two, and take a day longer to build. The price was the same for 5 boards as for 10, at both layer counts. Shipping is extra, and it was the same for both. On that day, the page also offered a lower price for a customer’s first order. </p>
+<p>Be careful when you compare the prices of two and four layers, and take both from one quote for your own board. The starting prices suggest that four layers cost six times as much as two. For this board, the quote says 1.65 times. </p>
+<p>The second cost is in repairs. On a two-layer board, every track is on the outside, where you can probe it, cut it with a knife, or replace it with a wire. An inner layer is sealed inside the board. If a plane is on the wrong net, or a track on In2.Cu goes to the wrong pin, you can’t reach the copper to fix it. In my experience, a mistake on an inner layer means a new board, while a mistake on an outer layer can often be fixed by hand.</p>
+<p>The third cost is in design effort, and it mostly comes from the vias. Every through via passes through both inner layers, so every via you place cuts a hole in at least one plane. A ground via joins the ground plane and cuts a hole in the power plane, and a signal via cuts a hole in both. So the rules of the sections on return current and on splitting power apply to every via on the board. Keep rows of vias from merging into slots, put a ground via beside a signal via where the signal changes layers, and keep tracks from crossing the split. </p>
+<p>Prices change, and these are the prices of one day. NextPCB’s prototype page sends you to its instant quote tool, so run your own board through it, at both layer counts, when you’re ready to order. </p>
+<h2 id="sec:c05-two-layers-right-answer">When two layers is still the right answer</h2>
+<p>Four layers aren’t the better choice for every board. Three kinds of board are usually better on two layers.</p>
+<ol type="1">
+<li><strong>Boards with slow signals and a ground pour in one piece.</strong> If the board’s currents are DC or change slowly, and its ground pour stays whole after routing, the return currents already have the copper they need. Volume 2’s motor driver is one of these boards. Its back pour is one large piece, with almost no interruptions (Volume 2, Chapter 8, at Figure 8.47).</li>
+<li><strong>Boards you expect to change, repair or build by hand.</strong> On two layers, every track is where you can reach it with a probe, a knife or a soldering iron.</li>
+<li><strong>Boards where the price of each piece decides.</strong> If the circuit works on two layers, the cheaper board is the better one. In a product made in thousands, the difference between the two prices is paid on every board.</li>
+</ol>
+
+<p>The datalogger could be built on either. Its parts fit on a two-layer board of the same size, and Antmicro chose four layers. The datalogger is therefore a good board for comparing the two. In Chapter 6, we’ll lay it out both ways, first on two layers on the <code>main</code> branch, and then on four layers on a <code>four-layer</code> branch. We’ll compare both layouts with Antmicro’s original, and then merge the four-layer branch into <code>main</code>, because Rev B of the datalogger, in Chapter 10, needs four layers. </p>
+<p>You now know what the inner layers of a four-layer board do, and how to read a stackup and choose a layer order. In KiCad, you can set up a ground plane and a split power plane, start a four-layer board from a template, and bring a stackup into a board that already exists. You also know what the extra layers cost, and which boards should stay on two. Let’s put all of it to work on the datalogger, starting with the two-layer layout on <code>main</code> in Chapter 6, Project: MCU Datalogger, Layout Two Ways.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Texas Instruments, “High-Speed Layout Guidelines”, application report SCAA082A, November 2006, revised August 2017, section 1.6, “Return Current and Loop Areas”: <a href="https://www.ti.com/lit/an/scaa082a/scaa082a.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.ti.com/lit/an/scaa082a/scaa082a.pdf</a>.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Texas Instruments, “High-Speed Layout Guidelines”, SCAA082A, section 2.2, “Board Stackup”, Table 3. TI credits the analysis to the magazine Elektronik Praxis.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Rick Hartley, “The Extreme Importance of PC Board Stack-Up”, AltiumLive 2018, San Diego, 5 October 2018, slides 23 to 27: <a href="https://resources.altium.com/p/2-the-extreme-importance-of-pc-board-stack-up" class="uri" target="_blank" rel="noopener noreferrer">https://resources.altium.com/p/2-the-extreme-importance-of-pc-board-stack-up</a>.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p><strong>EMC</strong>: electromagnetic compatibility. A board with good EMC radiates little interference and tolerates interference from other equipment.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p><strong>Signal integrity</strong>: how well a signal keeps its shape between the pin that sends it and the pin that receives it.<a data-jump="fnref5" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
