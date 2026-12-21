@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project: MCU Datalogger, Layout Two Ways — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Project: MCU Datalogger, Layout Two Ways</h1>
+
+<p>The MCU datalogger is this volume’s project, a small board that reads temperature, humidity and pressure from two sensors and stores the readings in its own memory. It’s derived from Antmicro’s open-source Environment Sensor. In Chapter 3, you redrew its schematic as a hierarchy of seven sheets, gave every part a footprint, cleared the ERC and committed the result. In this chapter, you’ll turn that schematic into a board. It measures 50.0 × 26.5 mm and carries 104 parts and three mounting holes (Figure 6.1). </p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c06-two-layer-layout" role="link" tabindex="0">The two-layer layout on main</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-outline-island" role="link" tabindex="0">The outline and the island</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-rules-before-parts" role="link" tabindex="0">The design rules</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-first-update" role="link" tabindex="0">The first update from the schematic</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-placement" role="link" tabindex="0">Placement</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-ground-pours-supply" role="link" tabindex="0">Ground pours and the +3V3 tree</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-shove-routing" role="link" tabindex="0">Routing with the shove router</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-usb-pair" role="link" tabindex="0">The USB pair</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:c06-finishing" role="link" tabindex="0">Finishing</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-branching-four-layer" role="link" tabindex="0">Branching for a four-layer variant</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-four-layer-layout" role="link" tabindex="0">The four-layer layout</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-comparing-with-original" role="link" tabindex="0">Comparing your two layouts with Antmicro’s original</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-updating-layout-schematic" role="link" tabindex="0">Updating the layout from a changed schematic</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-choosing-merging-tagging" role="link" tabindex="0">Choosing, merging and tagging</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c06-jobset-outputs" role="link" tabindex="0">Producing both variants’ outputs with a Jobset</a>
+    </li>
+  </ul>
+</details>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_finished-board-3d_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.1: The finished datalogger, from the front. The sensor island is the corner at the top right, behind the slot. U1 and U5 appear as bare pads, because my copy of KiCad’s 3D library doesn’t have models for them.</p>
+<p>You’ll lay the board out twice. The first layout has two copper layers and goes on the <code>main</code> Git branch. The second has four and goes on a new branch. Both start from the same outline, the same rules and the same placement, so when you compare them at the end, the differences relate to the layers only. Chapter 5 explained what two more layers can do for a board. In this chapter, you will see the effect of the four layers in the datalogger board.</p>
+<p>When you’ve compared the two-layer board with the four-layer board, you’ll choose one of them for the rest of this volume. I choose the four-layer board, because the radio that you’ll add in Chapter 10 needs its unbroken ground plane. You’ll merge the four-layer branch into <code>main</code>, and the two-layer board stays in the Git history under the tag <code>rev-a-two-layer</code>, so that you can get it back if you need it. You’ll then produce the fabrication files for both boards.</p>
+<p>You’ll need three things from the previous chapters.</p>
+<ol type="1">
+<li><strong>The finished schematic.</strong> It’s the project as you left it at the end of Chapter 3, Project: MCU Datalogger, Schematic, in its section on the first commits.</li>
+<li><strong>Branches.</strong> Chapter 2, Version Control with Git, introduced them in its section on holding two design decisions at once.</li>
+<li><strong>Planes.</strong> You’ll need them for the second layout. They’re in Chapter 5, Going Multi-Layer, in its section on assigning planes and splitting power.</li>
+</ol>
+<p>As in Chapter 3, the projects repository holds the project at the end of each step, under <code>datalogger/stages/</code> in <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol3-Projects</a>.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage folder</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>07-schematic-complete/</code></td>
+<td>The finished schematic of Chapter 3, where this chapter starts</td>
+</tr>
+<tr>
+<td><code>08-board-outline/</code></td>
+<td>The board’s outline and its rules, with no parts yet</td>
+</tr>
+<tr>
+<td><code>08b-footprints-imported/</code></td>
+<td>The credit text, and the footprints after the first update from the schematic</td>
+</tr>
+<tr>
+<td><code>09-placement/</code></td>
+<td>Every part placed, where both layouts start</td>
+</tr>
+<tr>
+<td><code>10-two-layer-routed/</code></td>
+<td>The finished two-layer board</td>
+</tr>
+<tr>
+<td><code>11-four-layer-routed/</code></td>
+<td>The finished four-layer board, on its branch</td>
+</tr>
+<tr>
+<td><code>12-four-layer-merged/</code></td>
+<td>The project after the merge, with the fabrication outputs set up</td>
+</tr>
+</tbody>
+</table>
+<p>You can start the chapter’s work from any of these folders. If you only want to practise routing, for example, copy <code>09-placement/</code> and go straight to the section on routing. I recommend that you do all of it at least once, because the outline and the placement decide how hard the routing is. Let’s begin with the two-layer board.</p>
+
+<h2 id="sec:c06-two-layer-layout">The two-layer layout on <code>main</code></h2>
+<p>In this section, you’ll take the board from an empty canvas to a finished two-layer layout. The work has eight steps: the outline, the rules, the first update from the schematic, placement, the ground pours and the supply, routing, the USB lines, and the finishing steps.</p>
+<p>Open your datalogger project, or a copy of <code>07-schematic-complete/</code>. Check that you’re on <code>main</code> and that everything is committed. Then open the PCB Editor from the Project Manager.</p>
+<h3 id="sec:c06-outline-island">The outline and the island</h3>
+<p>Most of the boards in this book have a plain outline. The datalogger’s is more complicated, because one corner of the board comes off. The two sensors sit in the top right corner, on an island that you can cut free and reconnect with a cable from J2 to J3. Figure 6.2 shows its dimensions.</p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_outline-dimensions_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.2: The outline of the board, to scale. The dashed lines show where you cut the two bridges to free the island.</p>
+<p>The island is separated from the main board by a slot 2.0 mm wide, in the shape of an L. Two solid bridges of board material hold it in place, one at the top edge and one at the right edge. At each bridge, a small notch in the edge of the board faces the rounded end of the slot. The bridge is at its narrowest between the two, 2.0 mm wide. These are the two places to cut: along x 39 at the top, and along y 9 at the right. </p>
+<p>Keep the bridges at that width. I asked NextPCB about them, and the answer was that a 2.0 mm bridge is fine as long as it has no row of small holes along the cut. They wouldn’t go any narrower, so that there’s room for tracks. A track can only reach the island across a bridge, so you’ll need that room. </p>
+<p>All the positions in this chapter are measured from the board’s top left corner, with X to the right and Y down. Tell KiCad to measure from there too, so that you can type each position as it’s printed.</p>
+<ol type="1">
+<li>Set the grid to 0.5 mm. Every corner of this outline falls on it. </li>
+<li>Choose Place &gt; “Drill/Place File Origin”, and click the point where the board’s top left corner will be. I used the point 100, 80 on the page. </li>
+<li>Choose Preferences &gt; “Preferences…”, open “PCB Editor”, then “Origins &amp; Axes”, and set “Display Origin” to “Drill/place file origin”. Click “OK”. </li>
+</ol>
+<p>The status bar, the Properties panel and the rectangle’s dialogue now count from the corner you clicked. The origin is saved in the board, but the “Display Origin” setting belongs to your copy of KiCad, not to the project. If you open this project on another computer and the positions look wrong by 100 mm, check that setting first. </p>
+<p>You could draw this outline line by line and arc by arc. I find it quicker to draw five rectangles and let KiCad combine them. The table lists all five.</p>
+<table>
+<thead>
+<tr>
+<th>Rectangle</th>
+<th>Start X</th>
+<th>Start Y</th>
+<th>Size X</th>
+<th>Size Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board</td>
+<td>0</td>
+<td>0</td>
+<td>50</td>
+<td>26.5</td>
+</tr>
+<tr>
+<td>Top notch</td>
+<td>38</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Right notch</td>
+<td>48</td>
+<td>8</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Slot, vertical arm</td>
+<td>38</td>
+<td>4</td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Slot, horizontal arm</td>
+<td>38</td>
+<td>8</td>
+<td>8</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+
+<ol type="1">
+<li><strong>Draw the rectangles.</strong> Make <code>Edge.Cuts</code> the active layer, and draw five rectangles of any size with Place &gt; “Draw Rectangles”.</li>
+<li><strong>Type their sizes.</strong> Select the first rectangle and press “E”. In “Rectangle Properties”, open the “By Corner and Size” tab. Type the two start values under “Start Point” and the two sizes under “Size”, then click “OK”. Repeat for the other four. </li>
+<li><strong>Cut the notches out of the board.</strong> Click the board’s edge, then Ctrl-click the edge of the top notch. Right-click, and choose “Shape Modification”, then “Subtract Polygons”. Do the same with the right notch. </li>
+<li><strong>Join the two arms of the slot.</strong> Select both, and choose “Merge Polygons” from the same menu. Don’t subtract the slot from the board. A slot is a closed shape inside the outline, and KiCad cuts it out as a hole. </li>
+<li><strong>Turn the shapes into lines.</strong> Check that <code>Edge.Cuts</code> is still the active layer. Select the board and the slot, right-click, and choose “Create from Selection”, then “Create Lines from Selection…”. In “Conversion Settings”, keep “Delete source objects after conversion” ticked, and click “OK”. The outline is now made of separate lines. You need that for the next step, where you round some corners and leave the others square. </li>
+<li><strong>Round the notches and the slot.</strong> Drag a box from left to right round the three lines of the top notch. Right-click, choose “Shape Modification”, then “Fillet Lines…”, and give a radius of 1 mm. Repeat for the three lines of the right notch, and then for the whole slot, its inner corner included. The ends of the slot are now half circles, because the radius is half of the slot’s width. The four outer corners of the board stay square. </li>
+<li><strong>Measure the bridges.</strong> With Inspect &gt; “Measure Tool”, measure from 39, 2 to 39, 4 at the top and from 46, 9 to 48, 9 at the right. Both should read 2.0 mm. </li>
+</ol>
+<p>Two things can go wrong in step 6. The first is a corner that stays square. If you select the lines with Ctrl-click, KiCad can miss one of them, because a click near the middle of the selection’s frame lands on the frame instead of the line under it. Then only the corners between the selected lines are rounded. The box in step 6 avoids this. </p>
+<p>The second is a gap. If you press Ctrl+Z after a fillet, KiCad 10.0.9 doesn’t bring back a line that was rounded at both ends, and the outline stays open at that point. The gap is easy to miss, so let the DRC look for it. Choose Inspect &gt; “Design Rules Checker”, leave “Test for parity between PCB and schematic” unticked, because the board has no parts yet, and click “Run DRC”. An open outline gives “Board has malformed outline (not a closed shape)”. Yours should report no violations. </p>
+<p>One more thing belongs on the empty board, the credit to Antmicro. Their logo isn’t covered by the licence, as you saw in Chapter 3, so the credit is plain text. Make <code>B.Silkscreen</code> the active layer, and use Place &gt; “Draw Text” to add “Derived from Antmicro’s Environment Sensor” on two lines and “Apache-2.0” below it. Put both between x 26 and 44.5 and between y 14 and 19.5. That area of the back stays free, between the battery holder and the mounting hole MP3. The text reads mirrored on the canvas, because you’re looking at the back of the board through its front. In the stage folder <code>08b-footprints-imported/</code>, it’s still a few millimetres away from this place. Figure 6.3 shows the finished outline. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_outline_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.3: The outline in the PCB Editor, with the credit text on the back silkscreen. The text is shown where the stage folder has it.</p>
+<h3 id="sec:c06-rules-before-parts">The design rules</h3>
+<p>Enter the board’s rules now, while it’s empty. With the design rules in place, the DRC will be able to check the placement and every track against the right numbers from the start. If you enter them after routing, you may have to move tracks that were drawn under the old ones.</p>
+<p>Start with the limits that apply to the whole board. Choose File &gt; “Board Setup…”, then “Design Rules”, then “Constraints”. These values are limits, not sizes to use. The DRC reports a track that’s narrower than the minimum, but the width you normally route with comes from the net class. So set each limit to the smallest value you’d accept anywhere on the board, and set larger values in the net classes where they’re needed.</p>
+<p>Change five of the values. The table lists them, together with the copper to hole clearance, which is already right. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>New board</th>
+<th>Datalogger</th>
+<th>Where the value comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Minimum clearance:”</td>
+<td>0 mm</td>
+<td>0.15 mm</td>
+<td>The original</td>
+</tr>
+<tr>
+<td>“Minimum track width:”</td>
+<td>0.2 mm</td>
+<td>0.15 mm</td>
+<td>The original</td>
+</tr>
+<tr>
+<td>“Copper to edge clearance:”</td>
+<td>0.5 mm</td>
+<td>0.3 mm</td>
+<td>My choice, for the slot and the bridges</td>
+</tr>
+<tr>
+<td>“Copper to hole clearance:”</td>
+<td>0.25 mm</td>
+<td>0.25 mm</td>
+<td>KiCad’s default, and NextPCB’s own KiCad template</td>
+</tr>
+<tr>
+<td>“Minimum drill size:”</td>
+<td>0.3 mm</td>
+<td>0.25 mm</td>
+<td>To match the stage folders</td>
+</tr>
+<tr>
+<td>“Minimum thermal relief spoke count:”</td>
+<td>2</td>
+<td>1</td>
+<td>To match the stage folders</td>
+</tr>
+</tbody>
+</table>
+
+<p>The first two values are Antmicro’s. A clearance and a track of 0.15 mm suit a board this dense, and they’re still above the 0.127 mm that NextPCB’s “Simple” template allows for a track. The last two values make no difference to this board. I checked the finished two-layer board with KiCad’s own values for both, and the DRC gave the same result. Set them anyway, so that your project agrees with the stage folders. </p>
+<p>The copper to edge clearance requires more thought. Antmicro’s board has it at 0, so their DRC accepts copper right up to the edge. I wouldn’t copy that here. The slot is cut by a router bit, and you may later cut the bridges by hand, and neither cut lands exactly on the line. If the board is made with copper that’s too close to a cut, then the copper can end up exposed at the edge. </p>
+<p>KiCad’s default of 0.5 mm would be safer still, but it doesn’t leave enough room on the bridges. Suppose you take ground, <code>+3V3</code> and the two lines of the I2C bus across the top bridge, side by side on <code>F.Cu</code>. The ground and <code>+3V3</code> tracks are 0.25 mm wide, the two bus tracks are 0.15 mm wide, and there are three gaps of 0.15 mm between them. Together they need 1.25 mm. On a bridge of 2.0 mm, a margin of 0.5 mm on each side leaves 1.0 mm, and a margin of 0.3 mm leaves 1.4 mm. So 0.3 mm is a compromise between a safe cut and a bridge that can carry the bus. </p>
+<p>The copper to hole clearance stays at 0.25 mm. Antmicro allows 0.15 mm, and you’ll soon see four errors that their value would have hidden. They’re all on the USB connector, and you’ll deal with them when the connector is in its place. </p>
+<p>Next, open “Net Classes”, on the same list of pages. Net classes give each group of nets its own track width, as Volume 2, Chapter 3, Board Setup, explains in its section on net classes. Add two classes above “Default”, so that the list reads USB, Power and Default, and fill in the values below. </p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr>
+<th>Class</th>
+<th>“Clearance”</th>
+<th>“Track Width”</th>
+<th>“Via Size”</th>
+<th>“Via Hole”</th>
+<th>“DP Width”</th>
+<th>“DP Gap”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USB</td>
+<td>0.15 mm</td>
+<td>0.2 mm</td>
+<td>0.6 mm</td>
+<td>0.3 mm</td>
+<td>0.2 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>Power</td>
+<td>0.15 mm</td>
+<td>0.25 mm</td>
+<td>0.6 mm</td>
+<td>0.3 mm</td>
+<td>(empty)</td>
+<td>(empty)</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>0.15 mm</td>
+<td>0.15 mm</td>
+<td>0.6 mm</td>
+<td>0.3 mm</td>
+<td>0.2 mm</td>
+<td>0.2 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>The original has four classes. One of them, for the I2C bus, has the same track width as Antmicro’s “Default”, so you don’t need it. Antmicro’s USB class is called <code>90Ohm-diff_USB</code>, and it makes each pair 0.182 mm wide with a gap of 0.196 mm. The 90 Ω in the name is the impedance that those two numbers aim for. This chapter uses plain 0.2 mm for both the width and the gap. When you route the USB lines, you’ll see why that’s good enough for this board. </p>
+<blockquote>
+<p><strong>Why a USB pair is 90 Ω.</strong> A signal that travels along a pair of tracks meets a fixed ratio of voltage to current. The ratio depends on the width of the tracks, the gap between them and their distance from the nearest plane, but not on their length. That ratio is the pair’s ‘characteristic impedance’. USB 2.0 cables, connectors and chips are all designed for a pair of 90 Ω. Wherever the impedance changes along the way, part of the signal is reflected back towards the sender, so a board that also keeps to 90 Ω passes the signal on cleanly. Texas Instruments’ layout guide, for example, asks for 90 Ω, within 10 %, on the USB 2.0 pair of each processor it covers.<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> </p>
+</blockquote>
+<p>All three classes use the same via. With one via size, you never have to think about which via to place, and 0.6 mm with a 0.3 mm hole still fits between the parts. The original’s vias are also 0.6 mm wide, with a smaller hole of 0.25 mm. </p>
+<p>The classes don’t hold any nets yet. Nets are assigned in the lower part of the page, under “Netclass Assignments”, where each row has a pattern and the class it belongs to. Add these six rows.</p>
+<table>
+<thead>
+<tr>
+<th>“Pattern”</th>
+<th>“Net Class”</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>*USB_D_*</code></td>
+<td>USB</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>+3V3</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>+5V</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>*VBUS</code></td>
+<td>Power</td>
+</tr>
+<tr>
+<td><code>*GNDREF</code></td>
+<td>Power</td>
+</tr>
+</tbody>
+</table>
+
+<p>Three of the patterns start with an asterisk, which matches any text. <code>GND</code>, <code>+3V3</code> and <code>+5V</code> are power nets, and their names are the same on every sheet. The USB lines, <code>VBUS</code> and <code>GNDREF</code> belong to one sheet, so their full names begin with that sheet’s path. The net that you labelled <code>USB_D_P</code> is called <code>/usb_power/USB_D_P</code> on the board. Without the asterisk, the pattern wouldn’t match it. </p>
+<p>Normally, you’d check a pattern by selecting its row and reading the list beside it, under “Nets matching”. That list is empty now, because the board has no nets until the first update from the schematic. You’ll come back to it then. Click “OK” and save the board. </p>
+<p>The outline, the credit and the rules are the first commit of this chapter. Open a terminal in the project folder and type:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Draw the outline and set the rules&quot;</span></span></code></pre></div>
+<p>The stage folder <code>08-board-outline/</code> holds the project at this point, except for the credit text. You’ll find the credit in the next folder, <code>08b-footprints-imported/</code>.</p>
+<h3 id="sec:c06-first-update">The first update from the schematic</h3>
+<p>The board is ready for its parts. In the PCB Editor, choose Tools &gt; “Update PCB from Schematic…”, or press “F8”. The dialogue lists every change it’s about to make. It should report no errors and no warnings, and 107 footprints to add, the 104 parts and the three mounting holes. They’re the footprints that you chose in Chapter 3, all from KiCad’s standard library. Click “Update PCB”, then “Close”. </p>
+<p>If you see no parts at all, don’t run the update again. KiCad put them at the top left corner of the page, and your view is probably still on the board. Press Ctrl+Home to fit everything in the window, and they’ll appear above and to the left of the outline. </p>
+<p>Here you can see a benefit of the hierarchy from Chapter 3. The footprints haven’t arrived in one large pile. They’re in seven separate clusters, one for each sheet (Figure 6.4). </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Sheet</th>
+<th>Footprints</th>
+<th>What’s in the cluster</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>root</td>
+<td>3</td>
+<td>The mounting holes</td>
+</tr>
+<tr>
+<td><code>usb_power</code></td>
+<td>21</td>
+<td>J1, the USB-C connector, with its protection, and U2, the regulator</td>
+</tr>
+<tr>
+<td><code>usb_uart</code></td>
+<td>17</td>
+<td>U1, the USB-to-serial bridge</td>
+</tr>
+<tr>
+<td><code>mcu</code></td>
+<td>38</td>
+<td>U3, the microcontroller, and its two crystals</td>
+</tr>
+<tr>
+<td><code>storage_backup</code></td>
+<td>9</td>
+<td>U4, the memory, and BAT1, the coin cell holder</td>
+</tr>
+<tr>
+<td><code>i2c_expansion</code></td>
+<td>8</td>
+<td>J2, the main board’s end of the cable, and the bus pull-ups</td>
+</tr>
+<tr>
+<td><code>sensor_island</code></td>
+<td>11</td>
+<td>U5 and U6, the two sensors, and J3, the island’s end of the cable</td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_f8-clusters_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.4: The footprints after the first update, beside the empty outline. Each cluster holds the parts of one sheet. The ratsnest is hidden.</p>
+<p>On a flat schematic, you’d have to find the parts that belong together yourself, by going back and forth between the schematic and the board. Here the sheets have already sorted them, and each cluster is a piece of the circuit that you planned as one block. You’ll place the board in the same pieces. </p>
+<p>Compare the size of the clusters with the size of the board. Together they cover an area of 62 × 53 mm, and the board is only 50 × 26.5 mm. The parts do fit, on both sides of the board. But if you place the small parts first, they take the places that the connectors and the large ICs need. So the order of placement matters on this board, and the next section gives you one. </p>
+<p>Drag a box round all the clusters, press “M”, and move them beside the board, so that you can see the parts and the outline together. </p>
+<p>Now that the board has nets, go back to check the net classes. Open Board Setup and its “Net Classes” page, and click the row of each pattern. <code>*USB_D_*</code> should list two nets, <code>/usb_power/USB_D_N</code> and <code>/usb_power/USB_D_P</code>. If a pattern lists nothing, look for a typing mistake, because its nets would be routed with the widths of “Default” and the DRC wouldn’t report it. Then save the board and commit it: </p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Bring in the footprints&quot;</span></span></code></pre></div>
+<p>The stage folder <code>08b-footprints-imported/</code> holds the project at this point.</p>
+<h3 id="sec:c06-placement">Placement</h3>
+<p>Placement takes more thought than anything else in this chapter, and it’s worth the time. When two parts that share six nets sit side by side, their routing is short. When they’re at opposite ends of the board, those six tracks have to cross everything between them. You’ll also place this board only once, because the two layouts share the placement.</p>
+<p>Before you place anything, prepare the canvas in three steps.</p>
+<ol type="1">
+<li><strong>Hide the reference texts.</strong> On a board this dense, most of them would land on pads or on each other. With all of them visible, the placed board gives 333 silkscreen warnings. Choose Edit &gt; “Edit Text &amp; Graphics Properties…”. Under “Scope”, tick only “Reference designators”. Under “Action”, “Visible” starts with a dash, for “leave as it is”. Click it until the box is empty, then click “Apply and Close”. You can still read each reference inside the part’s outline, on the <code>F.Fab</code> layer. </li>
+<li><strong>Set the grid to 0.05 mm.</strong> Every position in this chapter is on it. </li>
+<li><strong>Move each sheet’s parts close to where they’ll go.</strong> Select one part of the sheet, right-click, and choose “Select”, then “Items in Same Hierarchical Sheet”. With <code>sensor_island</code>, for example, you get 11 parts. Press “P”, for “Pack and Move Footprints”. KiCad gathers the parts into a tight block that follows the pointer, and you click to put it down. </li>
+</ol>
+<p>Put <code>usb_power</code> to the left of the board, where the USB connector goes, and <code>sensor_island</code> and <code>i2c_expansion</code> to the right. The other three can go above and below the main board. The ratsnest lines, which show the connections that aren’t routed yet, are then short and easy to read, and you take each part from the nearest block.</p>
+<p>Use step 3 only while the whole sheet is still beside the board. The command selects every part of the sheet, including those you’ve already placed. When I tried it with J3, U5 and U6 in position on the island, “P” pulled all three off the board and packed them with the others. If that happens to you, undo it with Ctrl+Z. </p>
+<p>Start with the parts that can only go in a few places. The connectors have to be at an edge, the mounting holes near the corners, and the coin cell holder where there’s room for it. The ICs and the two crystals come next, because everything else is placed around them. Their places all have a reason. </p>
+<ul>
+<li><strong>J1 is at the left edge and J2 at the right</strong>, so that a plug can reach each of them from outside the board.</li>
+<li><strong>The mounting holes take three corners.</strong> The fourth corner is the island.</li>
+<li><strong>J3 is on the back of the island.</strong> On the front, the two sensors and their small parts take the space above it.</li>
+<li><strong>BAT1 is the largest part on the board.</strong> On the back, it doesn’t take any space from the parts on the front. J3 and BAT1 are the only two parts on that side.</li>
+<li><strong>U1 sits between J1 and U3</strong>, because it converts the USB data on its way to the microcontroller.</li>
+<li><strong>U3 is in the middle of the main board</strong>, with the memory above it, the two crystals at its left and J2 at its right. It connects to all of them.</li>
+</ul>
+
+<p>The table gives the positions of these 15 parts. They’re close to Antmicro’s. </p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What it is</th>
+<th>X</th>
+<th>Y</th>
+<th>Angle</th>
+<th>Side</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MP1</td>
+<td>Mounting hole</td>
+<td>3.55</td>
+<td>3.55</td>
+<td>0</td>
+<td>front</td>
+</tr>
+<tr>
+<td>MP2</td>
+<td>Mounting hole</td>
+<td>3.7</td>
+<td>22.8</td>
+<td>0</td>
+<td>front</td>
+</tr>
+<tr>
+<td>MP3</td>
+<td>Mounting hole</td>
+<td>46.4</td>
+<td>22.9</td>
+<td>0</td>
+<td>front</td>
+</tr>
+<tr>
+<td>J1</td>
+<td>USB-C connector</td>
+<td>2.45</td>
+<td>13.25</td>
+<td>-90</td>
+<td>front</td>
+</tr>
+<tr>
+<td>J2</td>
+<td>Cable connector, main board</td>
+<td>46.85</td>
+<td>15.75</td>
+<td>90</td>
+<td>front</td>
+</tr>
+<tr>
+<td>J3</td>
+<td>Cable connector, island</td>
+<td>46.85</td>
+<td>4.1</td>
+<td>-90</td>
+<td>back</td>
+</tr>
+<tr>
+<td>BAT1</td>
+<td>Coin cell holder</td>
+<td>16.4</td>
+<td>19.5</td>
+<td>180</td>
+<td>back</td>
+</tr>
+<tr>
+<td>U1</td>
+<td>USB-to-serial bridge</td>
+<td>15.9</td>
+<td>5.5</td>
+<td>-90</td>
+<td>front</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>3.3 V regulator</td>
+<td>12.6</td>
+<td>20</td>
+<td>180</td>
+<td>front</td>
+</tr>
+<tr>
+<td>U3</td>
+<td>Microcontroller</td>
+<td>31.6</td>
+<td>18.5</td>
+<td>0</td>
+<td>front</td>
+</tr>
+<tr>
+<td>U4</td>
+<td>FRAM memory</td>
+<td>27.8</td>
+<td>7.5</td>
+<td>0</td>
+<td>front</td>
+</tr>
+<tr>
+<td>U5</td>
+<td>Temperature and humidity sensor</td>
+<td>47.85</td>
+<td>6.2</td>
+<td>180</td>
+<td>front</td>
+</tr>
+<tr>
+<td>U6</td>
+<td>Pressure sensor</td>
+<td>47.5</td>
+<td>2.5</td>
+<td>-90</td>
+<td>front</td>
+</tr>
+<tr>
+<td>Y1</td>
+<td>32.768 kHz crystal</td>
+<td>20.65</td>
+<td>17.55</td>
+<td>90</td>
+<td>front</td>
+</tr>
+<tr>
+<td>Y2</td>
+<td>8 MHz crystal</td>
+<td>19.8</td>
+<td>22.85</td>
+<td>90</td>
+<td>front</td>
+</tr>
+</tbody>
+</table>
+
+<blockquote>
+<p><strong>Why this chapter gives coordinates.</strong> The positions in the table come from my own placement of this board, which I did by hand. I give them so that you can get a layout close to mine, and so that the text and the figures describe a board that you can compare with yours. Copying numbers from a table is slow, though, and it’s easy to get one wrong. You’re free to place the parts by eye instead, with the arrangement above as your guide. Your board doesn’t have to match mine. You’ll see more coordinates later in this chapter, for other parts and for the routing. They’re there to say exactly which part or track I mean, and you don’t have to follow them either. To find a coordinate on the board quickly, look it up on the grid of Figure 6.5.</p>
+</blockquote>
+<p>If you do use the table, type the positions instead of dragging the parts to them. To find a part, type its reference in the “Search” panel and click its row, which also selects it on the board. Then, in the Properties panel, type its “Position X”, “Position Y” and “Orientation”. For J3 and BAT1, press “F” first to flip the part to the back, and then type. The panel’s “Layer” reads <code>B.Cu</code> when the part is on the back. I typed all 15 this way, starting from the clusters, and every pad came out in the same place as in the stage folder (Figure 6.5). </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_anchors_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.5: The 15 parts of the table in place, on a grid in millimetres. J3 and BAT1 are on the back. The origin, (0, 0), is the board’s top left corner, and y increases downwards, as it does in KiCad. The grid lines are 1 mm apart, with a heavier line every 5 mm.</p>
+<p>This table stops at 15 parts. I could have printed the other 92 positions too, but then you’d be typing numbers and not laying out a board. The small parts follow one rule: each small part goes beside the pin it serves. The work is in finding out which pin that is, so keep the schematic open next to the board.</p>
+<ol type="1">
+<li><strong>Decoupling capacitors.</strong> Place each 100 nF capacitor beside the supply pin it belongs to, as close as the courtyards allow. A short connection keeps the loop between the capacitor and the chip small.</li>
+<li><strong>Crystal parts.</strong> Place the load capacitors C14 and C16 beside Y1, and C21 and C23 beside Y2. The nets of a crystal should be short and have nothing else near them.</li>
+<li><strong>Protection diodes.</strong> Place them beside the connector, so that a static discharge meets the diode before it meets the rest of the circuit. D1 to D5 belong to J1, D6 and D7 to J2, and D8 and D9 to J3.</li>
+<li><strong>Series resistors.</strong> Place them beside the pin of the microcontroller they’re connected to, such as R27 and R28 at pins 45 and 46.</li>
+<li><strong>Straps.</strong> Place a resistor that sets the level of a pin, such as R32 at U4’s pin 2, near that pin. A strap can be a little further away, because its level never changes.</li>
+<li><strong>Test points.</strong> Place these last, in the space that’s left. Put the six for the debug interface, TP1 to TP6, in a row along the top edge, 2.5 mm apart at y 2.3.</li>
+</ol>
+
+<p>How close is “beside”? The table gives a few distances from the stage folder, measured from the centre of one pad to the centre of the other.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Connects to</th>
+<th>Distance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C27, 100 nF</td>
+<td>U6, supply pin 8</td>
+<td>1.4 mm</td>
+</tr>
+<tr>
+<td>C18, 100 nF</td>
+<td>U4, supply pin 8</td>
+<td>1.5 mm</td>
+</tr>
+<tr>
+<td>C5, 100 nF</td>
+<td>U1, pin 16, the output of its 3.3 V regulator</td>
+<td>1.4 mm</td>
+</tr>
+<tr>
+<td>D1 and D2</td>
+<td>J1, the <code>VBUS</code> pads</td>
+<td>1.9 mm</td>
+</tr>
+<tr>
+<td>R27 and R28</td>
+<td>U3, pins 45 and 46</td>
+<td>2.2 and 2.3 mm</td>
+</tr>
+<tr>
+<td>C14 and C16</td>
+<td>Y1</td>
+<td>2.8 and 2.7 mm</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>J1, the two data lines</td>
+<td>2.8 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>Place one sheet at a time, and use “R” to rotate a part until its pad faces the pin. Watch the ratsnest as you move it. When the line to the pin is short and doesn’t cross the line of another part, the part is in a good place.</p>
+<p>Let’s go through the island together. It has only eight small parts but very little room, and most of the rules above apply to it. The island is 10 mm wide and 8 mm high. The two sensors are near its right edge, with U6 (1) above U5 (2). Because the references are hidden on the board, Figure 6.6 numbers the parts of my island instead, and the steps below give each part’s number. </p>
+<ol type="1">
+<li><strong>The capacitors go first.</strong> C27 (3) belongs to U6, and C26 (4) to U5. Place each one at the left of its sensor, at x 45.15. C28 (5) goes between the two, close to the supply pin of J3 (11) on the other side of the board. The three capacitors make a column.</li>
+<li><strong>The address resistors are next.</strong> R35 (6) and R36 (7) set the level of U6’s pin 5, SDO, which selects the sensor’s address. They make a second column, at x 43.75. They’re 2.7 mm and 2.8 mm from the pin, about twice as far as C27 is from its own pin. The level on SDO never changes, so the extra distance does no harm.</li>
+<li><strong>The protection takes the left side.</strong> D8 (8) protects the two bus lines, and D9 (9) protects the supply. C25 (10), the last capacitor, goes beside D9.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_island-parts_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.6: The island at stage 09, before routing. The front copper, with parts 1 to 10, is on the left, and the back copper, with J3 (11), is on the right. Both halves are seen from the front of the board. The numbers are 1 U6, 2 U5, 3 C27, 4 C26, 5 C28, 6 R35, 7 R36, 8 D8, 9 D9, 10 C25 and 11 J3.</p>
+<p>Now look at the parts round U3. They’re in rows, one along each side of the chip. Above it, for example, eight parts stand side by side at y 11.6: C9, C11, C12, R28, R27, R30, R29 and R23, from left to right. Their centres are about 1.1 mm apart. The courtyard of a part this size is close to 1.0 mm wide, so about 0.1 mm is left between two of them. A row is easier to route than a scattered group, because its tracks can leave side by side in the same direction. </p>
+<p>Don’t push such a row right up against the chip. I left about 0.7 mm between the courtyards of the top row and U3’s. That strip is where the tracks from U3’s pins turn towards their parts, and it’s wide enough for a via of 0.6 mm. If you close it, you’ll have shorter connections to the parts in the row and no way out for the pins between them. </p>
+<p>At the USB end, the connector itself suggests the arrangement. A USB-C plug goes in either way up, so J1’s contacts are repeated on both sides of its centre line, at y 13.25. D5, which protects the data lines, sits on that line. The other parts come in pairs, one above the line and one below it, at the same distance. D1 and D2 are 2.8 mm from the line, D3 and D4 are 1.7 mm from it, and the resistors R3 and R4 are 3.05 mm from it. </p>
+<p>Then open <code>09-placement/</code> and compare. Your positions won’t be the same as mine, and they don’t have to be. If a part of yours is further from its pin than mine, look for what stopped you. If it’s closer, keep yours.</p>
+<p>The positions that I give for the routing later, in this chapter and in the projects repository, fit the stage folder’s placement. If you want to use them exactly, copy the whole <code>09-placement/</code> folder out of the repository, put the copy under Git, and continue there. Don’t copy only its board file into your own project. The footprints in that file are linked to the symbols in the stage’s schematic, and not to the symbols in yours.</p>
+<p>You may wonder why I didn’t simply give you Antmicro’s positions for all the parts. I tried them first. With the standard library’s footprints at exactly the original’s positions, the board doesn’t pass the DRC, for two reasons. </p>
+<p>The first is the courtyards. A courtyard is the area that a footprint reserves round its part, and two courtyards shouldn’t overlap. Thirteen pairs of them do. The two test points at the regulator are a good example. TP9 overlaps TP10, and both of them overlap the capacitor C10 (Figure 6.7, left). The original doesn’t have this problem, because Antmicro’s own footprints have smaller courtyards. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_courtyard-overlap_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.7: TP9, TP10 and C10 with their courtyards. Left: at the original’s positions, all three overlap. Right: after the two test points have moved by about half a millimetre.</p>
+<p>The second is the edge of the board. J2 and J3 are each held down by two large mounting pads, and at the original’s positions these come within 0.07 mm of the edge on one connector and 0.145 mm on the other. Antmicro’s copper to edge clearance is 0, so their DRC doesn’t report it. Yours is 0.3 mm. </p>
+<p>Both problems have the same solution, which is to move the parts a little. I moved 17 of the 107 footprints. TP11 moved the furthest, by 2.0 mm, and TP7 by 0.9 mm. Each of the others moved by less than half a millimetre. The table of positions already includes the moves of J2 and J3. If the DRC reports overlapping courtyards on your own placement, do the same. Find the small part that has room on its other side, and move that one. </p>
+<p>Let’s check the placement. Choose Inspect &gt; “Design Rules Checker”, tick “Test for parity between PCB and schematic” this time, and click “Run DRC”. If your parts don’t overlap, the “Violations” tab lists four errors, all with the same text: </p>
+<pre class="text"><code>Error: Hole clearance violation (board setup constraints
+hole clearance 0.2500 mm; actual 0.1944 mm)</code></pre>
+<p>All four are inside J1. The connector has two plastic posts underneath, and each post fits in a hole without plating. Two pads sit beside each hole, A1, A12, B1 and B12 in all. They’re 0.1944 mm from it, and your rule asks for 0.25 mm. You didn’t cause these errors with your placement, and you can’t move anything to clear them, because the pads and the holes belong to the same footprint. </p>
+<p>When a rule and a footprint disagree, don’t start with the question of how to silence the error. Ask whether the gap is right. Here I think it is, for two reasons.</p>
+<ol type="1">
+<li><strong>The maker of the connector chose the gap.</strong> GCT’s drawing of the USB4105 has a recommended board layout, and it fixes the positions of the holes and of the pads. With square corners on the pads, the gap in the drawing is 0.175 mm. KiCad’s footprint has rounded corners, so its gap is 0.194 mm. Each post places the connector so that its pins land on their pads. If you move the hole or trim the pad, your footprint no longer agrees with the drawing. </li>
+<li><strong>The gap can’t cause a short between two nets.</strong> The hole has no copper in it, and the two pads beside each hole are both on <code>GND</code>. If the hole is drilled slightly off its position, the worst result is a small nick in the edge of a ground pad. </li>
+</ol>
+<p>Fabrication is not a problem here. NextPCB asks for at least 0.20 mm between an unplated hole and a track, and this gap is 0.006 mm less. So I asked them, and they accept it. Their engineers can also trim a pad slightly if they need to. If you use another fabricator, ask them the same question before you order. An exclusion in KiCad says that the gap is intended. </p>
+<p>You could also clear the errors by lowering the copper to hole clearance to 0.19 mm, but I don’t recommend this. Lowering this clearance would lower the limit for every hole on the board, and a track that ran too close to a mounting hole would then pass without an error. An exclusion is preferable because it applies to one error, at one place, and you can be very specific about it. </p>
+<p>Before you exclude anything, check that J1 is at its final position, at 2.45, 13.25. KiCad stores each exclusion with the place where the error was found, so if you move J1 later, the four errors come back. Then do the following. </p>
+<ol type="1">
+<li>Right-click the first error, and choose “Exclude with comment…” (Figure 6.8). </li>
+<li>In “Exclusion Comment”, write the reason, so that anyone who opens the project later can judge it. I wrote: “Gap set by GCT’s recommended layout (USB4105 rev B4). Pads are GND, hole is unplated. Under NextPCB’s 0.20 mm: confirm before ordering.” </li>
+<li>Click “OK”, and repeat for the other three.</li>
+</ol>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_j1-hole-clearance_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.8: Excluding J1’s hole clearance errors. One is already excluded. KiCad has moved it to the end of the list, with its comment below it. The menu is open on the next error.</p>
+<p>Each excluded error stays in the list in grey italics. It now starts with “Excluded error:”, and your comment is below it. If you use “Delete All Markers” to clean up the list, KiCad asks whether to delete the exclusions too. Choose “Errors and Warnings Only”. If you delete them, the next run shows the four errors again, and the comments are gone. </p>
+<p>Run the DRC once more and read the result. The “Violations” tab should list the four exclusions and nothing else, “Schematic Parity” should show 0, and “Unconnected Items” should show 228. Don’t be surprised that “Errors”, at the bottom, also reads 228. KiCad counts the unconnected items there as well, and nothing is routed yet. These 228 are the connections that you’ll make in the rest of this section. Figure 6.9 shows the placed board. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_placed_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.9: The placed board with its ratsnest. Nothing is routed yet. Both layouts start from this point.</p>
+<p>Save the board and commit it. The exclusions are in the project file, so add the whole folder: </p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Place every part&quot;</span></span></code></pre></div>
+<p>This commit is stage <code>09-placement/</code>, and it’s the one to remember. When the two-layer board is finished, you’ll come back to it and start the four-layer branch from here. Let’s put the first copper on the board.</p>
+<h3 id="sec:c06-ground-pours-supply">Ground pours and the +3V3 tree</h3>
+<p>Of the 228 connections that are still open, 69 are on <code>GND</code>. The next net on the list, <code>+3V3</code>, has 35. A ground pour on each layer makes most of the ground connections without a single track, so draw the pours before you route any signal. You’ll then see which ground pads need help, and you can plan the signals around them. </p>
+<p>Zones and rule areas are in Volume 2, Chapter 4, Copper Zones and Fills, in its sections on creating a zone and on keep-outs. Here I’ll give you the settings for this board and the reasons for them.</p>
+<p>Start with the rule areas, because the pour has to stop at them. There are four.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>“Area name:”</th>
+<th>Layers</th>
+<th>Corners (X, Y)</th>
+<th>Tick only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ISLAND</code></td>
+<td><code>F.Cu</code>, <code>B.Cu</code></td>
+<td>(38, 0) (50, 0) (50, 10) (38, 10)</td>
+<td>“Keep out zone fills”</td>
+</tr>
+<tr>
+<td><code>RIGHT_BRIDGE</code></td>
+<td><code>F.Cu</code>, <code>B.Cu</code></td>
+<td>(45.5, 8.4) (48.5, 8.4) (48.5, 9.9) (45.5, 9.9)</td>
+<td>“Keep out tracks”, “Keep out vias”, “Keep out zone fills”</td>
+</tr>
+<tr>
+<td><code>BAT_KEEPOUT</code></td>
+<td><code>B.Cu</code></td>
+<td>(7, 16.5) (10.5, 16.5) (10.5, 22.5) (7, 22.5)</td>
+<td>“Keep out zone fills”</td>
+</tr>
+<tr>
+<td><code>BAT_KEEPOUT_1</code></td>
+<td><code>B.Cu</code></td>
+<td>(22.5, 16.5) (25.5, 16.5) (25.5, 22.5) (22.5, 22.5)</td>
+<td>“Keep out zone fills”</td>
+</tr>
+</tbody>
+</table>
+
+<p>You don’t have to hit these corners with the mouse. Draw each area roughly, and then type its corners.</p>
+<ol type="1">
+<li>Choose Place &gt; “Draw Rule Areas”, and click where the first corner goes. “Rule Area Properties” opens.</li>
+<li>Type the name, and tick the layers. On the “Keepouts” tab, KiCad has already ticked “Keep out tracks”, “Keep out vias” and “Keep out pads”, and has left “Keep out zone fills” empty. For <code>ISLAND</code>, you need the opposite. Compare the ticks with the table before you click “OK”.</li>
+<li>Click the second and third corners, and double-click the fourth to close the shape.</li>
+<li>Right-click the area, and choose “Shape Modification”, then “Edit Corners…”. The “Edit Vertices” window lists the corners, measured from the corner of the board. Type the values from the table. Each corner moves as soon as you press Enter.</li>
+</ol>
+
+<p><code>ISLAND</code> keeps the ground pour away from the two sensors. Copper carries heat well, and a pour across the bridges would bring the heat of the regulator and the microcontroller to a part that’s there to measure the temperature of the air. Antmicro’s board has a rule area in the same place, on all four of its layers. The ground zone that you’ll draw next goes round the island anyway. The rule area also covers any fill that you add later. </p>
+<p><code>RIGHT_BRIDGE</code> is about the I2C bus. The bus and its supply have to reach the island, and they’ll cross at the top bridge, close to U3 and U4. If you also let a bus track cross at the right bridge, the bus would have two routes to the island, and it would be harder to follow on the board. Nothing needs the right bridge, so close it to tracks, vias and fills. A track that crosses it is then an error. </p>
+<p>The last two areas are on the back, round the two contacts of the coin cell holder that carry <code>VBAT</code>. The cell is connected even when the board has no other power. The areas keep the ground pour a little further from those contacts than the zone’s own clearance would. They’re from Antmicro’s board too. </p>
+<p>Now draw the ground zone. Choose Place &gt; “Draw Filled Zones”, click the first corner, and set “Copper Zone Properties” as follows. KiCad fills in the values in the second column, and you change them to those in the third. </p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>KiCad’s value</th>
+<th>Datalogger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layers</td>
+<td>the active layer</td>
+<td><code>F.Cu</code> and <code>B.Cu</code></td>
+</tr>
+<tr>
+<td>“Zone name:”</td>
+<td>(empty)</td>
+<td><code>GND</code></td>
+</tr>
+<tr>
+<td>“Net name:”</td>
+<td><code>&lt;no net&gt;</code></td>
+<td><code>GND</code></td>
+</tr>
+<tr>
+<td>“Clearance:”</td>
+<td>0.5 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>“Minimum width:”</td>
+<td>0.25 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>“Pad connections:”</td>
+<td>“Thermal reliefs”</td>
+<td>“Thermal reliefs”</td>
+</tr>
+<tr>
+<td>“Thermal relief gap:”</td>
+<td>0.5 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>“Thermal spoke width:”</td>
+<td>0.5 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>“Remove islands:”</td>
+<td>(greyed out until you choose a net)</td>
+<td>“Always”</td>
+</tr>
+</tbody>
+</table>
+
+<p>With both layers ticked, one zone gives you a pour on each of them. Its six corners are (0, 0), (38, 0), (38, 10), (50, 10), (50, 26.5) and (0, 26.5). Draw it, correct the corners with “Edit Corners…”, and press “B” to fill it. </p>
+<p>KiCad’s own values suit a board with more space than this one. The pads of U3 are 0.5 mm apart, from centre to centre. To reach a ground pad in that row, the pour has to come up to its end, between the ends of its two neighbours. At a clearance of 0.5 mm it can’t, and at 0.2 mm there’s room for a spoke. To see the difference, I filled the zone on the placed board with both sets of values, and counted the ground connections that were left. </p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Open connections on <code>GND</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Placed, with no pour</td>
+<td>69</td>
+</tr>
+<tr>
+<td>With the pours, at KiCad’s values</td>
+<td>24</td>
+</tr>
+<tr>
+<td>With the pours, at 0.2 mm</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+
+<p>At KiCad’s values, the pour misses five ground pads of U1 and four of U3. At 0.2 mm, it reaches every ground pad on the main board, and 13 connections are still open. Of these, 11 belong to the island, where you don’t want a pour.</p>
+<p>The other two are there because the pour on the main board is in three separate pieces. On the back, there’s one large piece. The front has another, and also a very small one between the ground pads of C16 and C23. Each piece touches at least one ground pad, but nothing joins the pieces to each other yet, so KiCad counts two open connections between them. No ground pad on this board goes through to the other side, so the front and the back are joined only where you place a via. </p>
+<p>That’s the state before any signal is routed. Every track that you add from now on cuts into the pours, and some pads will lose their connection again. You’ll repair some of those while you route, and the rest at the end.</p>
+<p><code>+3V3</code> can’t have a pour like this, because both layers already belong to ground. It goes out from the regulator on tracks, as a tree. The tree starts at U2 and divides into branches until it reaches every pad. Plan it on paper before you route anything. It has 35 connections, spread over the whole board. If you don’t know where the branches will go, you’ll route signals through the space that they need, and you’ll have to move those signals later. </p>
+<p>On my board the tree has five branches (Figure 6.10).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Starts at</th>
+<th>Goes</th>
+<th>Feeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>U2</td>
+<td>to the right on <code>F.Cu</code>, then down on <code>B.Cu</code></td>
+<td>C10, TP9, R24, R19</td>
+</tr>
+<tr>
+<td>2</td>
+<td>U2</td>
+<td>to <code>B.Cu</code> through a via above U2, up beside J1 and along the top edge, to a via between R31 and R26</td>
+<td>R26, R31, R33</td>
+</tr>
+<tr>
+<td>3</td>
+<td>the via between R31 and R26</td>
+<td>on <code>B.Cu</code> to a via under U4, then on <code>F.Cu</code> over the top bridge</td>
+<td>U4, C18, then everything on the island</td>
+</tr>
+<tr>
+<td>4</td>
+<td>R33</td>
+<td>on <code>B.Cu</code>, with a via beside each group of parts above U3</td>
+<td>C9, C12, C11, R29, C15, R37, U3’s pins 48 and 36</td>
+</tr>
+<tr>
+<td>5</td>
+<td>U3’s pin 36</td>
+<td>under U3 on <code>B.Cu</code>, then to the right edge</td>
+<td>R38, FB3, C17, U3’s pin 24, J2, D7, C13</td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_supply-tree_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.10: The finished <code>+3V3</code> tree on the two-layer board, with the net highlighted. Its tracks on <code>F.Cu</code> are pink, and those on <code>B.Cu</code> are light blue. The other nets’ tracks and the parts on the back are hidden. The tree starts at U2, and its longest path ends at J2.</p>
+<p>To see the tree on your own board when it’s routed, point at one of its tracks and press the “Highlight Net” hotkey, the backtick key (<code>`</code>). KiCad dims everything else. Press Esc to clear the highlight. </p>
+<p>The tracks are 0.25 mm wide, from the Power class, and they change layers through 16 vias. That may look thin for the supply of a whole board, so let’s calculate it. The pad furthest from U2 is on C13, beside J2. The copper between the two has a resistance of about 181 mΩ. In Chapter 3, Project: MCU Datalogger, Schematic, the section on planning the power gave <code>+3V3</code> a worst case of about 46 mA. If all of that current went to C13, the voltage there would be 8.3 mV below the voltage at U2, out of 3.3 V. Wider tracks would lower a drop that’s already very small, and they’d take space from the signals. </p>
+<p>A tree does have a disadvantage. Each pad gets its supply along a single path, and the path can be long. The way to J2 goes up the left side of the board, along the top, down past U3 and then to the right, although J2 is only about 35 mm from U2. On the four-layer board, a plane will do this job. For now, keep your drawing of the tree beside you, because you’ll route it in step 6 below. </p>
+<h3 id="sec:c06-shove-routing">Routing with the shove router</h3>
+<p>You’ve used the interactive router since Volume 1. On this compact board, I found that the Shove mode worked better than the other two, so I used it almost exclusively. Choose Route &gt; “Interactive Router Settings…”, or press Ctrl+&lt;. Under “Mode”, there are three choices (Figure 6.11), and they decide what happens when the track you’re drawing meets another one. </p>
+<ul>
+<li><strong>“Highlight collisions”</strong> draws the track where you point, through the others if necessary, and marks the places where they touch. Use it to see what stands in the way.</li>
+<li><strong>“Walk around”</strong> leaves the existing tracks where they are and takes the new one round them. Use it beside tracks that you’ve finished and don’t want to move, such as a crystal’s.</li>
+<li><strong>“Shove”</strong> pushes the existing tracks aside to make room for the new one, and keeps the clearance between all of them. Use it for everything else on this board.</li>
+</ul>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_router-settings_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.11: The router’s settings, with “Shove” selected. The two options below it aren’t ticked.</p>
+<p>“Shove” is already selected in a new installation. Below it, “Shove vias” isn’t ticked. Without it, the router moves tracks only, and the tracks that it pushes go round any via in their way. With it, the vias move too. Leave it off while you work near vias that you’ve placed with care, such as those next to the pads of U3. Tick it when a via is the only thing that blocks a track, and then look at what has moved. </p>
+<p>Try it now so you can understand how it works. Open a copy of the finished board, <code>10-two-layer-routed/</code>. On <code>B.Cu</code>, under U1, three tracks run down side by side. They’re <code>DCD#</code>, <code>DSR#</code> and <code>RI#</code>, from left to right, and their centres are 0.3 mm apart. Each track is 0.15 mm wide, so the gaps between them are at the 0.15 mm limit. Let’s drag the right one into the other two. </p>
+<ol type="1">
+<li>Make <code>B.Cu</code> the active layer.</li>
+<li>In the Selection Filter, untick “Zones”. If you don’t, each click on a track also finds the pour behind it, and KiCad asks which of the two you mean.</li>
+<li>Click the vertical part of <code>RI#</code>, at x 17.2 (Figure 6.12).</li>
+<li>Drag it slowly to the left, and keep the button down.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_shove-before_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.12: Three tracks on <code>B.Cu</code> under U1, before the drag. <code>RI#</code> is selected.</p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_shove-during_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.13: The same tracks during the drag. <code>RI#</code> moves to the left and pushes <code>DSR#</code> and <code>DCD#</code> in front of it. The button is still down.</p>
+<p>The two other tracks move before <code>RI#</code> touches them, and all three keep their distance (Figure 6.13). They bend round the vias in their way, because “Shove vias” isn’t ticked. You can do the same while you draw a new track. If two tracks are spread out in a gap that could hold three, the router moves them closer together and lets the third one in. Without “Shove”, you’d have to redraw both of them first. Close the copy without saving, and tick “Zones” again when you’re back on your own board. </p>
+<p>It is important to remember that the Shove mode router is a naive tool. The router looks for a place where every track keeps its clearance. It doesn’t take into account that some tracks should stay short. After a few pushes, a track that was straight may have several bends. When that happens, remove its worst part with Backspace (“Unroute Segment”) and draw that part again. </p>
+<p>Before you start, move six parts. At the end of the placement, TP1 to TP6 were in a row along the top edge. That’s convenient for probing, but each of their six signals would then need a track to the top of the board and back. I moved each one to a place near its signal, and that freed the space for other tracks. </p>
+<table>
+<thead>
+<tr>
+<th>Test point</th>
+<th>Signal</th>
+<th>X</th>
+<th>Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TP1</td>
+<td><code>NRST</code></td>
+<td>14.75</td>
+<td>16.05</td>
+</tr>
+<tr>
+<td>TP2</td>
+<td><code>JTRST</code></td>
+<td>36.65</td>
+<td>7.75</td>
+</tr>
+<tr>
+<td>TP3</td>
+<td><code>SWDIO-JTMS</code></td>
+<td>41.45</td>
+<td>11.85</td>
+</tr>
+<tr>
+<td>TP4</td>
+<td><code>SWCLK-JTCK</code></td>
+<td>32.85</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>TP5</td>
+<td><code>JTDO</code></td>
+<td>24.6</td>
+<td>14.95</td>
+</tr>
+<tr>
+<td>TP6</td>
+<td><code>JTDI</code></td>
+<td>19.4</td>
+<td>9.55</td>
+</tr>
+</tbody>
+</table>
+
+<p>This move comes at a cost. In a row, 2.5 mm apart, the six points could be reached with a single row of spring pins. Now you need a separate probe for each. If you plan to test many boards on a fixture, that’s a good reason to look for another solution. For a board that you program through its USB connector, I think the space is worth more. </p>
+<blockquote>
+<p><strong>How factories test boards.</strong> A factory that builds boards in large numbers checks each one before it ships, often with a ‘bed of nails’. This is a test fixture made for one board design. It holds a plate of spring-loaded pins, one for each test point, and the board is pressed down onto them, so that every pin touches its point at the same time. A tester connected to the pins can then check each board quickly. The fixture costs money before the first board is tested, though, so it pays only when many boards go through it. For prototypes and small runs, a ‘flying probe’ tester needs no fixture. A few probes on moving arms visit the test points one after another, which is slower for each board.<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> </p>
+</blockquote>
+<p>Next, set the grid to 0.05 mm, and check the two lists at the left of the toolbar. They should read “Track: use netclass width” and “Via: use netclass sizes”. The classes from the start of this section then set every width, and you never have to type one. </p>
+<p>The order matters as much as it did for the placement. Route the connections that have the fewest possible routes first, and leave the others for last. This is the order that worked for me.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Route</th>
+<th>Why at this point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The island, with its supply and its bus lines over the top bridge</td>
+<td>The island is small, and the bridge is 2.0 mm wide</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The two crystals; U4’s address straps and <code>FRAM_WP</code></td>
+<td>The crystals’ nets have to be short, with nothing else between them</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The USB pair</td>
+<td>Its two lines have to stay together</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ground tracks and vias at the pads that signals will close in</td>
+<td>Later there’s no room for the via</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The I2C bus on the main board</td>
+<td>It has to reach U3, U4 and J2</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>+3V3</code>, then <code>+5V</code>, <code>VBUS</code>, <code>GNDREF</code>, <code>VBAT</code> and the small supplies of U1 and U3</td>
+<td>Most of their tracks are wider, and you’ve planned the tree</td>
+</tr>
+<tr>
+<td>7</td>
+<td>The short nets round U3 and U1, then U1 to the resistors R5 to R10</td>
+<td>They’re short, and the router can push them</td>
+</tr>
+<tr>
+<td>8</td>
+<td>The debug nets, then <code>NRST</code>, <code>LD2</code>, <code>FTDI_USER_PB</code> and U1’s serial lines</td>
+<td>They can take any route</td>
+</tr>
+</tbody>
+</table>
+
+<p>Save after each step. With nothing selected, the bar at the bottom of the window counts the connections that are left, under “Unrouted”. It should go down with every step. Step 3 has a section of its own below, so go there when you reach it, and then come back. Here are my notes on the others. </p>
+<p><strong>Step 1, the island.</strong> Ground, <code>+3V3</code> and the two bus lines cross the top bridge side by side on <code>F.Cu</code>. Their positions at the middle of the bridge are in the table. They keep 0.15 mm from each other, and they leave at least 0.325 mm of bare board at each edge, a little more than the 0.3 mm that you set as the limit. </p>
+<table>
+<thead>
+<tr>
+<th>Net</th>
+<th>Y, at x 39</th>
+<th>Width</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GND</code></td>
+<td>2.45</td>
+<td>0.25 mm</td>
+</tr>
+<tr>
+<td><code>+3V3</code></td>
+<td>2.85</td>
+<td>0.25 mm</td>
+</tr>
+<tr>
+<td><code>I2C_1_SDA</code></td>
+<td>3.2</td>
+<td>0.15 mm</td>
+</tr>
+<tr>
+<td><code>I2C_1_SCL</code></td>
+<td>3.5</td>
+<td>0.15 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>Start each track on a pad, and not on a bare spot of the island. If you click on bare board there, KiCad doesn’t start the track. It shows the message “Rule area ‘ISLAND’ disallows tracks.”, although the area keeps out only zone fills. From a pad, such as C25’s, the same track works. </p>
+<p>The ground of the island needs tracks too, because it has no pour. On <code>F.Cu</code>, one track joins C25, D9, R36, C27, C28 and U6. From C25, a via takes the ground to J3 on the back, and two more bring it up again at D8 and at C26, beside U5. </p>
+<p>U5 has its own rule area. It belongs to the footprint, and you may not notice it until a track runs into it. Under the middle of the sensor, it forbids tracks, vias and fill on <code>F.Cu</code>. If a track does get in, the DRC reports “Items not allowed”. The bus lines come from the left, and U5’s first two pins are on its right side, so take both lines round the sensor. On my board they pass below it and come up on the right. </p>
+<p><strong>Step 2, the crystals.</strong> Each crystal net joins a pin of U3, a load capacitor, a resistor and the crystal. All four nets stay on <code>F.Cu</code>, without a via. Keep other signals from running between these tracks. When they’re done, treat them as fixed. If a later track pushes one of them, undo it and use “Walk around” for that track. </p>
+<p><strong>Step 4, the ground.</strong> Look for the ground pads that have other pads on both sides, such as pins 19, 23, 35 and 47 of U3. The pour reaches them now, through the free space at the ends of the pins. After steps 5 to 8, that space will be full of tracks. Give each of them a ground track of 0.25 mm now, and a via close by. On my board, U3’s four ground pins are joined under the chip. Two vias there take the ground to the back, and three more are just outside the chip. With several vias, the ground of U3 doesn’t depend on any one of them. </p>
+<p><strong>Step 5, the bus.</strong> The two bus lines reach more parts than any other signal on the board, so let them branch. On my board, SDA passes U4’s pin 5 on its way from the bridge to U3, and a second branch runs to J2 at the right edge. SCL does much the same from U4’s pin 6. When you’ve finished, compare the length with what you assumed earlier. My SDA has 63.6 mm of track and three vias. In Chapter 4, Simulation: Checking a Circuit Before Copper, the section on the rise time of the I2C link estimated 7 pF for this track, at about 1 pF for each centimetre. The real track comes to about 6.4 pF, so that calculation still holds, and so does its limit of 200 mm for the island’s cable. If your bus is much longer than mine, put its length into the simulation and run it again. </p>
+<p><strong>Step 6, the supplies.</strong> Take out your drawing of the tree, and route it branch by branch, starting at U2. Each new branch then begins on copper that’s already connected to the regulator, and you can see in the ratsnest which pads are still missing. If a branch has to take another path than the one you planned, change the drawing first, and check what the new path closes off. <code>+5V</code> and <code>VBUS</code> are simpler. Their parts stand close together at the left of the board, so on mine both nets stay on <code>F.Cu</code> without a via. </p>
+<p><strong>Step 7, U1 to its resistors.</strong> These six nets are the best exercise for “Shove” on this board. They go from U1 to R5 to R10, in the row below it. <code>DTR#</code> and <code>RTS#</code> leave the chip on its right side and stay on <code>F.Cu</code>. <code>DCD#</code>, <code>DSR#</code> and <code>RI#</code> start above the chip, so they have to pass under it on <code>B.Cu</code>. They’re the three tracks that you dragged before. <code>CTS#</code> starts at the left of those three and ends at the right of them, so it goes round them, past the top and the right side of U1. Draw <code>DCD#</code> first. Then bring each of the others in close beside the one before, and let the router move what’s already there. </p>
+<p><strong>Step 8, the debug nets and the long ones.</strong> These take what’s left. The debug nets connect U3 to the resistors in the row and to the six test points, and they have to cross nearly everything you’ve routed so far. Don’t try to keep them on one layer. <code>JTRST</code> has five vias on my board, for 32 mm of track. That would be a poor route for the USB pair or a crystal, but these lines are only used when you program or debug the board. </p>
+<p>Several nets have a long way to go, and use <code>B.Cu</code> for some of it. Figure 6.14 shows five of them. Four start on <code>F.Cu</code>, go down through a via, run along the back, and come up again through a second via. The fifth, <code>VBAT</code>, starts on the back, because the two contacts of the coin cell holder are there. It comes up through a single via to reach U3. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_long-nets_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.14: Five of the nets that use <code>B.Cu</code> on the two-layer board, seen from the front. The other tracks on <code>B.Cu</code> are in grey.</p>
+<p>To find a route like these, look at the back copper alone, and follow the gaps between the tracks that are already there. Where you can, keep the new track beside one that goes the same way. Every track on the back cuts the ground pour, and two tracks side by side make one cut in place of two.</p>
+<p>Your routes don’t have to match mine. If you get stuck, open the stage folder, click a track there and follow its net. Look for what the route avoids, not only for where it goes. If you’d like the exact positions, the projects repository has a list of every track and via on my board, in <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects/blob/main/datalogger/ROUTES_TWO_LAYERS.md" target="_blank" rel="noopener noreferrer"><code>ROUTES_TWO_LAYERS.md</code></a>.</p>
+<p>At some point, a net will have one connection left and no free path on either layer. Don’t lower the clearance to fit it in. Try these four things, in this order.</p>
+<ol type="1">
+<li><strong>Change the layer for a short distance.</strong> Press “V” while you route to place a via. Two vias and a few millimetres of <code>B.Cu</code> take a track under whatever blocks it.</li>
+<li><strong>Let the vias move.</strong> Tick “Shove vias”, and try the same route again.</li>
+<li><strong>Remove the track that’s in the way.</strong> Select it, right-click, and choose “Unroute Selected”. Route the blocked net first, and then the one that you removed. In the new order, both often fit.</li>
+<li><strong>Move a part.</strong> Half a millimetre is sometimes enough. My own board needed the six test points to move.</li>
+</ol>
+
+<p>My finished board has 91 vias, 23 of them on ground and 16 on <code>+3V3</code>. If yours has a few more or a few fewer, that’s fine. That leaves step 3, the USB pair, which has its own tool. </p>
+<h3 id="sec:c06-usb-pair">The USB pair</h3>
+<p>USB sends its data on two lines, D+ and D-, that change in opposite directions. Two tracks that carry one signal in this way are a ‘differential pair’. The receiver looks only at the difference between the two voltages. When something disturbs both lines by the same amount, the difference doesn’t change, and the data isn’t affected. That works best when the two tracks run close together for their whole length, so that what reaches one also reaches the other.</p>
+<p>In the section on the design rules, you saw that a USB pair is designed for a characteristic impedance of 90 Ω, and that Antmicro’s USB class aims for it. The value matters when an edge of the signal is shorter than the time the signal takes to cross the board. The far end of the line can send back a reflection, and that reflection then arrives after the edge is over, where it can be taken for data. </p>
+<p>Let’s compare the two times for this board. U1 is a Full Speed device. It works at 12 Mbit/s, not at the 480 Mbit/s of High Speed. A Full Speed edge takes at least 4 ns to rise.<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a> A signal on a board like this one covers about 150 mm in a nanosecond, and the longer of the two lines has 17.5 mm of track. The signal needs about 0.12 ns for that, so the edge lasts more than 30 times longer than the trip. Any reflection comes back while the edge is still rising, and does no harm. </p>
+<p>So the plain 0.2 mm for the width and the gap is good enough here. Volume 4 comes back to controlled impedance with signals that need it. Keep the two lines together all the same. That matters at any speed, for a reason that has nothing to do with reflections.</p>
+<blockquote>
+<p><strong>Why the two lines stay together.</strong> ‘Noise’ is any voltage on a track that the sender didn’t put there. It reaches a track from its surroundings, for example from a neighbouring track whose voltage changes, or from a part such as a crystal or a switching regulator. As the start of this section explained, noise that reaches both lines equally doesn’t change the difference between them, so the receiver doesn’t notice it. Two lines that run side by side pick up nearly the same noise. Where they separate, one of them can pick up more than the other, and then the noise does change the difference. So a pair should run together and in parallel, and where it has to separate, for example at a connector’s pins, the separation should be as short as possible.<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a> </p>
+</blockquote>
+<p>On this board, the pair separates in two places, round D5’s ground pad and at J1, where the D- link passes under the D+ link on <code>B.Cu</code>. Together, these come to less than 3 mm of each line’s 17.5 mm. The route also keeps away from the sources that TI names. The nearest crystal, Y1, is more than 10 mm from it, and U2 is a linear regulator, not a switching one. </p>
+<p>You’ll route the pair in three steps. From J1 to D5, you can draw both lines at once. From D5 to U1, you draw them one at a time. Then you join J1’s second set of contacts.</p>
+<p>Start at J1. Choose Route &gt; “Route Differential Pair”, or press “6”. KiCad finds the two lines of a pair by their names, which have to be the same except for <code>+</code> and <code>-</code>, or <code>P</code> and <code>N</code>, at the end. <code>USB_D_P</code> and <code>USB_D_N</code> fit. Start at pads A6 and A7 of J1, the two in the middle of the four data pads, and move the pointer to the right. Both tracks follow it (Figure 6.15). When they reach pads 1 and 2 of D5, click, and this step is finished. The width and the gap come from “DP Width” and “DP Gap” in the USB class. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_usb-pair_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.15: Routing the two USB lines together, from J1 to D5. One pointer draws both tracks.</p>
+<p>From D5 to U1, the same tool doesn’t work. If you try it, it draws nothing. D5 has a third pad, for ground, and it sits between the two lines just behind them. A pair of tracks with a gap of 0.2 mm can’t pass on both sides of that pad. So press “X”, and route two single tracks. D+ passes above the pad and D- below it, and after the pad they come together again (Figure 6.16). </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_usb-finished_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.16: The finished USB pair, from J1 to U1. The link between the two D- pads is on <code>B.Cu</code>, under the D+ link.</p>
+<p>On the long vertical part, keep the centres of the two tracks 0.4 mm apart. Their width is 0.2 mm, so the gap is also 0.2 mm, the same as the pair tool would give. Draw D+ first, and D- along it. The space between the lines at D5 is for the ground pad’s own via. Place it now. The diode can only send a discharge to ground if its path to ground is short, and once both lines are drawn, the pour can’t reach this pad from anywhere else. </p>
+<p>The last step is J1’s second set of contacts. A plug can go in either way up, so J1 has each line on two pads. From top to bottom, the four pads are D-, D+, D- and D+. You’ve connected the middle two. The other D- pad, B7, is above them, and the other D+ pad, B6, is below. Each has to be joined to its partner, and there’s always a pad of the other line between them. On one layer, only one of the two links can go round. </p>
+<ol type="1">
+<li>Join the two D+ pads on <code>F.Cu</code>. Go out on the left side of the pads, round D-, and back in.</li>
+<li>Join the two D- pads through <code>B.Cu</code>. Place a via at the left of pad B7, and one at the left of pad A7, inside the D+ link. A straight track between them on <code>B.Cu</code> passes under that link.</li>
+</ol>
+
+<p>These are the only two vias on the pair. With everything in place, D+ has 17.49 mm of track and D- has 17.28 mm. The difference is 0.21 mm, and at this speed it doesn’t matter. You don’t need to tune the lengths. </p>
+<h3 id="sec:c06-finishing">Finishing</h3>
+<p>With the signals in place, look at what’s left of the ground pours. Press “B” to refill the zone, and look at one layer at a time. On my board, the front pour is in 16 pieces and the back pour is in 4, with tracks between them. If a piece on the front holds a ground pad and has neither a via nor a ground track that leads out of it, its pad isn’t connected to the rest. </p>
+<p>Most of these gaps need only a via, and a ground track closes the rest. To check this, I removed the ground tracks and the ground vias of the main board from a copy of my board, and 15 ground connections were open. With the vias back in place, only three were left. </p>
+<p>Find the open ones like this.</p>
+<ol type="1">
+<li>Run the DRC with “Refill all zones before performing DRC” ticked, and open the “Unconnected Items” tab. If all the signals are routed, every line there is about <code>GND</code>.</li>
+<li>Click a line. KiCad shows you the two places that aren’t connected. They’re usually two pieces of the pour, or a pad and a piece.</li>
+<li>Look for a spot where the cut-off piece has the back pour under it. Choose Place &gt; “Place Vias”, and click there. The via takes the net of the pour.</li>
+<li>If there’s no such spot, draw a ground track from the pad to the nearest ground via.</li>
+<li>Refill, and run the DRC again. A new via can close one gap and cut the pour on the other layer, so check after every few vias.</li>
+</ol>
+
+<p>In Volume 2, Chapter 4, Copper Zones and Fills, the section on via stitching spread vias over two large pours at regular distances. Here most of them have a particular job. D5’s ground pad is a clear example. The pour round it is 0.4 mm² in size, and its one via is the pad’s only connection to ground. J2, D7 and C13 stand on a larger piece, and it also has only one via. </p>
+<p>Be clear about what you get from this. The vias make the ground one net, and the DRC can confirm that. They don’t give every signal unbroken ground beneath it. Chapter 5, Going Multi-Layer, explained in its section on return current why that matters and why two layers rarely manage it. You’ll measure how far this board falls short when you compare the two layouts.</p>
+<p>Next, label the board. With the reference texts hidden, nobody can tell which test point is which. Use Place &gt; “Draw Text” on <code>F.Silkscreen</code>, with a width and height of 0.8 mm and a thickness of 0.12 mm, and write the name of the signal beside each of the twelve test points. Add <code>USB</code> at J1 and <code>I2C</code> at J2. J3 is on the back, so its <code>I2C</code> goes on <code>B.Silkscreen</code>. </p>
+<p>Two of the labels don’t fit beside their test points. <code>BOOTSEL</code>, for TP8, and <code>GND</code>, for TP10, stand a little further away, and a thin line on the silkscreen leads from the text to the point. If the DRC reports a label that overlaps a pad or another text, move the label and not the part. </p>
+<p>Now check the whole board. Press “B” once more. In the DRC dialogue, tick “Test for parity between PCB and schematic”, and click “Run DRC”. This is the result to aim for. </p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Violations”</td>
+<td>J1’s four exclusions, and nothing else</td>
+</tr>
+<tr>
+<td>“Unconnected Items”</td>
+<td>0</td>
+</tr>
+<tr>
+<td>“Schematic Parity”</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+<p>If J1’s errors are back without their comments, J1 has moved since you excluded them. Put it back at 2.45, 13.25 and run the DRC again. If you have warnings, they’re most likely about the silkscreen, so check the new labels first. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_two-layer-finished_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.17: The finished two-layer board, front copper at the left and back copper at the right. Both are seen from the front.</p>
+<p>Figure 6.17 shows my finished board. Look at the back. Only two parts are on it, and it still carries more than 500 mm of track. The front doesn’t have room for all the connections of 104 parts on an area of 50.0 × 26.5 mm, so the rest of them cut through the ground on the back. </p>
+<p>Save the board and commit it:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Route the board on two layers&quot;</span></span></code></pre></div>
+<p>The stage folder <code>10-two-layer-routed/</code> holds the project at this point. You now have a complete two-layer board. Let’s find out what two more layers change.</p>
+<h2 id="sec:c06-branching-four-layer">Branching for a four-layer variant</h2>
+<p>The four-layer layout will go on a new dedicated branch, so first decide where the branch starts. If you start it from the finished two-layer board, then your first job is to delete every track, via and zone. I prefer to start it from the placed board instead, the commit with the message “Place every part”. That commit has the outline, the rules, the net classes, J1’s exclusions and all the parts in place, and it has no copper to remove (Figure 6.18). </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_branch-point_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.18: Where the <code>four-layer</code> branch starts. It leaves <code>main</code> at the placed board, one commit before the two-layer routing.</p>
+<p>This start also keeps the comparison fair. Both layouts have the same parts in the same places, so a difference between the two can only come from the layers and from the routing.</p>
+<p>You made your first branch in Chapter 2, Version Control with Git, in its section on holding two design decisions at once, with KiCad’s “Git Branch Switch” dialogue. That dialogue always starts the new branch at the commit you’re on, and it doesn’t have a field for an earlier one. So this time, use the command line. </p>
+<ol type="1">
+<li><strong>Commit and close.</strong> Commit your work on <code>main</code>, then close the PCB Editor and the Schematic Editor. An open editor doesn’t notice that Git has changed the files. If you later save from it, it writes the two-layer board over the branch’s board. It’s simplest to close KiCad completely before you switch branches in a terminal. </li>
+<li><strong>Find the commit.</strong> Open a terminal in the project folder and type <code>git log --oneline</code>. Git lists the commits, with the newest at the top. Each line starts with the commit’s short hash. Copy the hash in front of “Place every part”.</li>
+<li><strong>Create the branch.</strong> Type the command below, with your own hash in place of <code>5d5dd89</code>, which is the hash in my repository.</li>
+</ol>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> four-layer 5d5dd89</span></code></pre></div>
+<p><code>git switch</code> is Git’s command for moving from one branch to another. On its own, for example <code>git switch main</code>, it makes <code>main</code> the current branch and puts that branch’s version of every file in your project folder. The <code>-c</code> option, short for <code>--create</code>, adds a step: Git creates a new branch first and then switches to it. Two parameters follow <code>-c</code>. The first, <code>four-layer</code>, is the new branch’s name. The second, the hash, is the commit where the branch starts. Git calls it the ‘start point’. Without a start point, the new branch starts at the commit you’re on, just as it does in KiCad’s dialogue.<a data-jump="fn5" tabindex="0" class="footnote-ref note-jump" id="fnref5" role="doc-noteref"><sup>5</sup></a> </p>
+<p>So the command creates the branch <code>four-layer</code> at the “Place every part” commit, makes it the current branch, and changes the files in your project folder back to that commit. Your two-layer work isn’t touched. It stays in the commits on <code>main</code>. </p>
+<p>Git answers “Switched to a new branch ‘four-layer’”. If it says that your local changes would be overwritten by checkout, something on <code>main</code> isn’t committed yet. Commit it, and type the command again. If you continued from a copy of the <code>09-placement/</code> stage folder, your branch starts at the commit that you made when you put that copy under Git. </p>
+<p>Open the project again. The project’s name in the “Project Files” tree now ends with <code>[four-layer]</code>. In the PCB Editor, the tracks, the vias and the zones are gone, and TP1 to TP6 are back in their row along the top edge. Nothing is lost. Your finished two-layer board is on <code>main</code>, and you can go back to it at any time, from a terminal or with KiCad’s “Switch to Branch” menu. Close the editors each time you switch. </p>
+<p>The board on this branch still has two copper layers. Let’s give it four. Chapter 5, Going Multi-Layer, explained in its section on starting from your four-layer template how a board that already exists can take the template’s stackup. Do that now.</p>
+<ol type="1">
+<li>Choose File &gt; “Board Setup…”, and click “Import Settings from Another Board…” at the foot of the dialogue.</li>
+<li>Click the folder button beside “Import from:”, and choose the template’s board, <code>NextPCB_four_layer_stackup.kicad_pcb</code>. In the projects repository, it’s in <code>ch05-four-layer-template/NextPCB_four_layer_stackup/</code>.</li>
+<li>Click “Deselect All”, tick “Board layers and physical stackup”, and click “Import Settings”.</li>
+<li>Click “OK” in Board Setup. The import isn’t applied until you do.</li>
+</ol>
+
+<p>Read the file name and the ticks before you click “Import Settings”, because the dialogue remembers them from the last time you used it. Be careful with “Design rule constraints”. If it’s ticked, the template’s limits replace the ones you entered at the start of this chapter. The template asks for 0.5 mm from the copper to the edge, and with that limit the tracks on the top bridge no longer fit. </p>
+<p>The stackup you’ve imported isn’t yet the one to order. The template follows NextPCB’s 1080 stackup. In December 2026, NextPCB recommended the 7628 stackup, “4L-1.6mm-0.5oz-7628”, because the price of 1080 had gone up. The two differ in the thickness of the insulating layers only. Open Board Setup again, go to “Physical Stackup”, and change the three values in the table. </p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Type</th>
+<th>Template</th>
+<th>Datalogger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Dielectric 1”</td>
+<td>“PrePreg”</td>
+<td>0.077 mm</td>
+<td>0.2 mm</td>
+</tr>
+<tr>
+<td>“Dielectric 2”</td>
+<td>“Core”</td>
+<td>1.265 mm</td>
+<td>1.065 mm</td>
+</tr>
+<tr>
+<td>“Dielectric 3”</td>
+<td>“PrePreg”</td>
+<td>0.077 mm</td>
+<td>0.2 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>Leave the copper and the “Epsilon R” values as they are. “Board thickness from stackup:”, at the foot of the page, should now read 1.59 mm (Figure 6.19). Without the two layers of solder mask, that’s 1.570 mm, which is within the 10% that NextPCB allows on a 1.6 mm board. Click “OK”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_stackup-imported_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.19: The datalogger’s stackup after the import and the three changes. Both prepregs are 0.2 mm thick, and the core is 1.065 mm.</p>
+<p>You may wonder what the thicker prepreg, the insulating layer next to each outer copper layer, changes for the circuit. The ground plane is now 0.2 mm below the tracks on <code>F.Cu</code>, and with 1080 it would be 0.077 mm. On your two-layer board, the copper below those tracks was 1.51 mm away, so the plane is still more than seven times closer. The distance would also matter for a track with a controlled impedance, because the width of such a track depends on it. This board doesn’t have one. </p>
+<p>The import also brought the template’s layer names. From now on, KiCad lists the copper layers as “F.Cu - SIGNAL”, “In1.Cu - GND”, “In2.Cu - PWR” and “B.Cu - SIGNAL”. In the text, I’ll keep using the short names. Remember that a name doesn’t put any copper on a layer. Both inner layers are still empty. </p>
+<p>Before you commit, check that nothing else has changed.</p>
+<ol type="1">
+<li>In Board Setup, “Constraints” still shows your own values, such as 0.15 mm for the minimum clearance and 0.3 mm from copper to edge.</li>
+<li>“Net Classes” still lists USB, Power and Default, with the six patterns below them.</li>
+<li>The DRC gives the result of the placed board. It lists J1’s four exclusions and 228 unconnected items, and nothing else.</li>
+</ol>
+
+<p>Save the board and close the editors. <code>git status</code> should list one changed file, <code>datalogger.kicad_pcb</code>. Commit it: </p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Import the four-layer stackup&quot;</span></span></code></pre></div>
+<p>The <code>four-layer</code> branch now has its first commit of its own. Let’s put copper on the two new layers.</p>
+<h2 id="sec:c06-four-layer-layout">The four-layer layout</h2>
+<p>In Chapter 5, Going Multi-Layer, the section on assigning planes compared two ways to use four layers. This board uses the one called order A. <code>F.Cu</code> and <code>B.Cu</code> carry the signals, <code>In1.Cu</code> is the ground plane, and <code>In2.Cu</code> is the supply plane. Most of what you learned on two layers applies here without a change. The difference is at the beginning. On two layers, you drew the ground pours and then planned a tree of tracks for <code>+3V3</code>. Here, you’ll draw planes for both, and then connect the pads to them. </p>
+<p>The work has five steps.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Draw the rule areas again, and move the six test points</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Draw the planes</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Connect the supply pads to the planes</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Route the bridge, the island and the signals</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Label the board, check it and commit it</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 1, what the branch doesn’t have.</strong> Anything that you drew or moved after the placement is on <code>main</code> only. Start with TP1 to TP6. Move them to the same six positions as before, from the table in the section on routing with the shove router. If you leave them in their row, you’ll be comparing two different placements at the end. </p>
+<p>Next, draw the four rule areas. Their names and corners are in the table in the section on ground pours and the +3V3 tree, and they don’t change. What changes is the list of layers.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>“Area name:”</th>
+<th>Layers</th>
+<th>Tick only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ISLAND</code></td>
+<td>all four copper layers</td>
+<td>“Keep out zone fills”</td>
+</tr>
+<tr>
+<td><code>RIGHT_BRIDGE</code></td>
+<td>all four copper layers</td>
+<td>“Keep out tracks”, “Keep out vias”, “Keep out zone fills”</td>
+</tr>
+<tr>
+<td><code>BAT_KEEPOUT</code> and <code>BAT_KEEPOUT_1</code></td>
+<td><code>B.Cu</code></td>
+<td>“Keep out zone fills”</td>
+</tr>
+</tbody>
+</table>
+
+<p>“Rule Area Properties” opens with only the active layer ticked, so tick the other three yourself for <code>ISLAND</code> and <code>RIGHT_BRIDGE</code>. The inner layers count as much as the outer ones here. A plane that reached the island would carry the heat of the main board to the sensors, and you wouldn’t see it by looking at the finished board. Antmicro’s board also keeps all four layers clear. </p>
+<p><strong>Step 2, the planes.</strong> You need three zones. The first one is for ground, and it covers three layers at once. The other two share <code>In2.Cu</code>.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Ground</th>
+<th>3.3 V supply</th>
+<th>USB supply</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Layers</td>
+<td><code>F.Cu</code>, <code>In1.Cu</code>, <code>B.Cu</code></td>
+<td><code>In2.Cu</code></td>
+<td><code>In2.Cu</code></td>
+</tr>
+<tr>
+<td>“Zone name:”</td>
+<td><code>GND</code></td>
+<td><code>+3V3</code></td>
+<td><code>VBUS</code></td>
+</tr>
+<tr>
+<td>“Net name:”</td>
+<td><code>GND</code></td>
+<td><code>+3V3</code></td>
+<td><code>/usb_power/VBUS</code></td>
+</tr>
+<tr>
+<td>Corners (X, Y)</td>
+<td>(0, 0) (38, 0) (38, 10) (50, 10) (50, 26.5) (0, 26.5)</td>
+<td>(10, 0) (38, 0) (38, 10) (50, 10) (50, 26.5) (10, 26.5)</td>
+<td>(0, 0) (9.5, 0) (9.5, 26.5) (0, 26.5)</td>
+</tr>
+</tbody>
+</table>
+
+<p>Give all three the settings of your two-layer ground zone. That’s 0.2 mm for the clearance, the minimum width, the thermal relief gap and the thermal spoke width, with “Thermal reliefs” and “Always”. Draw each zone roughly, and then type its corners with “Edit Corners…”. </p>
+<p>Check the layers of each zone before you click “OK”. “Copper Zone Properties” opens with only the active layer ticked, so click “In2.Cu - PWR” in the “Layers” tab of the Appearance panel before you draw the two supply zones. For the ground zone, tick <code>In1.Cu</code> and <code>B.Cu</code> as well as <code>F.Cu</code>. </p>
+<p>Why does the split go between x 9.5 and x 10? Look at where the two supplies are used. <code>VBUS</code> enters the board at J1 and ends at FB2, and all its pads are at the left end of the board, up to x 9.1. After FB2, the supply is called <code>+5V</code>, and it goes to U2 and U1 on tracks, as it did on two layers. The first <code>+3V3</code> pad belongs to U2, at x 13.5. So the split can go anywhere between those two positions. I put it close to the <code>VBUS</code> parts, to give <code>+3V3</code> as much of the layer as possible. </p>
+<p>My gap is 0.5 mm wide, and Antmicro’s is 0.25 mm. Both work, because the two outlines don’t overlap. The fills stop at their own outlines, and you don’t have to think about which zone has the higher priority. </p>
+<p>Press “B” to fill the zones, and look at the inner layers one at a time. Click “In1.Cu - GND” in the “Layers” tab. Below the list, open “Layer Display Options”, and set “Inactive layers (H):” to “Hide”. You should see one sheet of copper that stops at the island. Then click “In2.Cu - PWR”. Here you should see two sheets, with the split between them (Figure 6.20). Set the option back to “Normal” when you’ve finished. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_planes_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.20: The two inner layers of the finished board. <code>In1.Cu</code> is one sheet of ground, and <code>In2.Cu</code> is divided between <code>VBUS</code> and <code>+3V3</code>. The corner of the sensor island is empty on both. Your own planes don’t have the small openings yet, because you haven’t placed any vias.</p>
+<p>Now run the DRC. The number of unconnected items has gone down from 228 to 172, and <code>+3V3</code> still has all of its 35 open connections. There are also three warnings that you haven’t seen before, “Isolated copper fill”, one for each zone. </p>
+<p>The reason is that the planes aren’t connected to anything. All the pads of these three nets are on the surface of the board, so no copper goes down to the inner layers yet. The connections that did close are ground connections, and the pour on <code>F.Cu</code> made them, as it did on your two-layer board. A plane only starts to work with its first vias, and the warnings go away with them. </p>
+<p><strong>Step 3, from the pads to the planes.</strong> Let’s place those vias. Do it before you route any signal, while there’s still room beside the pads. This is how you take a pad to a plane.</p>
+<ol type="1">
+<li>Make <code>F.Cu</code> the active layer, put the pointer on the pad, and press “X”.</li>
+<li>Move to a free spot close to the pad.</li>
+<li>Press “V”, and double-click. KiCad places the via, ends the track there, and leaves you on <code>F.Cu</code>, ready for the next pad.</li>
+</ol>
+
+<p>The via goes through all four layers, and it joins the plane that has the same net. It also passes through the other plane, where the zone’s clearance keeps the copper away from it. The power class sets the width of the track and the size of the via. If you watch “Unrouted” at the bottom of the window, don’t expect it to change after your first <code>+3V3</code> via. One via connects one pad to the plane. With the second via, two pads are connected to each other, and the number goes down by one. </p>
+<p>Start with <code>+3V3</code>, because it doesn’t have a pour on <code>F.Cu</code>. Two parts that stand side by side can share a via, so you don’t need one for each pad. The table has some examples from my board.</p>
+<table>
+<thead>
+<tr>
+<th><code>+3V3</code> pad</th>
+<th>Track to its via</th>
+<th>Shares the via with</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U3, pin 36</td>
+<td>0.9 mm</td>
+<td>none</td>
+</tr>
+<tr>
+<td>U3, pin 48</td>
+<td>1.1 mm</td>
+<td>none</td>
+</tr>
+<tr>
+<td>C9</td>
+<td>1.2 mm</td>
+<td>C11</td>
+</tr>
+<tr>
+<td>J2, pin 2</td>
+<td>1.6 mm</td>
+<td>D7 and C13</td>
+</tr>
+<tr>
+<td>U4, pin 8</td>
+<td>1.9 mm</td>
+<td>none</td>
+</tr>
+<tr>
+<td>U3, pin 24</td>
+<td>3.4 mm</td>
+<td>C17 and FB3</td>
+</tr>
+<tr>
+<td>U2, pin 2, the regulator’s output</td>
+<td>4.0 mm</td>
+<td>C10 and TP9</td>
+</tr>
+</tbody>
+</table>
+
+<p>U3’s pin 24 has a longer track than the other two pins for a reason. Its via is on the far side of C17, so the supply reaches the capacitor first and the pin second (Figure 6.21). U2 is at the other end of the supply. All the current for <code>+3V3</code> leaves the regulator through its one via. That’s enough copper. The plated wall of a 0.3 mm hole has more than twice the cross-section of the 0.25 mm track that leads to it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_fanout_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.21: U3’s supply pins on the four-layer board. Each <code>+3V3</code> pin has a short track to a via, and the via goes down to the plane. The via of pin 24 is beyond C17.</p>
+<p>The ground pads are in a different position. The pour on <code>F.Cu</code> already reaches every ground pad of the main board, so what’s missing is a way from the pour down to the plane. Place the ground vias close to the pads that need them most, such as U3’s four ground pins, the ground side of each decoupling capacitor, and D5. Don’t stop when every piece of the pour has one. A second and a third via give the current a shorter way to the plane. My board has 30 ground vias on the main board, where the two-layer one has 20. </p>
+<p><code>VBUS</code> needs three vias. Two are beside J1’s two <code>VBUS</code> pads, and one is near C4 and FB2. The plane then replaces the long track down the left side of the board, and only 7 mm of track is left from nearly 26 mm. </p>
+<p>Look at what has happened to the <code>+3V3</code> tree. On two layers, it needed 164 mm of track on the main board, part of it on <code>B.Cu</code>, along two edges of the board. Now there’s 46 mm, all of it on <code>F.Cu</code>, in pieces of less than 8 mm each. </p>
+<p>Each of these vias also makes a hole in a plane. A <code>+3V3</code> via passes through the ground plane, and a ground via passes through the supply plane. At the clearance of 0.2 mm, the hole round a via of 0.6 mm is 1.0 mm wide. In Chapter 5, Going Multi-Layer, the section on return current showed that the holes of a row of vias can join into a slot. With these settings, that happens when two vias are 1.2 mm apart or less, so leave a little more than that between them if you can. </p>
+<p>I wasn’t able to keep that minimum distance between the vias everywhere. Beside U4, four vias on my board are about 1 mm apart, and their holes have joined into one opening of 1.6 × 4.0 mm in the ground plane. The signals above it are slow ones, such as the two lines of the I2C bus, so it does no harm there. I wouldn’t accept it under the USB pair or under the clock of a fast memory. Look at <code>In1.Cu</code> alone from time to time while you work, and if you see a long opening, move one of its vias. </p>
+<p><strong>Step 4, the bridge and the signals.</strong> Route in the order of the two-layer board. The table of eight steps in the section on routing with the shove router still applies, except that steps 4 and 6 are nearly finished. Only <code>+5V</code>, <code>GNDREF</code>, <code>VBAT</code> and the small supplies are left of them. The router is in “Shove” mode, and the notes on each step are the same. I’ll only describe what’s different. </p>
+<p>The island is the first difference, because it doesn’t have a plane. Its ground and its <code>+3V3</code> still arrive on tracks. They leave the planes through two vias on the main board, just before the top bridge, and cross on <code>F.Cu</code> beside the two bus lines. The order, the widths and the gaps on the bridge are those of the two-layer board. I routed these tracks 0.05 mm lower this time, which puts them in the middle of the bridge. Remember to start each track on a pad, because KiCad doesn’t start one on bare board inside <code>ISLAND</code>. </p>
+<p>On the main board, route each signal on <code>F.Cu</code> if you can. The layer below <code>F.Cu</code> is the ground plane, so a track there has its return path directly under it. The layer next to <code>B.Cu</code> is the supply plane, and that one is split. </p>
+<p>You’ll find that <code>F.Cu</code> has more room than before, and so does <code>B.Cu</code>. With the tree gone, <code>+3V3</code> has 16.5 mm of track on the back, where it had 89 mm, and all of it is on the island. Signals that had to go round an obstacle can now take a shorter or a simpler way. On my board, two nets that needed <code>B.Cu</code> before, <code>CTS#</code> and <code>FTDI_USER_PB</code>, now stay on <code>F.Cu</code> from end to end, and <code>JTRST</code> has three vias in place of five. In total, the back has 349 mm of track, down from 513 mm. </p>
+<p>When a signal has no free path, you may be tempted to use an inner layer. <code>In2.Cu</code> is the obvious candidate, and Antmicro used it. Their board has 161 mm of track on that layer. I don’t recommend it here. A track on <code>In2.Cu</code> cuts the supply plane, and a track on <code>B.Cu</code> that crosses the cut loses its return path. My board has no track on either inner layer, so you know that all the connections fit without one. Use the four remedies from the two-layer board first, starting with a short detour on the other outer layer. </p>
+<p>There’s one new rule for <code>B.Cu</code>. A signal there shouldn’t cross the split, between x 9.5 and x 10. Its return current flows in the plane next to it, and it can’t follow the signal from the <code>+3V3</code> sheet to the <code>VBUS</code> sheet. If a signal has to go from one side to the other, take it across on <code>F.Cu</code>. <code>VBAT</code> is the only net that crosses the split on my <code>B.Cu</code>, on its way to the left contact of the coin cell holder. That’s fine, because <code>VBAT</code> is the supply from the battery and it doesn’t carry a fast signal. </p>
+<p>The USB pair is routed as before, in the same three steps. The route in the section on the USB pair fits this board too, with D5’s ground via at the same place. What’s new is below the pair. From J1 to U1, both lines have unbroken ground under them. The only gaps are at the two vias of D- beside J1, where the line itself goes through the plane. </p>
+<p><code>FTDI_USER_PB</code> no longer needs the back, but the other four nets of Figure 6.14 still do. They’re <code>VBAT</code>, <code>NRST</code>, <code>FRAM_WP</code> and <code>LD2</code>. Find new routes for them, because the tracks nearby have changed. If you’d like the exact positions on my board, they’re in <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects/blob/main/datalogger/ROUTES_FOUR_LAYERS.md" target="_blank" rel="noopener noreferrer"><code>ROUTES_FOUR_LAYERS.md</code></a>, in the projects repository. </p>
+<p><strong>Step 5, finishing.</strong> When “Unrouted” is close to zero, press “B” and look for the ground pads that the signals have cut off. This is easier than it was on two layers. The ground plane is under the whole main board, so a via almost anywhere in the cut-off piece connects it. You don’t have to look for a place where the back pour is underneath. </p>
+<p>Use Place &gt; “Place Vias” for these, as before. This time, KiCad asks you for the net when you click. The via passes through the ground pour and the supply plane, so a small menu, “Select Net:”, offers both <code>GND</code> and <code>+3V3</code>. Choose <code>GND</code>. If you choose <code>+3V3</code> by mistake, the via joins the supply plane, and the piece of ground stays cut off. </p>
+<p>Next, write the 15 labels again, with the same text size as before. They’re also among the things that stayed on <code>main</code>. Some of mine are in slightly different places on this board, such as <code>JTCK</code>, because the tracks and vias beside them are different. </p>
+<p>Finally, press “B” once more, and run the DRC with “Test for parity between PCB and schematic” ticked. The result to aim for is the same as on two layers.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Violations”</td>
+<td>J1’s four exclusions, and nothing else</td>
+</tr>
+<tr>
+<td>“Unconnected Items”</td>
+<td>0</td>
+</tr>
+<tr>
+<td>“Schematic Parity”</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+<p>You made the exclusions before the branch point, so they’re in this branch’s project file too. If the four hole clearance errors are listed as errors all the same, exclude them again with the same comment. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_four-layer-finished_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.22: The outer layers of the finished four-layer board, front copper at the left and back copper at the right. Both are seen from the front, as in Figure 6.17.</p>
+<p>Compare Figure 6.22 with Figure 6.17. The front looks much the same on both, because the parts are in the same places. On the back, the supply tree is gone, and the largest piece of the ground pour has grown from 250 to 405 mm². My four-layer board has more vias than the two-layer one, 102 against 91. The signals need fewer of them, 43 in place of 52. The supplies need more, because every group of supply pads has its own way down to a plane. </p>
+<p>Save the board and commit it on the branch:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Route the board on four layers&quot;</span></span></code></pre></div>
+<p>The stage folder <code>11-four-layer-routed/</code> holds the project at this point. You now have two finished layouts of the same board, one on each branch. Let’s compare them.</p>
+<h2 id="sec:c06-comparing-with-original">Comparing your two layouts with Antmicro’s original</h2>
+<p>Your two layouts have the same parts in the same places, and both pass the DRC. So what did the two extra layers change? In this section, you’ll answer that with numbers. Antmicro’s original is the third board in the comparison, because it shows what another designer did with the same circuit and the same outline.</p>
+<p>All the numbers for “two layers” and “four layers” come from my own manually placed and routed boards, the ones you can find in the stage folders. Yours will be a little different. For the original, I used a copy of Antmicro’s board, converted to the file format of KiCad 10. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Two layers</th>
+<th>Four layers</th>
+<th>Original</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Track on <code>F.Cu</code></td>
+<td>755 mm</td>
+<td>663 mm</td>
+<td>561 mm</td>
+</tr>
+<tr>
+<td>Track on <code>In1.Cu</code></td>
+<td>(no such layer)</td>
+<td>0 mm</td>
+<td>16 mm</td>
+</tr>
+<tr>
+<td>Track on <code>In2.Cu</code></td>
+<td>(no such layer)</td>
+<td>0 mm</td>
+<td>161 mm</td>
+</tr>
+<tr>
+<td>Track on <code>B.Cu</code></td>
+<td>513 mm</td>
+<td>349 mm</td>
+<td>249 mm</td>
+</tr>
+<tr>
+<td>Track in all</td>
+<td>1268 mm</td>
+<td>1012 mm</td>
+<td>987 mm</td>
+</tr>
+<tr>
+<td>Vias</td>
+<td>91</td>
+<td>102</td>
+<td>144</td>
+</tr>
+<tr>
+<td>Vias on <code>GND</code>, with the island’s</td>
+<td>23</td>
+<td>35</td>
+<td>56</td>
+</tr>
+<tr>
+<td>Main ground layer</td>
+<td><code>B.Cu</code></td>
+<td><code>In1.Cu</code></td>
+<td><code>In1.Cu</code></td>
+</tr>
+<tr>
+<td>Pieces of ground on that layer</td>
+<td>4</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Largest of those pieces</td>
+<td>250 mm²</td>
+<td>1023 mm²</td>
+<td>951 mm²</td>
+</tr>
+<tr>
+<td>USB, D+ and D-</td>
+<td>17.5 and 17.3 mm</td>
+<td>17.6 and 18.4 mm</td>
+<td>16.8 and 16.3 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>You can read the track and via numbers of your own boards in KiCad.</p>
+<ol type="1">
+<li>In the PCB Editor, choose View &gt; “Panels” &gt; “Net Inspector”.</li>
+<li>Open the menu of the gear button at the right of the panel’s filter box, and choose “Group by Netclass”. The panel now has one row for each net class.</li>
+<li>Add up the rows. “Via Count” gives the vias, and the columns named after the copper layers give the length of track on each.</li>
+</ol>
+
+<p>Don’t look for these numbers under Inspect &gt; “Show Board Statistics”. That window counts pads, vias and parts, and it gives the board’s size and copper area, but it doesn’t have the length of the tracks. KiCad also doesn’t count the pieces of a pour. I used a short Python script for the pieces and their areas. You can do without one. Show a single layer, as you did with the planes, and the pieces are easy to see. </p>
+<p>Be careful when you read the first rows of the table. A board with less track isn’t a better board for that reason alone. The total tells you how much copper the connections needed, and the question is which connections. The Net Inspector answers that too, because it lists each class separately. </p>
+<table>
+<thead>
+<tr>
+<th>Net class</th>
+<th>Two layers</th>
+<th>Four layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Power</td>
+<td>519 mm</td>
+<td>271 mm</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>713 mm</td>
+<td>705 mm</td>
+</tr>
+<tr>
+<td>USB</td>
+<td>35 mm</td>
+<td>36 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>The four-layer board has about 255 mm less track, and nearly all of that is in the Power class. The planes took over the work of those tracks. The signals are almost as long as they were, because the parts haven’t moved and each signal still has to get from one to the other. What changed for the signals is where they run. More of their length is on <code>F.Cu</code> now, and less on <code>B.Cu</code>. </p>
+<p>The number of vias went the other way. You may have expected the four-layer board to need fewer vias than the two-layer board, but it has 11 more, 102 against 91. Antmicro’s original board has even more, with 144. A plane needs a via at each place where a pad or a piece of pour connects to it. On a four-layer board, many vias are a normal result of using the planes. </p>
+<p>The rows about ground show the difference that matters most. Figure 6.23 has the main ground layer of each board, with everything else hidden.</p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_ground-compared_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.23: The main ground layer of the three boards, at the same scale. At the left, the back pour of the two-layer board is cut into four pieces by the tracks that share the layer. In the middle and at the right, the ground plane of each four-layer board is a single piece.</p>
+<p>On the two-layer board, the ground on the back shares its layer with half a metre of track. The tracks cut it into four pieces, and the largest of them covers about a quarter of the area that the four-layer board’s plane has. The plane on <code>In1.Cu</code> has the layer to itself, and only the vias make openings in it. Antmicro’s plane is in one piece as well. It’s a little smaller than yours. More vias pass through it, and a short track of <code>+3V3</code> runs inside it. </p>
+<p>A large area is only useful if it’s in the right place. In Chapter 5, Going Multi-Layer, the section on return current explained that the return current of a fast signal flows directly under its track, if there’s ground there. So I also measured how much of the track on <code>F.Cu</code> has ground beneath it. The script went along every track outside the island, except those of <code>GND</code> itself, and checked the ground layer below it every 0.05 mm. </p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Track measured on <code>F.Cu</code></th>
+<th>With ground beneath it</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two layers, <code>B.Cu</code> below</td>
+<td>515 mm</td>
+<td>240 mm</td>
+<td>47%</td>
+</tr>
+<tr>
+<td>Four layers, <code>In1.Cu</code> below</td>
+<td>478 mm</td>
+<td>444 mm</td>
+<td>93%</td>
+</tr>
+</tbody>
+</table>
+
+<p>On the two-layer board, more than half of the track on the front has no ground under it. On the four-layer board, nearly all of it does, and most of the 7% that’s missing is beside vias, where the plane has an opening. This is the main benefit of having a ground plane below, which makes it possible for a track on the main board to have ground under it wherever you route it. </p>
+<p>One net illustrates this difference from end to end. <code>LPUART_1_STM_TX</code> is the serial line that goes from U3’s pin 10 to the resistors R14 and R15. I chose it because it has the same route on both boards, 6.62 mm on <code>F.Cu</code>, so the only difference is what lies beneath it (Figure 6.24). </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_return-path-compared_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.24: The same signal on both boards, seen from above. At the left, the ground on the back is cut away under the whole track, and the return current has to go round the gap. At the right, it flows in the plane directly under the track.</p>
+<p>On the two-layer board, no part of this track has ground beneath it. Other tracks have pushed the pour away on both sides of the board. The nearest edge of it is 1.2 mm from the track on the back and 1.4 mm on the front. The return current has to go out to that edge and follow the copper round. The shortest way through the ground on both layers is 49 mm long, for a signal track of 6.62 mm. The area between the two paths is the loop. On the four-layer board, the whole track has the ground plane beneath it, and the distance is the 0.2 mm of the prepreg. This is a serial line and not a fast one, so it works on both boards. With a faster signal on the same route, the larger loop of the two-layer board would radiate more. </p>
+<p>Chapter 5 left one question about the original for this chapter. Antmicro’s ground plane has 5.8 mm of <code>+3V3</code> track in it. Does any signal cross it? I checked every track on the two outer layers against that piece of track. The only ones that pass over it or under it are on <code>GND</code> and <code>+3V3</code>. No signal loses its return path there, so the track does no harm. </p>
+<p>The split in the power plane gives a similar result. On Antmicro’s board, one net on <code>B.Cu</code> runs under both halves of the split, and it’s <code>VBAT</code>, the supply from the coin cell. On your board, it’s the same net, for the same reason. <code>VBAT</code> has to reach both contacts of the holder, and they’re on different sides of the split. </p>
+<p>In other places, Antmicro made different choices compared to what we have done in this project.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Project boards</th>
+<th>Original board</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Copper to edge</td>
+<td>0.3 mm</td>
+<td>0 mm</td>
+</tr>
+<tr>
+<td>Copper to hole</td>
+<td>0.25 mm, with J1’s four exclusions</td>
+<td>0.15 mm</td>
+</tr>
+<tr>
+<td>Via hole</td>
+<td>0.3 mm</td>
+<td>0.25 mm</td>
+</tr>
+<tr>
+<td>Courtyards</td>
+<td>KiCad’s standard footprints</td>
+<td>Antmicro’s own footprints, with smaller courtyards</td>
+</tr>
+<tr>
+<td>Track on the inner layers</td>
+<td>none</td>
+<td>161 mm on <code>In2.Cu</code> and 16 mm on <code>In1.Cu</code></td>
+</tr>
+<tr>
+<td>Gap between <code>VBUS</code> and <code>+3V3</code></td>
+<td>0.5 mm</td>
+<td>0.25 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>In most rows, yours is the stricter board. That doesn’t mean that the original is wrong. Antmicro knew their own fabricator and their own footprints, and they could go closer to the limits. You started from standard footprints and from limits that you can explain, and the board still fits in the same outline. Their use of <code>In2.Cu</code> is a good example of a fair exchange. It gave them shorter tracks on the outer layers, and it cost them some of the supply plane. </p>
+<p>The way to the sensor island is another difference. On Antmicro’s top bridge, <code>GND</code> and <code>+3V3</code> are on the front, and the two lines of the I2C bus are on the back. You routed the bus and its supply side by side on the front. </p>
+<p>What can you conclude from all this? The four-layer board has a better ground, as is evident from the comparison. It also left more free space on the back, and it spared you the work of planning a supply tree. On the flip side, the two-layer board costs less. The section on four-layer cost in Chapter 5 has the prices. </p>
+<p>However, the numbers alone can’t tell you which option (two layers or four layers) is better for this project. None of the numbers I showed you measures noise, and I can’t say from them that one board works better than the other. For a circuit of this size, with a Full Speed USB link and an I2C bus as its main signals, two layers and four are both valid choices. What decides between them is what the board has to do next. You’ll make that decision later in this chapter, in the section on choosing, merging and tagging. Before that, the schematic needs a small change, which the next section makes. </p>
+<h2 id="sec:c06-updating-layout-schematic">Updating the layout from a changed schematic</h2>
+<p>A schematic rarely stays the same until the board is finished. You notice a missing part, or a value changes, and by then the board is already routed. In this section, you’ll make such a change on the datalogger, and you’ll see that the routed board can take it without any damage.</p>
+<p>The reason for the change is something that you can only see on the board. TP11 and TP12 let you connect a probe to the two lines of the I2C bus, SDA and SCL. You’d use them to check the rise time that you simulated in Chapter 4, Simulation: Checking a Circuit Before Copper, in its section on the sensor island’s I2C link. A probe also needs a connection to ground, close to the signal. The board has one test point for ground, TP10, and it’s beside the regulator, 24 mm away from both. </p>
+<p>That’s too far for the short ground spring of an oscilloscope probe. With a long ground lead in its place, the lead adds its own ringing to the edge that you’re trying to measure. The schematic couldn’t warn you about this, because it doesn’t hold any distances. The solution is a second ground test point, TP13, next to TP11 and TP12. </p>
+<blockquote>
+<p><strong>What a ground lead does to an edge.</strong> An ‘edge’ is a quick change from low to high, or back. ‘Ringing’ can follow it on the screen. The trace overshoots the new level and swings round it a few times before it settles, like a struck bell. A ground lead that forms a loop of about 25 cm has roughly 200 nH of inductance. With the probe’s own capacitance of about 10 pF, it forms a resonant circuit. In Teledyne LeCroy’s example, that circuit resonates at 115 MHz, well inside a 500 MHz probe’s bandwidth, and a fast edge sets it ringing. So the ringing is in your measurement, not on your board, and it can hide the rise time that you wanted to see. A ground spring has 10 to 20 nH, but it needs a ground point right next to the signal. TP13 gives it one.<a data-jump="fn6" tabindex="0" class="footnote-ref note-jump" id="fnref6" role="doc-noteref"><sup>6</sup></a> </p>
+</blockquote>
+<p>You’re still on the <code>four-layer</code> branch, and that’s the right place for this change. You’ll see in the next section that this is the board I’m going to keep. The two-layer board on <code>main</code> stays as it is.</p>
+<p>Start with the schematic.</p>
+<ol type="1">
+<li>Open the <code>i2c_expansion</code> sheet. Press “A”, and add the symbol <code>Connector:TestPoint</code> near TP11 and TP12.</li>
+<li>Connect it to <code>GND</code>. Check that its reference is TP13, and set its value to <code>GND</code>.</li>
+<li>Set its footprint to <code>TestPoint:TestPoint_Pad_D1.0mm</code>, the same as TP11’s.</li>
+<li>Run the ERC. It should report no violations. Then save the schematic.</li>
+</ol>
+
+<p>Now go to the board, and press “F8” to open “Update PCB from Schematic”. If the command is greyed out, you’ve opened the PCB Editor on its own. Close it, and open the board from the Project Manager. </p>
+<p>Don’t click “Update PCB” yet. The list under “Changes to Be Applied” has a “Processing symbol” line for each part of the board, and your one change is somewhere among them. At the foot of the list, untick “Infos”. One line is left: “Add TP13 (footprint ‘TestPoint:TestPoint_Pad_D1.0mm’).” (Figure 6.25). </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_f8-tp13_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.25: “Update PCB from Schematic” with “Infos” unticked. The list shows the only change that KiCad is going to make.</p>
+<p>Read this list every time, and compare it with what you changed. If it has a line that you can’t explain, click “Close” and look for the reason in the schematic first. On an empty board, an unexpected line costs you little. On a routed board, it can remove a part that you’ve already connected.</p>
+<p>The options above the list decide how far the update may go. These are the four that matter most on a routed board. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+<th>My advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Re-link footprints to schematic symbols based on their reference designators”</td>
+<td>Matches each footprint to the symbol with the same reference, and not by KiCad’s internal identifier</td>
+<td>The manual recommends leaving it unticked. Use it when you’ve deleted symbols and drawn them again</td>
+</tr>
+<tr>
+<td>“Replace footprints with those specified by symbols”</td>
+<td>Changes the footprint on the board if you’ve given the symbol a different one</td>
+<td>Leave it ticked</td>
+</tr>
+<tr>
+<td>“Delete footprints with no symbols”</td>
+<td>Removes a part from the board if its symbol is gone</td>
+<td>Leave it ticked, and read the list</td>
+</tr>
+<tr>
+<td>“Override locks”</td>
+<td>Lets the other two options change locked footprints as well</td>
+<td>Untick it if you’ve locked parts that must stay</td>
+</tr>
+</tbody>
+</table>
+
+<p>All of them were ticked on my computer, the first one included, and the list still had the one line for TP13. The descriptions in the table are from the KiCad manual. I haven’t tested each option on this board. </p>
+<p>Click “Update PCB”, then “Close”. Nothing on your routed board moves. The other footprints, the tracks, the vias and the zones are as they were. TP13 itself is at the top left corner of the page, probably out of view. Press Ctrl+Home to find it. </p>
+<ol type="1">
+<li><strong>Place it.</strong> Select TP13, and type 40.5 for “Position X” and 17.9 for “Position Y” in the Properties panel. It’s now 2.2 mm from TP11 and 4.1 mm from TP12.</li>
+<li><strong>Hide its reference.</strong> The text “TP13” is visible, and it prints over C13 and R37. Hide it in the same way as the others, with Edit &gt; “Edit Text &amp; Graphics Properties…”.</li>
+<li><strong>Connect it.</strong> Press “X”, and draw a short track on <code>F.Cu</code> to the ground pad of C13, the capacitor beside it. TP13 doesn’t need a via of its own, because C13’s ground already has a way down to the plane.</li>
+<li><strong>Label it.</strong> Add the text <code>GND</code> on <code>F.Silkscreen</code>, in the same size as the other labels. Mine is at (41.4, 19.0).</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_tp13-placed_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.26: The new ground test point, TP13, between TP12 and TP11. A short track joins it to the ground pad of C13.</p>
+<p>Figure 6.26 shows the result. Press “B” to refill the zones, and run the DRC with the parity test. You should get J1’s four exclusions again, and zeros for everything else. </p>
+<p>Then save the board and commit the change:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Add a ground test point beside SDA and SCL&quot;</span></span></code></pre></div>
+<p>This commit holds the schematic and the board together, and that’s important. If you commit the new schematic without the board, the project at that commit doesn’t agree with itself. I tried it, and the DRC reported “Missing footprint TP13 (GND)”. Anyone who goes back to that commit later finds a board that lacks a part. </p>
+<p>The order of the work is the same for any change, large or small.</p>
+<ol type="1">
+<li>Change the schematic, and run the ERC.</li>
+<li>Press “F8”, read the list, and update the board.</li>
+<li>Place the new parts and route them.</li>
+<li>Refill the zones, and run the DRC with the parity test.</li>
+<li>Commit the schematic and the board together.</li>
+</ol>
+
+<p>The four-layer board is now ahead of the two-layer one by a test point. It’s time to choose between them.</p>
+<h2 id="sec:c06-choosing-merging-tagging">Choosing, merging and tagging</h2>
+<p>Both boards pass their checks. If our objective is to use the board as-is, then either variant would work equally well. But what if we have further development plans? Rev A, the board in this chapter, isn’t the last version of the datalogger. Later in this volume, in Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, you’ll turn it into Rev B by adding a radio. A radio needs an unbroken ground plane. The four-layer board already has one, on <code>In1.Cu</code>. On the two-layer board, the ground pours are cut into pieces by the tracks around them. That’s why I choose the four-layer board: Rev B can start from it with no change to the layers. If Rev A were the end of the project, I’d be happy to order the two-layer board and pay less for it.</p>
+<p>Your own project may have another answer. If it does, the Git work is the same, with the names changed. The project continues on <code>main</code>, so <code>main</code> should hold the board you’ve chosen. The other board should stay easy to find. You’ll do this in three steps: tag the two-layer board, merge the branch, and tag the result (Figure 6.27).</p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_merge-and-tags_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.27: The history after the merge. The merge commit joins the two branches on <code>main</code>. The tag <code>rev-a-two-layer</code> marks the last commit of the two-layer board, and <code>rev-a-four-layer</code> marks the merge.</p>
+<p>All of this happens in a terminal, because KiCad doesn’t have a command to merge one of your branches into another. Commit your work, and close KiCad completely. </p>
+<p><strong>Step 1, tag the two-layer board.</strong> Do this before the merge. At this moment, the last commit on <code>main</code> is the finished two-layer board, so the tag goes on the right commit without a search for its hash. </p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> rev-a-two-layer <span class="at">-m</span> <span class="st">&quot;Rev A, the two-layer board&quot;</span></span></code></pre></div>
+<p>After the merge, <code>main</code> moves on, but the tag stays on this commit. You’ll use it in the next section to get the two-layer board back. </p>
+<p><strong>Step 2, merge the branch.</strong> Still on <code>main</code>, type:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge four-layer</span></code></pre></div>
+<p>Git stops with a conflict, and this is what it prints:</p>
+<pre class="text"><code>Auto-merging datalogger.kicad_pcb
+CONFLICT (content): Merge conflict in datalogger.kicad_pcb
+Auto-merging datalogger.kicad_pro
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+
+<p>You haven’t done anything wrong. Both branches started from the same placed board, and each of them added its own routing to the same file. The schematic with TP13 merged without trouble, because only one branch changed it. In the board file, I found 193 conflicts. KiCad can’t open the board while they’re in it. </p>
+<p>In Chapter 2, Version Control with Git, you resolved a conflict of one line by hand, in the section on merging and resolving a conflict. That isn’t possible here. Half of one routing and half of another don’t make a board, so there’s no correct mixture to look for. You need one of the two files, whole. </p>
+<p>Remember where you are. You’re on <code>main</code>, and you asked Git to bring <code>four-layer</code> into it. Git hasn’t finished the merge, and it’s waiting for you. Meanwhile, it keeps three versions of the board file in its index, the area where it prepares the next commit. The first is the placed board where the two branches split. Git calls the second ‘ours’, and it’s the board on <code>main</code>, the branch you’re on. The third is ‘theirs’, the board on <code>four-layer</code>, the branch that you’re merging in. The <code>datalogger.kicad_pcb</code> in your project folder is none of these. It’s Git’s mixture of the two routings, with the 193 conflicts marked in it.<a data-jump="fn7" tabindex="0" class="footnote-ref note-jump" id="fnref7" role="doc-noteref"><sup>7</sup></a> </p>
+<p>You want the third version. Type:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout <span class="at">--theirs</span> datalogger.kicad_pcb</span></code></pre></div>
+<p>In Chapter 3, you used <code>git checkout</code> with a commit’s hash, to look at Antmicro’s board as it was at that commit. With a file name after it, the command does something narrower. It doesn’t move you to another branch or commit, and it changes only the file that you named. Here, it copies a version of <code>datalogger.kicad_pcb</code> from the index into your project folder, over the mixed file. The <code>--theirs</code> option says which version to copy, the one from <code>four-layer</code>. Git answers “Updated 1 path from the index”. The board file in your folder is now the branch’s board, byte for byte, and you’re still on <code>main</code>, in the middle of the merge. </p>
+<p>Figure 6.28 shows both moments side by side. Only the file in your folder changes. The index keeps its three versions, and <code>main</code> stays at the two-layer routing until you commit the merge.</p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_checkout-theirs_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.28: What <code>git checkout --theirs</code> copies. At the top, the merge has stopped. The index holds the base, “ours” (<code>main</code>) and “theirs” (<code>four-layer</code>), and the board file in the project folder is a mixture with 193 conflicts. At the bottom, the command has copied the “theirs” version over the mixed file. In both, <code>main</code> is still at the two-layer routing.</p>
+<p>Chapter 2 warned you about this command, because the changes on the side that you don’t choose are lost, all of them. Here, that’s what you want. What <code>main</code> did to the board after the branch point was the two-layer routing, and you’ve decided to replace it. Before you use the command in your own projects, ask what else is only on <code>main</code>. If you had moved a connector there after the branch point, for example, that move would be lost. You’d have to make it again on the branch first. </p>
+<p>The project file needs attention too, although Git didn’t report a conflict in it. Git merged the two versions line by line, and the result is a mixture. On my project, it differed from the branch’s file in three default settings, fortunately none of them harmful. Take the branch’s file anyway, so that the board and its settings come from the same place: </p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout four-layer <span class="at">--</span> datalogger.kicad_pro</span></code></pre></div>
+<p>Now finish the merge, and compare the result with the branch:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Merge four-layer: choose four layers&quot;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff four-layer <span class="at">--stat</span></span></code></pre></div>
+<p>The last command should print nothing. That means that every file on <code>main</code> is now the same as on <code>four-layer</code>. </p>
+<p>You may find a shorter way if you do some research on the internet, <code>git merge -X theirs four-layer</code>. It tells Git to settle each conflict with the branch’s version, and the merge finishes without stopping. Be careful with it on a board. It only chooses a side where the two branches conflict, and it merges the rest from both. I tried it on scratch copies. A part that had moved only on <code>main</code> stayed at <code>main</code>’s position, under tracks that were drawn for the other position, and Git printed no warning. On the datalogger itself, the result happened to be right, because both branches have every part in the same place. Use the command that takes the whole file, and you won’t depend on that. </p>
+<p>A merge is a change to the board like any other, so check it. Open the project in KiCad. Press “B” in the PCB Editor, run the DRC with the parity test, and run the ERC in the Schematic Editor. The results should be the ones you had on the branch. The DRC shows J1’s four exclusions and nothing else, and the ERC shows no violations. Then close KiCad. If you saved anything, commit it before you go on. </p>
+<p><strong>Step 3, tag the result.</strong> The four-layer board gets a tag as well:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> rev-a-four-layer <span class="at">-m</span> <span class="st">&quot;Rev A, the four-layer board&quot;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> log <span class="at">--oneline</span> <span class="at">--graph</span></span></code></pre></div>
+<p>The graph shows two lines that separate at “Place every part” and join again at the merge, as in Figure 6.27. </p>
+<p>If your project has a remote, such as the one that you set up in Chapter 2, in its section on sharing on GitHub, send it the result. KiCad’s “Push” sends the commits but leaves the tags behind, so name them on the command line: </p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> push origin main four-layer rev-a-two-layer rev-a-four-layer</span></code></pre></div>
+<p>Git lists two branches and two tags. Appendix B, Git Beyond the Basics, has more on tags, and on the commands that take one side of a conflict. </p>
+<p>The choice is made, and both boards are safe. <code>main</code> holds the four-layer datalogger, and the two-layer one is a single command away. Let’s produce the fabrication files of both.</p>
+<h2 id="sec:c06-jobset-outputs">Producing both variants’ outputs with a Jobset</h2>
+<p>In Volume 2, you produced each fabrication file from its own dialogue. You plotted the Gerbers, generated the drill file, exported the positions and exported the BOM. Each dialogue has its own settings, and each time you make the files, you can forget one. With two boards, you’d have to go through all of them twice.</p>
+<p>KiCad can do this with a ‘jobset’. A jobset is a list of output jobs, each with its settings, saved in one file. You set it up once and run it with one click. The file is part of the project, so it goes under Git, and a year from now the same settings produce the same set of files. </p>
+<p>You’ll set up the jobset on the four-layer board and then use it on both. Open the project on <code>main</code>.</p>
+<ol type="1">
+<li>In the Project Manager, choose File &gt; “New Jobset File…”, and name the file <code>fabrication</code>.</li>
+<li>The jobset opens in a tab beside “Editors”. At the left is the “Jobs” list, still empty. At the right, under “Destinations”, there’s already one entry, a “Folder” with the name <code>fabrication</code>. All the files will go there.</li>
+<li>Click “+” under “Jobs”. “Add New Job” lists the types of job. Choose “Schematic: Perform ERC”, and accept its settings.</li>
+<li>Add the other five jobs in the same way, in the order of the table below. KiCad opens the settings of each job when you add it.</li>
+</ol>
+
+<p>The checks come first, so that they’re at the top of the log when you read it. Figure 6.29 shows the finished list. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Job in the list</th>
+<th>What to change in its settings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>“Perform ERC”</td>
+<td>Nothing. Check that it reports a failure when there are violations</td>
+</tr>
+<tr>
+<td>2</td>
+<td>“Perform DRC”</td>
+<td>Tick “Refill all zones before performing DRC”</td>
+</tr>
+<tr>
+<td>3</td>
+<td>“Export Gerbers”</td>
+<td>“Output directory:” <code>gerbers</code>. Tick the layers, “Refill zones before plotting” and “Use drill/place file origin”</td>
+</tr>
+<tr>
+<td>4</td>
+<td>“Export drill data”</td>
+<td>“Output folder:” <code>gerbers</code>. “Origin:” “Drill/place file origin”. “Units:” “Millimeters”</td>
+</tr>
+<tr>
+<td>5</td>
+<td>“Export position data”</td>
+<td>“Format:” “CSV”</td>
+</tr>
+<tr>
+<td>6</td>
+<td>“Generate bill of materials”</td>
+<td>“View presets:” “Grouped By Value and Footprint”. Tick “Include” for <code>MPN</code>, <code>Manufacturer</code> and <code>Supplier</code>. On the “Export” tab, “Format presets:” “CSV”</td>
+</tr>
+</tbody>
+</table>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_jobset_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.29: The finished jobset, with its six jobs and one destination. The blue tick beside “Folder” appears after a run in which every job succeeded.</p>
+<p>Three of these jobs need more explanation, because what a new job does by default isn’t what a fabricator needs.</p>
+<ol type="1">
+<li><strong>The Gerbers.</strong> A new “Export Gerbers” job doesn’t have a single layer ticked. Tick <code>F.Cu</code>, <code>In1.Cu</code>, <code>In2.Cu</code> and <code>B.Cu</code>, then the paste, silkscreen and mask layers of both sides, and <code>Edge.Cuts</code>. The rest can stay as it is. “Use Protel filename extensions” and “Generate Gerber job file” are already on. Volume 2, Chapter 8, Project (Capstone): DRV8833 Dual H-Bridge Motor Driver, explains both in its section on plotting the Gerbers. </li>
+<li><strong>The origin.</strong> The files of one board have to agree on where zero is, and the defaults don’t. A new position job measures from the drill/place origin, which is the corner of your board. New Gerber and drill jobs measure from the corner of the page. With your origin at 100, 80 on the page, the positions of the parts would be 100 mm and 80 mm away from the copper. So give all three jobs the same origin. Change the units of the drill job too, because it starts in inches. </li>
+<li><strong>The BOM.</strong> In a new job, no field is ticked and there’s no character to separate them. The file would be empty. Choose the two presets in the table, and look at the preview on the “Export” tab. When it fills with your parts, the settings are right. The three fields that you tick by hand are the order fields that you filled in during Chapter 3. </li>
+</ol>
+<p>If you need to return to a job’s settings later, double-click its number or its type. A double-click on its name can start to rename it. </p>
+<p>Click “Save Jobset”, then “Generate All Destinations”. KiCad runs the six jobs one after the other. When they’ve finished, a mark appears beside “Folder”. A blue tick means that all the jobs succeeded, and a red mark that at least one failed. Click the mark to open the “Jobset Run Log”, and click a job to read its messages. </p>
+<p>Let’s see what a failure looks like. I removed one piece of track from a copy of the board, and ran the jobset again. The DRC job failed, and its messages report one violation and one unconnected item (Figure 6.30). The other five jobs went on and wrote their files. The folder holds a complete set of Gerbers for a board with a broken connection, and nothing in the files themselves tells you so. </p>
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_jobset-log_v10.png" style="width:65.0%" /></p>
+<p>Figure 6.30: The run log after one check has failed. The messages of the selected job are at the right. The five other jobs succeeded and wrote their files.</p>
+<p>So look at the mark before you send the files anywhere. Don’t rely on the blue tick alone either. I made a jobset of four new jobs, with every setting as KiCad gives it, and the run ended with a blue tick. The BOM had 0 bytes, and there wasn’t a single Gerber file. The tick says that the jobs ran. It doesn’t say that the files are the ones you need. </p>
+<p>Open the <code>fabrication/</code> folder. The <code>gerbers/</code> folder inside it holds the 11 Gerbers, the drill file and the job file, 13 files in all. Everything that the fabricator needs to make the bare board is there, ready to zip. The BOM, the two position files and the two reports are beside it. </p>
+<p>You don’t need to keep these files under Git, because the jobset can produce them again at any time. Open <code>.gitignore</code> in a text editor, as you did in Chapter 2, and add the line <code>fabrication/</code> at the end. Then commit the jobset itself:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Add the fabrication jobset&quot;</span></span></code></pre></div>
+<p>The stage folder <code>12-four-layer-merged/</code> holds the project at this point.</p>
+<p>Now for the two-layer board. You could switch back to its tag, but then your project folder would change, and you’d have only one of the two boards open at a time. Git can put a second version of the project in a folder of its own. Git calls this a ‘worktree’. In a terminal in the project folder, type: </p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree add ../datalogger-two-layer rev-a-two-layer</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> fabrication.kicad_jobset ../datalogger-two-layer/</span></code></pre></div>
+<p>The first command creates the folder <code>datalogger-two-layer/</code> beside your project, with every file as it was at the tag. The second copies the jobset into it. You need that copy because the tag is older than the jobset. </p>
+<p>Open <code>datalogger.kicad_pro</code> in the new folder, double-click <code>fabrication.kicad_jobset</code> in the “Project Files” tree, and click “Generate All Destinations”. You don’t have to change any setting. The jobset still asks for <code>In1.Cu</code> and <code>In2.Cu</code>, but this board doesn’t have them. KiCad leaves them out, without an error. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Two layers</th>
+<th>Four layers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gerber files</td>
+<td>9</td>
+<td>11</td>
+</tr>
+<tr>
+<td>Front copper</td>
+<td><code>datalogger-F_Cu.gtl</code></td>
+<td><code>datalogger-F_Cu - SIGNAL.gtl</code></td>
+</tr>
+<tr>
+<td>First inner layer</td>
+<td>none</td>
+<td><code>datalogger-In1_Cu - GND.g1</code></td>
+</tr>
+<tr>
+<td>Second inner layer</td>
+<td>none</td>
+<td><code>datalogger-In2_Cu - PWR.g2</code></td>
+</tr>
+<tr>
+<td>Back copper</td>
+<td><code>datalogger-B_Cu.gbl</code></td>
+<td><code>datalogger-B_Cu - SIGNAL.gbl</code></td>
+</tr>
+<tr>
+<td>BOM</td>
+<td>42 lines, 104 parts</td>
+<td>42 lines, 105 parts</td>
+</tr>
+</tbody>
+</table>
+
+<p>The copper files of the four-layer board have longer names, because the layer names that you imported with the stackup are part of them. That helps you, since you can see at once which file is the ground plane. The names also contain spaces. When you upload files like these, check that the fabricator’s page has recognised every layer. I haven’t tested whether all of them accept a name with a space in it. </p>
+<p>The BOMs have the same number of lines, although the four-layer board has one more part. TP13 has the same value and the same footprint as TP10, so the two share a line, “TP10,TP13”. The 13 parts that you marked DNP (‘do not populate’) in Chapter 3 are in both BOMs, marked in the “DNP” column. </p>
+<p>Finally, look at both sets in the Gerber Viewer, as you did in Volume 1. Open all the Gerbers of one set and its drill file, and hide the layers one at a time (Figure 6.31). On the four-layer set, check these three points.</p>
+<ol type="1">
+<li>Four copper layers are in the list, the two planes included.</li>
+<li>The drill holes are in the middle of their pads. If they’re somewhere else, one of the jobs has a different origin.</li>
+<li>The corner of the sensor island is empty on both planes.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch06/ch06_gerbers-four-layer_v10.png" style="width:85.0%" /></p>
+<p>Figure 6.31: The four-layer set in the Gerber Viewer. The supply plane is on top, with the split near the left edge. The list at the right has the four copper layers, each with its name from the stackup.</p>
+<p>When you’ve finished with the two-layer board, you can remove its folder. The tag stays, so you can create the folder again whenever you need it. Copy out any output files that you want to keep, and close the project first. Then type this in your main project folder: </p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> worktree remove <span class="at">--force</span> ../datalogger-two-layer</span></code></pre></div>
+<p>Git needs <code>--force</code> here, because the folder holds files that aren’t in any commit, the jobset that you copied and the outputs. </p>
+<p>In Chapter 8, Automating KiCad: kicad-cli and Python on the Files, the section on producing outputs headless runs this same jobset from the command line, without opening KiCad.</p>
+<p>You now have a complete datalogger. You’ve laid out more than a hundred parts on two layers and then on four, and you’ve measured what the addition of the two inner copper planes changed. The chosen board is on <code>main</code>, the other is under a tag, and one file produces the fabrication outputs of both. Don’t order the board yet, though. You’ll finish Rev A in Chapter 8, and that’s the version to order. The DRC has compared it with clearances, widths and a few other general limits. It doesn’t know what this particular board is for, or what you decided about it while you worked. In Chapter 7, Rules as Code: the Design Rule Language, you’ll write those decisions down as rules, so that KiCad can check them too. </p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Texas Instruments, “High-Speed Interface Layout Guidelines”, application note SPRAAR7J, Appendix A, Table A-1, gives a differential impedance of 81 to 99 Ω, typically 90 Ω, for a USB 2.0 pair: <a href="https://www.ti.com/lit/an/spraar7j/spraar7j.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.ti.com/lit/an/spraar7j/spraar7j.pdf</a>.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Keysight, “In-Circuit Test For Manufacturing”, the FAQ on bed-of-nails and flying probe systems: <a href="https://www.keysight.com/us/en/products/in-circuit-test-systems.html" class="uri" target="_blank" rel="noopener noreferrer">https://www.keysight.com/us/en/products/in-circuit-test-systems.html</a>.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Texas Instruments, “TUSB2036 2- or 3-Port Hub for the USB With Optional Serial EEPROM Interface”, datasheet SLLS372I, section 7.6, gives a rise time of 4 to 20 ns for a Full Speed line: <a href="https://www.ti.com/lit/ds/symlink/tusb2036.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.ti.com/lit/ds/symlink/tusb2036.pdf</a>.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Texas Instruments, “High-Speed Interface Layout Guidelines”, SPRAAR7J, sections 3.2 and 3.3: <a href="https://www.ti.com/lit/an/spraar7j/spraar7j.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.ti.com/lit/an/spraar7j/spraar7j.pdf</a>.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Git documentation, “git-switch”, options <code>-c</code> and <code>&lt;start-point&gt;</code>: <a href="https://git-scm.com/docs/git-switch" class="uri" target="_blank" rel="noopener noreferrer">https://git-scm.com/docs/git-switch</a>.<a data-jump="fnref5" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Teledyne LeCroy, “Passive Probe Ground Lead Effects”, application note, 2013: <a href="https://www.teledynelecroy.com/doc/passive-probe-ground-lead-effects" class="uri" target="_blank" rel="noopener noreferrer">https://www.teledynelecroy.com/doc/passive-probe-ground-lead-effects</a>.<a data-jump="fnref6" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>Git documentation, “git-checkout”, option <code>--ours, --theirs</code>: <a href="https://git-scm.com/docs/git-checkout" class="uri" target="_blank" rel="noopener noreferrer">https://git-scm.com/docs/git-checkout</a>.<a data-jump="fnref7" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
