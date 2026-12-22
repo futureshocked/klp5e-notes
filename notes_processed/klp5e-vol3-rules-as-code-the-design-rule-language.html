@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Rules as Code: the Design Rule Language — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Rules as Code: the Design Rule Language</h1>
+<p>The MCU datalogger is this volume’s project, a four-layer board that reads temperature, humidity and pressure from two sensors and stores the readings in its own memory. In Chapter 6, you laid it out in two variants, chose the four-layer version and merged it into <code>main</code>. On the way, you made several layout decisions about where nets and copper may go, but you didn’t enter any of them as design rules. Only four nets may cross the top bridge to the sensor island, and no net may cross the right one. Copper must stay further from the island’s slot than from the board’s outer edge. There must be no copper pour on the back of the board under the coin cell’s contacts. A few of these decisions are drawn on the board as rule areas that keep the copper pours out. The rest exist only in your memory and in the text of Chapter 6. If a later edit breaks one of them, the design rules check (DRC) won’t report it. </p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c07-what-volume2-gave" role="link" tabindex="0">A review of Volume 2, and the limits of net classes</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-anatomy-of-rule" role="link" tabindex="0">The anatomy of a rule: condition, constraint, layer, severity</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-expression-language" role="link" tabindex="0">The expression language: properties, functions, wildcards and regular expressions</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-constraint-categories" role="link" tabindex="0">More constraint types: edge clearance and the USB pair</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-rules-four-layers" role="link" tabindex="0">Rules for four layers: per-layer constraints, inner planes, via types</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-scoping-hierarchy" role="link" tabindex="0">Scoping across a hierarchy: by sheet, by area, and enclosed against intersecting</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-keepouts-as-rules" role="link" tabindex="0">Keep-outs as rules: the sensor island, its bridges, and later the antenna</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-overlap-inspection" role="link" tabindex="0">When two rules overlap: proving which one wins with the Inspection tools</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-exclusions-under-git" role="link" tabindex="0">Exclusions, and keeping them honest under Git</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c07-rule-library" role="link" tabindex="0">Reusing your rules in other projects</a>
+    </li>
+  </ul>
+</details>
+
+<p>In this chapter, you’ll write those decisions down as custom design rules, in a text file that sits beside the board and that the DRC reads every time it runs. Once a decision is written as a rule, every DRC run checks it, whoever edits the board next.</p>
+<p>Start from a copy of the stage folder <code>12-four-layer-merged/</code> from the projects repository, instead of from your own board. This stage holds the board as Chapter 6, Project: MCU Datalogger, Layout Two Ways, left it in its section on choosing, merging and tagging. One of the rules in this chapter finds a real mistake in that board. The net <code>FRAM_WP</code> crosses the top bridge on <code>B.Cu</code>, so cutting the island free would split the net in two. Your own route may not contain this mistake, and if it doesn’t, then that rule won’t report any issues on your board. The chapter’s results are all measured on the published board. </p>
+<p>By the end of the chapter, the board will carry nine rules, numbered 1 to 9, some of them in parts, such as 2a, 2b and 2c. Figure 7.1 shows where each one acts. The DRC will report 2 errors, both on <code>FRAM_WP</code>, and both of them real. You’ll also review the four violations on the USB connector J1 that Chapter 6 excluded, which the DRC dialogue counts under “Exclusions”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_rules-map_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.1: The nine rules of the finished file, each tagged where it acts on the board. Rules 5a, 5b and 6 act on whole layers, not on places, so they’re listed in the box beside the board.</p>
+<p>The rule language is the first of the two tools this volume uses to make KiCad check what you’ve decided. We’ll use the second one, Python, in Chapter 8, to check the board with scripts. Let’s begin with the rules you already know from Volume 2.</p>
+<h2 id="sec:c07-what-volume2-gave">A review of Volume 2, and the limits of net classes</h2>
+<p>In Volume 2 you wrote your first custom rules. This chapter builds on them without teaching them again. You built the Power class’s minimum-width rule in the graphical rule editor, from “DRC Rule Editor” in the “Tools” menu. On the motor driver, a breakout rule relaxed width and clearance inside U1’s courtyard with <code>intersectsCourtyard</code>, and later inside a rule area with <code>intersectsArea</code>. A third rule excused the connector’s silkscreen at the board edge with <code>(severity ignore)</code>. On the four-motor board, you gave two rule areas one name so that one condition covered both, and you met <code>hasComponentClass</code>, to aim a rule at a component class. You checked what a condition selects with “Show Matches”. You also learned that when two rules match the same object, the one lower in the file wins. </p>
+<p>If you need to look any of these up, they’re in three chapters of Volume 2:</p>
+<ol type="1">
+<li><strong>The graphical editor and the first rules.</strong> Chapter 3, Board Setup, in its section on custom rules.</li>
+<li><strong>The breakout rule.</strong> Chapter 8, Project (Capstone): DRV8833 Dual H-Bridge Motor Driver, in its sections on Board Setup for a power board and on routing the power and signal nets.</li>
+<li><strong>Shared area names and component classes.</strong> Chapter 9, Project (Extension): Four-Motor Driver with Two DRV8833s, in its section on laying out two thermal fields.</li>
+</ol>
+<p>The datalogger has three net classes, which you set up in Chapter 6. Table 7.1 lists them, with the patterns that assign nets to each one.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Net class</th>
+<th>Patterns</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default</td>
+<td>every net that no pattern matches</td>
+<td>0.15 mm track, 0.15 mm clearance</td>
+</tr>
+<tr>
+<td>Power</td>
+<td><code>GND</code>, <code>+3V3</code>, <code>+5V</code>, <code>*VBUS</code>, <code>*GNDREF</code></td>
+<td>0.25 mm track, 0.15 mm clearance</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>*USB_D_*</code></td>
+<td>0.2 mm track; differential pair 0.2 mm wide, with a 0.2 mm gap</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.1: The datalogger’s net classes.</p>
+
+<p>A net class sets one group of values for every net in it, wherever the net runs. That leaves four kinds of decisions that a net class can’t express:</p>
+<ol type="1">
+<li><strong>Where.</strong> A limit that applies in one place only, such as on the island or over a bridge.</li>
+<li><strong>Which layer.</strong> A limit for one copper layer and not the others.</li>
+<li><strong>Between which two things.</strong> A gap between two particular kinds of object, such as a pour and a track.</li>
+<li><strong>What isn’t allowed at all.</strong> A track of the wrong net over the top bridge, or a pour under the coin cell’s contacts.</li>
+</ol>
+<p>Each of the datalogger’s remaining decisions is one of these four kinds, and each one needs a custom rule. Figure 7.2 shows the three places where a limit can live, from the board-wide constraints up to the custom rules.</p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_where-limits-live_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.2: Three places a limit can live. The “Constraints” page of Board Setup sets one number for each check, for the whole board. Net classes set values by net. Custom rules can aim a limit at anything a condition can name: a place, a layer, a footprint, a sheet, a pair, or two kinds of object.</p>
+<p>In this chapter, you’ll type every rule as text, on the “Custom Rules” page of Board Setup, and not in the graphical editor. The graphical editor rewrites the rules file when it saves, and it can lose information on the way. On an earlier version of this chapter’s file, saving from it deleted every comment and changed one of the rules (Figure 7.3 shows that file in the editor). The “Custom Rules” page saves the text exactly as you typed it, so it’s the reliable way to make sure that the DRC checks the rules you wrote. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_rule-editor-split_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.3: An earlier version of this chapter’s rules file in the “Design Rule Editor”. The editor lists each rule under its constraint type, so “7 Fine-pitch fanout”, which carries two constraints, appears twice.</p>
+<p>If you built rules in the graphical editor in Volume 2, keep using it for those boards. However, once a file has rules that you wrote by hand, with comments that explain them, edit it as text only. The “Custom Rules” page keeps your text as you typed it, comments included. </p>
+<h2 id="sec:c07-anatomy-of-rule">The anatomy of a rule: condition, constraint, layer, severity</h2>
+<p>Custom rules live in a file beside the board, with the board’s name and the extension <code>.kicad_dru</code>, so this board’s rules go in <code>datalogger.kicad_dru</code>. You edit the file in Board Setup. Open “Board Setup…” from the “File” menu, and click “Custom Rules” under “Design Rules”. The page is headed “DRC Rules”, with a “Syntax help” link at its top right. When you click “OK”, KiCad writes the text to the file as you typed it, comments included. </p>
+<p>A rules file starts with the line <code>(version 1)</code>, once, at the top. Each rule that follows is a list in parentheses that starts with the word <code>rule</code> and the rule’s name in double quotes. The DRC quotes that name in every violation the rule reports, so make it say what the rule is for. Inside the rule are four kinds of clause (Figure 7.4):</p>
+<ul>
+<li><code>(constraint ...)</code> says what is checked, and the limit.</li>
+<li><code>(condition "...")</code> says which objects the rule applies to. In the condition, <code>A</code> is the object being checked. When the constraint compares two objects, such as the clearance between them, <code>B</code> is the other one. A rule without a condition applies to every object.</li>
+<li><code>(layer ...)</code> is optional. It limits the rule to one layer, or to the outer or the inner layers.</li>
+<li><code>(severity ...)</code> is optional too. It sets how a violation is reported: <code>error</code>, <code>warning</code>, <code>ignore</code> or <code>exclusion</code>.</li>
+</ul>
+
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_rule-anatomy_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.4: Rule 9 taken apart, with the optional severity clause shown where it would go.</p>
+<p>Let’s write the first rule. Rule 9 keeps copper pours off the back of the board under the coin cell’s two contacts. I’ve chosen it first because its two rule areas, <code>BAT_KEEPOUT</code> and <code>BAT_KEEPOUT_1</code>, both on <code>B.Cu</code>, are already on the board you copied. This way, you can type a complete rule and run it before you change anything else. Type this on the “Custom Rules” page:</p>
+<pre><code>(version 1)
+
+# 9. No copper on B.Cu under the coin cell&#39;s contacts.
+(rule &quot;9 Battery contacts&quot;
+  (layer B.Cu)
+  (constraint disallow zone)
+  (condition
+    &quot;A.intersectsArea(&#39;BAT_KEEPOUT&#39;) || A.intersectsArea(&#39;BAT_KEEPOUT_1&#39;)&quot;))</code></pre>
+
+<p><code>(layer B.Cu)</code> limits the rule to the back copper, and <code>(constraint disallow zone)</code> forbids any zone there. A <code>disallow</code> constraint takes no number, because it forbids the object itself. The condition joins the two areas with <code>||</code> (“or”), so the rule applies to a zone that reaches into either area. A line that begins with <code>#</code> is a comment. The finished file has one above each numbered rule, to say why the rule is there. The condition starts on a line of its own so that it fits on the page, and KiCad accepts that. As you add rules in this chapter, keep them in number order, because when two rules match the same object, the later one wins. </p>
+<p>Before you click “OK”, check the syntax. Click the check icon to the left of the message area, under the text. A file that KiCad can read gives “No errors found.” (Figure 7.5). If you leave out a closing parenthesis, the check reports “ERROR: Unrecognized item ‘rule’. Expected constraint, condition, or disallow.” once for every rule that follows the mistake. KiCad is still inside the unfinished rule when it reaches the next <code>(rule</code>, so the error is about the next rule, and not about the place where the parenthesis is missing (Figure 7.6). </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_custom-rules-page_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.5: The “Custom Rules” page with the finished file, scrolled to rule 9, and “No errors found.” after a click on the check icon.</p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_syntax-error_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.6: The finished file with the last parenthesis of rule 2a deleted. The check reports one error for each rule after the mistake.</p>
+<p>Be careful with “OK” after an error. Board Setup accepts a broken file and writes it. The PCB Editor then shows an information bar that reads “Could not compile custom design rules.”, with an “Edit design rules” link, and the DRC stops with “DRC incomplete: could not compile custom design rules.” If you see that bar, fix the file before you do anything else. </p>
+<p>The command line is less helpful. If you run the check with <code>kicad-cli pcb drc</code>, as you’ll do in Chapter 8, a file that doesn’t compile gives no message at all. <code>kicad-cli</code> ignores the whole rules file and runs the DRC with only the constraints and net classes from Board Setup. None of your custom rules is checked, not even the ones without a mistake, and the command exits with its usual code. In my tests, each of these mistakes made <code>kicad-cli</code> ignore the whole file:</p>
+<ol type="1">
+<li>A missing parenthesis.</li>
+<li>A constraint name that doesn’t exist.</li>
+<li>An item after <code>disallow</code> that doesn’t exist, such as <code>vias</code> instead of <code>via</code>.</li>
+<li>A number without its units.</li>
+<li>The operator <code>=~</code>.</li>
+<li>A single <code>=</code> instead of <code>==</code>.</li>
+<li>Double quotes inside a condition, which is itself in double quotes.</li>
+<li>No <code>(version 1)</code> line.</li>
+</ol>
+
+<p>A run without your rules looks like a clean run, so after every edit, check that a violation you expect is still reported.</p>
+<p>A rule that compiles may still match nothing on the board. In that case, the DRC reports no errors, exactly as it would if the rule matched objects that all pass. Before you trust a new rule, make it fire once. Give it something to report on a copy that you’ll throw away, and check that the DRC reports it. For rule 9:</p>
+<ol type="1">
+<li>Copy your working folder to a scratch folder, and open the project in the copy.</li>
+<li>Select the outline of <code>BAT_KEEPOUT</code> and press “E”. In “Rule Area Properties”, untick “Keep out zone fills” and click “OK”.</li>
+<li>Press “B” to refill the zones.</li>
+<li>Choose Inspect &gt; “Design Rules Checker” and click “Run DRC”.</li>
+</ol>
+
+<p>The DRC reports one error, “Items not allowed (rule ‘9 Battery contacts’)”, on the GND zone, because the pour now fills under the contact. Close the copy and delete it. On your working board, the rule area stops the pour, and the rule reports a pour that gets there anyway. The section on keep-outs as rules explains why the board needs both. </p>
+<p>When two rules set the same constraint for the same object, KiCad uses the last matching rule in the file. It checks the rules from the bottom of the file up and stops at the first match (Figure 7.7). A rule can also set a value below the “Constraints” page of Board Setup. On this board, that page sets a minimum track width of 0.15 mm, and rule 7, which you’ll write in the next section, allows 0.127 mm inside the courtyards of two parts. Copies of Volume 2 up to “Revision 2026-12-07” on the title page, and copies with no revision line, describe the “Constraints” page as a floor that no rule can go below. On KiCad 10.0.9 that isn’t true, so treat the page as the board’s default, and each rule as a written exception. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_which-rule-wins_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.7: Which rule wins, for two tracks on the finished board. Inside U1’s courtyard, rule 7 is the last match and sets 0.127 mm, below Board Setup’s 0.15 mm. Outside the courtyards, rule 7 doesn’t match, so rule 5a’s 0.15 mm stands.</p>
+<p>A condition that tests <code>B</code> is false when there is no <code>B</code>. A track width, for example, belongs to the track alone, so the DRC has no second object to call <code>B</code>, and a width rule whose condition mentions <code>B</code> never applies (Figure 7.8). Write a <code>B</code> test only into rules whose constraint compares two objects, such as a clearance. Later in this chapter, this is the reason one of the rules has to be split in two. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_a-and-b_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.8: A and B. A clearance concerns a pair, so its condition can test both objects. The guard in the third panel leaves zones out of a clearance rule, and under a width rule the same guard would switch the rule off.</p>
+<h2 id="sec:c07-expression-language">The expression language: properties, functions, wildcards and regular expressions</h2>
+<p>The text inside a rule’s condition is a ‘design rule expression’. The DRC works it out for each object it checks, <code>A</code>, and for each pair, <code>A</code> and <code>B</code>, and the answer is true or false. An expression is built from three kinds of parts:</p>
+<ol type="1">
+<li><strong>Properties</strong> of an object, written after a dot, such as <code>A.NetName</code>, <code>A.Type</code> and <code>B.Layer</code>.</li>
+<li><strong>Functions</strong>, also written after a dot, such as <code>A.intersectsArea('ISLAND')</code>. A function takes a name in single quotes and answers true or false.</li>
+<li><strong>Operators</strong> that compare or combine: <code>==</code> (equals), <code>!=</code> (doesn’t equal), <code>&amp;&amp;</code> (and) and <code>||</code> (or).</li>
+</ol>
+
+<blockquote>
+<p><strong>How stable the rule language is.</strong> The rule language arrived with KiCad 6.0, and every version since then, up to KiCad 10, has kept its first version number, so a rules file still starts with <code>(version 1)</code>. New versions have added functions and renamed a few. KiCad 7.0, for example, renamed <code>insideArea</code> to <code>intersectsArea</code>, and KiCad 8.0 added <code>memberOfSheet</code>. The old names are still in the manual, marked “Deprecated”, and they still work. With <code>insideArea</code> and <code>insideCourtyard</code> in place of the new names, this chapter’s finished rules file gives the same 2 errors on KiCad 10.0.9. So far, then, a rules file written for an older version of KiCad has kept working in the newer ones. KiCad 11 hadn’t been released when this book was written.<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> </p>
+</blockquote>
+<p>Table 7.2 lists the properties and functions that this board’s rules use, and the rules that use them.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>In a condition</th>
+<th>True when</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A.NetName == '...'</code></td>
+<td>the object’s net has this name</td>
+<td>2a</td>
+</tr>
+<tr>
+<td><code>A.Type == '...'</code></td>
+<td>the object is of this kind, such as <code>'Zone'</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>B.Layer == '...'</code></td>
+<td>the other object is on this layer</td>
+<td>4a</td>
+</tr>
+<tr>
+<td><code>A.intersectsArea('...')</code></td>
+<td>any part of the object is inside this rule area</td>
+<td>1, 2a to 2c, 3, 9</td>
+</tr>
+<tr>
+<td><code>A.intersectsCourtyard('...')</code></td>
+<td>the object touches the courtyard of this footprint</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>A.memberOfSheet('...')</code></td>
+<td>the object belongs to a footprint on this schematic sheet</td>
+<td>4a, 4b</td>
+</tr>
+<tr>
+<td><code>A.hasNetclass('...')</code></td>
+<td>the object’s net is in this net class</td>
+<td>5b</td>
+</tr>
+<tr>
+<td><code>A.inDiffPair('...')</code></td>
+<td>the object is part of this differential pair</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.2: The properties and functions in this board’s rules.</p>
+
+<p>Text comparisons take two wildcards, the same two that Volume 2 used in net-class patterns. A <code>*</code> represents any run of characters, and a <code>?</code> exactly one character. Rule 2a, which you’ll write in the section on keep-outs as rules, allows the two I2C nets over the top bridge with two comparisons, one for SDA and one for SCL. A wildcard does the same in one:</p>
+<pre><code>A.NetName != &#39;/i2c_expansion/I2C_1_S*&#39;</code></pre>
+
+<p>With this comparison in place of the two, rule 2a reports the same two errors. </p>
+<p>Let’s write rule 7. Two parts on this board have fine-pitch pads. U1 is the USB-to-serial chip, in a QFN-32 package, and U3 is the STM32G474 microcontroller, in an LQFP-48. Their ‘fanout’<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> may need narrower tracks and smaller gaps than the rest of the board allows. Rule 7 sets 0.127 mm for both width and clearance inside the courtyards of the two parts. It names them by their footprint libraries, not by their references. A reference can change when you re-annotate the schematic, but a library name stays with the footprint, and <code>Package_DFN_QFN:*</code> also covers any QFN or DFN part you add later. Type rule 7 above rule 9: </p>
+<pre><code># 7. Fine-pitch fanout: 0.127 mm width and clearance inside the courtyards
+#    of the QFN-32 (U1) and the LQFP-48 (U3). Later rules win, so this one
+#    comes after rule 5.
+(rule &quot;7 Fine-pitch fanout&quot;
+  (constraint track_width (min 0.127mm))
+  (constraint clearance (min 0.127mm))
+  (condition
+    &quot;A.intersectsCourtyard(&#39;Package_DFN_QFN:*&#39;) ||
+     A.intersectsCourtyard(&#39;Package_QFP:LQFP-48*&#39;)&quot;))</code></pre>
+<p>In the file, the condition’s text is one line. It’s folded at <code>||</code> here so that it fits on the page, and you must type it as one line. A line break between <code>(condition</code> and the opening quote is allowed, but a line break inside the quotes isn’t. If you add one there, <code>kicad-cli</code> drops the whole file without a message. Rule 5 doesn’t exist yet. You’ll add it in the section on rules for four layers, above rule 7, as the comment says. </p>
+<p>Rule 7’s width permission is room for later. Every track on this board is 0.15 mm wide or wider, so no track needs 0.127 mm today. However, the rule’s place in the file still matters. Rule 7 must come after any rule that sets a wider minimum for the same tracks, or that rule wins. </p>
+<p>Remember that KiCad compares a net by its full name. A net named by a label on a hierarchical sheet carries the sheet’s path. The SDA net on the I2C expansion sheet is <code>'/i2c_expansion/I2C_1_SDA'</code>, and a condition that names it <code>'I2C_1_SDA'</code> doesn’t match it. The power nets get their names from power symbols, so their names have no path, as in <code>'GND'</code> and <code>'+3V3'</code>. </p>
+<p>Some mistakes in an expression stop the file from loading, as you saw in the previous section. Others load without complaint and change what the rule does. These three load without a warning:</p>
+<ol type="1">
+<li><strong>A misspelt area name.</strong> <code>A.intersectsArea('BRIDGE_T0P')</code>, with a zero in place of the letter O, matches no area. Rule 2a then reports nothing, and KiCad doesn’t warn you.</li>
+<li><strong>A misspelt property.</strong> <code>A.Netname</code>, with a lowercase n, loads without complaint, although no property has that name.</li>
+<li><strong>A net class name in the wrong case.</strong> Names are case-sensitive, so <code>A.hasNetclass('power')</code> doesn’t match the Power class, and rule 5b stays silent on a track that <code>A.hasNetclass('Power')</code> reports.</li>
+</ol>
+
+<p>A misspelt net name in rule 2a has the opposite effect. Rule 2a’s <code>!=</code> comparisons list the nets that are allowed over the top bridge. If you misspell one of them, for example as <code>'/i2c_expansion/I2C1_SDA'</code>, then the comparison is true for the real SDA net, and the rule reports SDA as well. The DRC shows a third error, on the SDA track that crosses the bridge. The short name <code>'I2C_1_SDA'</code> gives the same result. A rule that’s silent because of a typo looks the same as a rule that has nothing to find. That’s why each new rule should fire once on a copy, as rule 9 did in the previous section. </p>
+<p>Here I want to clarify something about regular expressions. Rule conditions don’t support them. The only pattern matching in a condition is the two wildcards, and the operator <code>=~</code>, which some languages use for regular expressions, is a syntax error that drops the whole file. The net-class pattern field does accept regular expressions, as Volume 2, Chapter 3, Board Setup, shows in Table 3.1 of its section on net classes. If you need a regular expression, put it in a net class’s pattern, and reach that class from a rule with <code>A.hasNetclass('...')</code>. The regular expression then chooses the nets, and the rule sets their limits. </p>
+<p>As written, rule 7’s clearance applies to more objects than the fanout tracks of U1 and U3. You’ll find out which objects, and split the rule in two, in the section on proving which rule wins with the Inspection tools. </p>
+<h2 id="sec:c07-constraint-categories">More constraint types: edge clearance and the USB pair</h2>
+<p>The rules in Volume 2 used five constraint types: <code>track_width</code>, <code>clearance</code>, <code>hole_size</code>, <code>silk_clearance</code> and <code>min_resolved_spokes</code>. KiCad has many more. Figure 7.9 sorts all of them into groups by what they measure. The datalogger’s rules use five types that Volume 2 didn’t use, and Table 7.3 lists them. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Constraint</th>
+<th>What it checks</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>edge_clearance</code></td>
+<td>the gap between copper and the board edge</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>courtyard_clearance</code></td>
+<td>the gap between the courtyards of two footprints</td>
+<td>4b</td>
+</tr>
+<tr>
+<td><code>diff_pair_gap</code></td>
+<td>the gap between the two tracks of a differential pair</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>diff_pair_uncoupled</code></td>
+<td>the length over which the two tracks of a pair run apart</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>disallow</code></td>
+<td>whether an item of a given kind may be there at all</td>
+<td>1, 2a to 2c, 9</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.3: The constraint types that this board’s rules add to Volume 2’s.</p>
+
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_constraint-map_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.9: The constraint types of KiCad’s rule language, in six groups by what they measure. I have grouped them in this way for convenience. The “Design Rule Editor” sorts the same types differently. A solid mark shows a type this chapter’s rules use, and an outlined mark one that Volume 2’s rules used.</p>
+<p>Let’s write rule 3. You free the island by cutting its two bridges, and the slot edges next to each bridge take the stress of the cut. For this reason, I keep copper further from the slot and the bridges than the 0.3 mm that the “Constraints” page of Board Setup sets for every edge of the board. NextPCB doesn’t require the extra margin. It’s my own choice. Rule 3 asks for 0.35 mm, and it goes above rule 7: </p>
+<pre><code># 3. Copper to edge: 0.3 mm board-wide is the Constraints default.
+#    More at the island&#39;s slot and bridges, which are routed and snapped.
+(rule &quot;3 Edge: island slot and bridges&quot;
+  (constraint edge_clearance (min 0.35mm))
+  (condition
+    &quot;A.intersectsArea(&#39;ISLAND&#39;) ||
+     A.intersectsArea(&#39;BRIDGE_TOP&#39;) ||
+     A.intersectsArea(&#39;BRIDGE_RIGHT&#39;)&quot;))</code></pre>
+<p>As with rule 7, the condition is folded here to fit the page, and you must type it as one line. Two of the three area names don’t exist on your board yet. The top bridge has no rule area, and the right bridge’s area is called <code>RIGHT_BRIDGE</code>. You’ll draw <code>BRIDGE_TOP</code> and rename the other area in the section on keep-outs as rules. Until then, those two parts of the condition don’t match anything, and KiCad doesn’t warn you. Rule 3 works anyway, because the <code>ISLAND</code> area contains both bridges. I kept the bridge names in the rule because its name says “slot and bridges”. If <code>ISLAND</code> ever changes shape, the rule will still cover the bridges. </p>
+<p>Run the DRC. Rule 3 finds two vias, one on <code>GND</code> and one on U6’s <code>SDO</code> net, and reports each as “Board edge clearance violation (rule ‘3 Edge: island slot and bridges’ clearance 0.3500 mm; actual 0.3000 mm)” (Figure 7.10). You placed both vias in Chapter 6, Project: MCU Datalogger, Layout Two Ways, in its section on the four-layer layout. At 0.30 mm from the slot, they met the board-wide 0.3 mm with nothing to spare. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_edge-vias_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.10: Rule 3’s two errors on the island’s left side. The GND via at the top and U6’s SDO via lower down each sit 0.30 mm from the slot’s edge, where the rule asks for 0.35 mm.</p>
+<p>Table 7.4 gives the two vias as I changed them for stage 13. The GND via moved away from the slot. The SDO via couldn’t move far enough at its old size. If you move it up by 0.1 mm at 0.6 mm, then it comes within 0.075 mm of a GND track, half of the 0.15 mm clearance. So I made it 0.5 mm, the smallest via that the “Constraints” page allows. To make the same change, move each via and redraw its short tracks. Then select the SDO via, press “E”, and set “Diameter:” to 0.5 mm in “Track &amp; Via Properties”. The stage folder <code>13-rules-as-code/</code> has both vias as they are in the table, if you want to compare. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Via</th>
+<th>Before: position, diameter</th>
+<th>After: position, diameter</th>
+<th>After: distance to the edge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GND</code></td>
+<td>(40.587, 1.205), 0.6 mm</td>
+<td>(41.45, 1.10), 0.6 mm</td>
+<td>0.80 mm</td>
+</tr>
+<tr>
+<td><code>Net-(U6-SDO)</code></td>
+<td>(41.35, 7.40), 0.6 mm</td>
+<td>(41.448, 6.991), 0.5 mm</td>
+<td>1.20 mm</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.4: The two vias that rule 3 found, before and after the change. Positions are in millimetres from the drill and place origin, and both vias have a 0.3 mm drill.</p>
+
+<p>Press “B” to refill the zones and run the DRC again. Rule 3 has nothing more to report. </p>
+<p>Rule 8 is for the USB pair. In Chapter 6, the router took the pair’s width and gap from the USB class, 0.2 mm each. Rule 8 checks the same values, and it adds a limit on the length over which the two lines run apart. Type it between rules 7 and 9: </p>
+<pre><code># 8. The USB pair: the USB class&#39;s 0.2 mm width and gap, and a limit on
+#    the length the two lines run apart.
+(rule &quot;8 USB pair&quot;
+  (condition &quot;A.inDiffPair(&#39;/usb_power/USB_D&#39;)&quot;)
+  (constraint track_width (min 0.2mm) (opt 0.2mm))
+  (constraint diff_pair_gap (min 0.15mm) (opt 0.2mm))
+  (constraint diff_pair_uncoupled (max 5mm)))</code></pre>
+
+<p>One rule can carry several constraints. Each constraint can take a <code>min</code>, an <code>opt</code> (the preferred value) and a <code>max</code>. The pair’s two nets are <code>/usb_power/USB_D_P</code> and <code>/usb_power/USB_D_N</code>. <code>inDiffPair</code> takes their common name, without the <code>_P</code> and <code>_N</code>. </p>
+<p>The two lines can’t run together all the way. They part to pass D5’s ground pad, and again at J1, where one link passes under the other. KiCad measures 4.28 mm of uncoupled length on this route, so I set the limit at 5 mm. A later edit that parts the pair for longer is then reported. The gap constraint has no maximum, on purpose. With a maximum of 0.25 mm, the DRC reports a gap error at each place where the lines part, and it reports the uncoupled length as 9.96 mm instead of 4.28 mm. </p>
+<p>Make rule 8 fire on a copy. Change <code>(max 5mm)</code> to <code>(max 4mm)</code>, and the DRC reports “Differential uncoupled length too long (8 USB pair maximum uncoupled length 4.0000 mm; actual 4.2767 mm)”. Then delete the copy. </p>
+<p>Volume 2’s Chapter 8, Project (Capstone): DRV8833 Dual H-Bridge Motor Driver, warns in its section on DRC and cleanup that a <code>min_resolved_spokes</code> rule switches off every custom <code>clearance</code> rule in the file. That was a bug in KiCad 10.0.5 and 10.0.6, and it doesn’t happen on KiCad 10.0.9. Later copies of Volume 2 say so, but the warning is still in copies whose title page shows “Revision 2026-12-07” or earlier, and in copies with no revision line. </p>
+<h2 id="sec:c07-rules-four-layers">Rules for four layers: per-layer constraints, inner planes, via types</h2>
+<p>A rule without a <code>layer</code> clause applies on every layer. Rules 5a, 5b and 6 each take one, in one of three forms. <code>(layer outer)</code> means <code>F.Cu</code> and <code>B.Cu</code>, <code>(layer inner)</code> means every inner copper layer, and a layer name such as <code>(layer In2.Cu)</code> means that layer alone. Figure 7.11 shows which layers each rule reaches. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_layers-and-rules_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.11: The datalogger’s four copper layers, not to scale, with the layers that each rule reaches. Every via on this board is a through via. The blind, buried and micro vias in dashed outline are for Volume 4.</p>
+<p>Rule 5 sets minimum track widths by layer. Type its two parts above rule 7: </p>
+<pre><code># 5. Track widths by layer.
+(rule &quot;5a Outer layers: 0.15 mm minimum&quot;
+  (layer outer)
+  (constraint track_width (min 0.15mm)))
+
+(rule &quot;5b Inner layers: power tracks 0.4 mm&quot;
+  (layer inner)
+  (condition &quot;A.hasNetclass(&#39;Power&#39;)&quot;)
+  (constraint track_width (min 0.4mm)))</code></pre>
+<p>Rule 5a writes the board’s 0.15 mm minimum into the file, for the outer layers. It doesn’t change any result on this board, because the “Constraints” page sets the same value. However, the rules file now states the minimum, and the file goes with you to the next board. Rule 5a is also the rule that rule 7 must come after. If you move rule 5a below rule 7, then its 0.15 mm wins inside U1’s courtyard as well, and rule 7 loses its width permission (Figure 7.7). </p>
+<p>Rule 5b asks for 0.4 mm on any Power-class track on an inner layer. A track inside the board can’t lose heat to the air, so it needs to be wider than a track on an outer layer to carry the same current. On this board, rule 5b has nothing to check. No track runs on <code>In1.Cu</code> or <code>In2.Cu</code>, and Chapter 6 advised against routing there. Rule 5b is a guard against a later edit that routes a power track there. </p>
+<p>Make rule 5b fire on a copy. Click “In1.Cu - GND” in the “Layers” tab of the Appearance panel to make it the active layer. Press “X”, start on any <code>GND</code> via, draw a short track at 0.25 mm, and run the DRC. Among the results is “Track width (rule ‘5b Inner layers: power tracks 0.4 mm’ min width 0.4000 mm; actual 0.2500 mm)”. Then delete the copy. </p>
+<p>Rule 6 is about the supply plane. <code>+3V3</code> and <code>VBUS</code> share <code>In2.Cu</code>, and the gap between their two zones is 0.5 mm (Figure 7.12). The zone outlines set that gap, and you drew them in Chapter 6. Rule 6 asks for at least 0.3 mm between any two zones on <code>In2.Cu</code>. Type it after rule 5b: </p>
+<pre><code># 6. The In2 split: +3V3 and VBUS pours kept 0.3 mm apart.
+#    The zone filler applies this; DRC does not report zone-to-zone gaps.
+(rule &quot;6 In2 split&quot;
+  (layer In2.Cu)
+  (constraint clearance (min 0.3mm))
+  (condition &quot;A.Type == &#39;Zone&#39; &amp;&amp; B.Type == &#39;Zone&#39;&quot;))</code></pre>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_in2-split_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.12: The supply plane on <code>In2.Cu</code>, with <code>VBUS</code> on the left and <code>+3V3</code> on the right. The 0.5 mm gap between them is set by the two zone outlines.</p>
+<p>As the rule’s comment says, the DRC never reports a gap between two zones that’s too small. The zone filler applies rule 6 when it fills the zones, so that the two fills keep at least 0.3 mm apart. Rule 6 is therefore checked by a refill. The DRC dialogue has a “Refill all zones before performing DRC” box. If it’s ticked, then every DRC run refills the zones, and applies rule 6, before it checks the board. Rule 6 sets a floor below the 0.5 mm of the outlines. It acts only if someone redraws an outline closer to the other zone. </p>
+<p>To see rule 6 at work, raise it to 0.6 mm on a copy, and refill. If you try this now, the gap stays at 0.5 mm, because rule 7 matches the <code>In2.Cu</code> zones as well and overrides rule 6. In the section on proving which rule wins, you’ll find out why and split rule 7 in two. After that, rule 6 at 0.6 mm and a refill give a gap of 0.601 mm. </p>
+<p>Every via on this board is a through via, which joins <code>F.Cu</code> to <code>B.Cu</code>. The rule language also knows blind, buried and micro vias. Each via has a <code>Via_Type</code> property, with the value <code>'Through'</code>, <code>'Blind'</code>, <code>'Buried'</code> or <code>'Micro'</code>. Functions such as <code>A.isBlindVia()</code> answer the same question with true or false, and <code>disallow</code> takes <code>blind_via</code>, <code>buried_via</code> and <code>micro_via</code>. Here is an example. Don’t add it to this board: </p>
+<pre><code># Example only, not for this board: no blind vias on the island.
+(rule &quot;Island: no blind vias&quot;
+  (constraint disallow blind_via)
+  (condition &quot;A.intersectsArea(&#39;ISLAND&#39;)&quot;))</code></pre>
+
+<p>We’ll design with blind and buried vias in Volume 4.</p>
+<h2 id="sec:c07-scoping-hierarchy">Scoping across a hierarchy: by sheet, by area, and enclosed against intersecting</h2>
+<p>Rules 4a and 4b are for the island’s footprints. You could draw a rule area around them, but there’s no need. The island’s parts are all on one schematic sheet, <code>/sensor_island/</code>, and a condition can select footprints by their sheet. Type rule 4 between rules 3 and 5a: </p>
+<pre><code># 4. Island footprints, scoped by sheet: silkscreen away from the cut
+#    lines, and a courtyard gap for rework.
+(rule &quot;4a Island: silkscreen to edge&quot;
+  (constraint silk_clearance (min 0.3mm))
+  (condition &quot;A.memberOfSheet(&#39;/sensor_island/&#39;) &amp;&amp; B.Layer == &#39;Edge.Cuts&#39;&quot;))
+
+(rule &quot;4b Island: courtyard gap&quot;
+  (constraint courtyard_clearance (min 0.1mm))
+  (condition &quot;A.memberOfSheet(&#39;/sensor_island/&#39;)&quot;))</code></pre>
+
+<p>Rule 4a keeps the silkscreen of the island’s parts 0.3 mm from the cut lines. It uses <code>silk_clearance</code>, because <code>edge_clearance</code> doesn’t check silkscreen. A <code>silk_clearance</code> constraint measures the silkscreen against every other object, so the term <code>B.Layer == 'Edge.Cuts'</code> limits it to the board edge. Without that term, rule 4a would also check the silkscreen against other silkscreen and against copper. When I tested both versions with the limit raised to 1 mm, the rule as written reported 14 problems, and the rule without the term reported 306. </p>
+<p>Rule 4b keeps 0.1 mm between the courtyards of the island’s parts, so that you can rework one part without disturbing its neighbour. The closest pair on the board today is R35 and R36, at 0.15 mm, so rule 4b has nothing to report yet. </p>
+<p><code>memberOfSheet</code> compares the sheet path, and the path takes the two wildcards. Table 7.5 shows which forms of the path select the island’s footprints. </p>
+<table>
+<thead>
+<tr>
+<th>Path in the condition</th>
+<th>Selects the island’s footprints?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>'/sensor_island/'</code> or <code>'/sensor_island'</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>'/sensor*'</code> or <code>'*island*'</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>'sensor_island'</code> (no leading slash)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>'/sensor_island/*'</code></td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.5: Sheet paths in <code>memberOfSheet</code>, tested on the datalogger.</p>
+
+<p>The last form looks reasonable, but KiCad compares the path without its final slash, so a <code>*</code> after the slash needs at least one more character to match. If the island ever has sheets of its own, <code>memberOfSheetOrChildren('/sensor_island/')</code> selects the parts on those sheets as well. </p>
+<p>A component class can select the same footprints. Chapter 1, Hierarchical and Multi-Sheet Schematics, shows the option “Assign component class per sheet” in its section on hierarchy and component classes. It gives every sheet a class of its own, named after the sheet’s full path. With the option ticked, <code>A.hasComponentClass('/sensor_island/')</code> selects the island’s parts. A class name has no wildcards, and it must be complete, so <code>'/sensor_island'</code>, without the final slash, doesn’t match. This board doesn’t use component classes, so its rules use <code>memberOfSheet</code>. Figure 7.13 shows the three ways to aim a rule at the island’s parts. A sheet or a class follows the schematic, wherever you place the parts. An area follows a place on the board, whatever sheet the parts are on. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_three-scopes_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.13: Three ways to aim a rule at the island’s parts: by sheet, by component class, and by area. The datalogger doesn’t use component classes, so its rules use the sheet.</p>
+<p>An area can select objects in two ways. <code>A.intersectsArea('...')</code> is true if any part of the object is inside the area. <code>A.enclosedByArea('...')</code> is true only if all of it is inside. A track that crosses the area’s edge is therefore inside for <code>intersectsArea</code> and outside for <code>enclosedByArea</code> (Figure 7.14). </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_enclosed-vs-intersects_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.14: The same track tested by two functions. It crosses the area’s edge, so <code>intersectsArea</code> is true and <code>enclosedByArea</code> is false. A via wholly inside the area makes both true.</p>
+<p>When <code>intersectsArea</code> is true, the rule applies to the whole object, not only to the part inside the area. Rule 3 is an example. Each track over the top bridge crosses it in one straight segment, from the main board to the island, so rule 3 asks for 0.35 mm along the whole segment, including the part outside the island. On this board those parts are at least 0.65 mm from the slot’s edge, so rule 3 has nothing to report there. However, a rule that’s aimed at an area can report copper outside that area. </p>
+<p>Rule 9 names its two areas, <code>BAT_KEEPOUT</code> and <code>BAT_KEEPOUT_1</code>, one after the other. You can write it in two other ways, and the DRC gives the same result. A wildcard, <code>A.intersectsArea('BAT_KEEPOUT*')</code>, matches both areas, and any copy of them that you add later. Alternatively, you can give both areas the same name, but not in the “Rule Area Properties” dialogue. If you rename <code>BAT_KEEPOUT_1</code> to <code>BAT_KEEPOUT</code> there and click “OK”, KiCad stores the name as <code>BAT_KEEPOUT_2</code>. To give two areas one name, close KiCad and edit the name in the board file with a text editor. The wildcard is simpler. </p>
+<p>Your rules file now has every rule except 1 and 2. With the two vias moved, the DRC reports no errors, and J1’s four exclusions are still under “Exclusions”. Let’s draw the bridges and write the rules that the island’s keep-outs need. </p>
+<h2 id="sec:c07-keepouts-as-rules">Keep-outs as rules: the sensor island, its bridges, and later the antenna</h2>
+<p>So far, the island’s keep-outs are boxes ticked in rule areas. You drew the areas in Chapter 6, Project: MCU Datalogger, Layout Two Ways, in its section on ground pours and the +3V3 tree. <code>ISLAND</code> has “Keep out zone fills” ticked, so that no pour reaches the sensors. <code>RIGHT_BRIDGE</code> has “Keep out tracks”, “Keep out vias” and “Keep out zone fills” ticked, so that nothing crosses the right bridge. A box can stop copper, but it can’t say which nets may cross. The top bridge needs exactly that, because four nets cross it and no other net may. In this section, the two bridges become rule areas with no box ticked, and rules check them instead. </p>
+<p>Draw the top bridge’s area first, in the same way as the areas in Chapter 6. Choose Place &gt; “Draw Rule Areas”, draw a rough rectangle over the top bridge, and type its corners from Table 7.6 with “Edit Corners…”. In “Rule Area Properties”, type the name in “Area name:” and tick all four copper layers. On the “Keepouts” tab, untick “Keep out tracks”, “Keep out vias” and “Keep out pads”, which KiCad ticks for you. Then select <code>RIGHT_BRIDGE</code>, press “E” to open its properties, rename it <code>BRIDGE_RIGHT</code>, and untick its boxes. Its corners and layers stay as they are. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>“Area name:”</th>
+<th>Layers</th>
+<th>Corners (X, Y)</th>
+<th>Boxes ticked</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BRIDGE_TOP</code> (new)</td>
+<td>all four copper layers</td>
+<td>(38, 1.5) (40, 1.5) (40, 4.5) (38, 4.5)</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>BRIDGE_RIGHT</code> (was <code>RIGHT_BRIDGE</code>)</td>
+<td>all four copper layers</td>
+<td>unchanged</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>Table 7.6: The two bridge areas.</p>
+
+<p>These are the names that rule 3 already uses, so its condition now matches all three areas. Type rules 1 and 2 at the top of the file, after <code>(version 1)</code>. </p>
+<pre><code># 1. No copper pour on the sensor island, on any layer.
+(rule &quot;1 Island: no pour&quot;
+  (constraint disallow zone)
+  (condition &quot;A.intersectsArea(&#39;ISLAND&#39;)&quot;))
+
+# 2. The bridges. Only the four nets that J3 reconnects may cross the
+#    top bridge; nothing crosses the right one; no vias or pours on either.
+(rule &quot;2a Top bridge: four nets only&quot;
+  (constraint disallow track)
+  (condition
+    &quot;A.intersectsArea(&#39;BRIDGE_TOP&#39;) &amp;&amp;
+     A.NetName != &#39;GND&#39; &amp;&amp; A.NetName != &#39;+3V3&#39; &amp;&amp;
+     A.NetName != &#39;/i2c_expansion/I2C_1_SDA&#39; &amp;&amp;
+     A.NetName != &#39;/i2c_expansion/I2C_1_SCL&#39;&quot;))
+
+(rule &quot;2b Right bridge: empty&quot;
+  (constraint disallow track)
+  (condition &quot;A.intersectsArea(&#39;BRIDGE_RIGHT&#39;)&quot;))
+
+(rule &quot;2c Bridges: no vias or pours&quot;
+  (constraint disallow via zone)
+  (condition
+    &quot;A.intersectsArea(&#39;BRIDGE_TOP&#39;) || A.intersectsArea(&#39;BRIDGE_RIGHT&#39;)&quot;))</code></pre>
+
+<p>Rule 2a is folded at <code>&amp;&amp;</code> to fit the page, in the same way as rule 7 at <code>||</code>, and you must type its condition as one line. It forbids any track over the top bridge whose net isn’t one of the four that J3 reconnects when the island is cut free. Rule 2c shows that one <code>disallow</code> constraint can name more than one kind of item. </p>
+<p>Run the DRC. It reports two errors, both “Items not allowed (rule ‘2a Top bridge: four nets only’)”, on two <code>FRAM_WP</code> tracks on <code>B.Cu</code>, 3.8000 mm and 2.9000 mm long (Figure 7.15 and Figure 7.16). This is the mistake that the opening of this chapter described. If the island were cut free, <code>FRAM_WP</code> would split in two, with U3 and TP7 on one side and U4 and R26 on the other. Leave both errors where they are. We’ll fix the route in Chapter 8, and until then, the rule’s job is to report it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_island-areas_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.15: The island’s three rule areas, with <code>FRAM_WP</code> highlighted. Two of its tracks on <code>B.Cu</code> cross <code>BRIDGE_TOP</code>, and rule 2a reports both.</p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_drc-6a-caught_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.16: The DRC with rules 1 to 9 in place. The two errors are rule 2a’s, on <code>FRAM_WP</code>. The four excluded errors below them are J1’s, with the comment from Chapter 6.</p>
+<p>Rule 2a uses <code>intersectsArea</code>, and here the choice decides the result. Each <code>FRAM_WP</code> track starts outside <code>BRIDGE_TOP</code>, crosses it, and ends outside it. If you write the rule with <code>enclosedByArea</code>, then neither track is wholly inside the area, and the DRC reports nothing (Figure 7.14). </p>
+<p>Rules 2b and 2c have nothing to find on this board, so make them fire on a copy. Draw an <code>SDA</code> track on <code>B.Cu</code> across the right bridge, and place a <code>GND</code> via on the top bridge. The DRC reports “Items not allowed (rule ‘2b Right bridge: empty’)” for the track, and “Items not allowed (rule ‘2c Bridges: no vias or pours’)” for the via. Rule 3 also reports the via, because it sits 0.2 mm from the slot. </p>
+<p>Rule 1 forbids a pour on the island, and <code>ISLAND</code> keeps its “Keep out zone fills” box. You might expect the rule to make the box unnecessary, but the two do different jobs. The box stops copper, and the rule reports it. The zone filler ignores <code>disallow zone</code>. On a copy, I redrew the GND pour over the whole board and unticked the box. The refill put ground copper on the island and on the top bridge, and the DRC reported the GND zone once, under rule 2c, the last rule in the file that matched it. With the box ticked, the refill left the island empty, and rule 2c still reported the zone, because its outline crosses the bridges. </p>
+<p>So keep the box ticked. Unticking it has a second effect, because KiCad then treats <code>ISLAND</code> itself as a zone for <code>disallow zone</code>. Rule 2c reports <code>ISLAND</code>, and rule 1 reports the two bridge areas, with messages such as “Items not allowed (rule ‘1 Island: no pour’) | Rule area ‘BRIDGE_TOP’”. </p>
+<p>On this board, rule 1 can’t fire. The pour outlines from Chapter 6 already go round the island, so even with the box unticked, a refill puts no copper there. Rule 1 guards against a pour that someone draws or redraws later. Rule 9 works in the same way. The boxes of its two areas keep the pour off the battery contacts, and the rule reports the pour if a box is ever unticked. </p>
+<p>Rule 2a tests the nets that cross the top bridge, but not where they go afterwards. A net on the allowed list could cross to the island and come back to another part of the main board, and rule 2a would pass it. When I allowed <code>FRAM_WP</code> in rule 2a on a copy, the DRC reported nothing, and the net still split when the island was cut off. My first complete route of this board made that mistake with <code>SDA</code> and <code>GND</code>, and its DRC was clean. That’s why the right bridge is closed. </p>
+<p>The check for that mistake is to cut the island off and look for nets that split. On a copy of the board, do the following:</p>
+<ol type="1">
+<li>In the Selection Filter, below the Appearance panel, untick “Graphics”.</li>
+<li>Drag from right to left over the island, from below its bottom right corner to above its top left corner, about x 51 to 39 and y 9 to −1 (Figure 7.17). A drag from right to left selects everything that the box touches.</li>
+<li>Press “Delete”, and run the DRC.</li>
+</ol>
+
+<p>The “Unconnected Items (1)” tab shows “Error: Missing connection between items”, on two <code>FRAM_WP</code> tracks (Figure 7.18). No other net splits. The “Violations” tab also lists “Track has unconnected end” warnings for the tracks that the deletion cut short, and you can ignore those. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_hand-check-drag_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.17: The hand check on a copy, during the drag from right to left, which selects everything that the box touches. Because “Graphics” is unticked in the Selection Filter, the selection leaves out the slot’s outline.</p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_hand-check-unconnected_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.18: The DRC after the island is deleted. The two tracks listed are the two halves of <code>FRAM_WP</code>.</p>
+<p>Two details change the result. If you leave “Graphics” ticked, the drag also takes the slot’s outline, and the DRC adds several “Board has malformed outline (not a closed shape)” errors. If you drag from left to right instead, KiCad selects only what lies wholly inside the box. Some of the island’s footprints and tracks stay behind, cut off from the rest, and the DRC reports broken nets that have nothing to do with the bridges. </p>
+<p>In Chapter 8, we’ll turn the hand check into a script. Rule 10 follows the same pattern of a rule area and a rule. It keeps copper away from the radio’s antenna, in Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, in its section on the antenna keep-out on four layers.</p>
+<h2 id="sec:c07-overlap-inspection">When two rules overlap: proving which one wins with the Inspection tools</h2>
+<p>Your rules file now has rules that overlap. Rule 3 and rule 7 both set a clearance, rule 3 to the board’s edge and rule 7 between copper objects. They never compete, because KiCad compares a rule only with other rules of the same constraint type. An <code>edge_clearance</code> rule and a <code>clearance</code> rule each give their own answer, and the DRC checks both. Two rules compete only when they set the same constraint for the same object. In that case, the last match in the file wins, and the DRC shows only the result. KiCad has two tools that show how it got there. </p>
+<p>Start with a track that you know rule 7 should govern. Select U1’s TXD track, inside U1’s courtyard, and choose Inspect &gt; “Constraints Resolution”. The “Constraints Report” window opens, and its “Track Width” tab lists every source of a width limit for that track, top to bottom, in the order that KiCad checks them (Figure 7.19):</p>
+<ol type="1">
+<li>“Checking board setup constraints track width: min 0.1500 mm. Unconditional constraint applied.”</li>
+<li>“Checking netclass ‘Default’ track width: opt 0.1500 mm. Constraint applied.”</li>
+<li>Rule 5a, “Unconditional rule applied; overrides previous constraints.”</li>
+<li>Rule 5b, “Rule layer”inner” not matched; rule ignored.”</li>
+<li>Rule 7, with its condition, then “Rule applied; overrides previous constraints.”</li>
+<li>Rule 8, “Condition not satisfied; rule ignored.”</li>
+</ol>
+
+<p>The report ends with “Resolved width constraints: min 0.127 mm; opt 0.15 mm; max undefined.” The message panel at the bottom of the editor says the same in one line, “Width Constraints: min 0.1270 mm; opt 0.1500 mm (from rule ‘7 Fine-pitch fanout’)”. Constraints Resolution lists the rules in file order, from the top down, so the last match in its list is the one that wins. It’s the same rule that KiCad finds first when it checks the file from the bottom up. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_constraints-report-width_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.19: Constraints Resolution for a track inside U1’s courtyard. Each line is one source of a width limit, and each match overrides the ones above it. Rule 7 is the last match, so the track’s minimum is 0.127 mm.</p>
+<p>So far, rule 7 does what it should. Now ask about a pair far from U1. Select the GND pour on <code>F.Cu</code> and, with it, the <code>Net-(U1-CTS#)</code> track at x = 21.05 mm, outside U1’s courtyard. Then choose Inspect &gt; “Clearance Resolution”. In the “Clearance Report” window, the “F.Cu - SIGNAL” tab lists the net class clearances of 0.15 mm, then rule 6, which is ignored on this layer. Next comes “Checking rule ‘7 Fine-pitch fanout’ clearance: 0.1270 mm”, with “Rule applied; overrides previous constraints.” The list ends with “Resolved min clearance: 0.127 mm.” (Figure 7.20). The pour’s own clearance of 0.2 mm doesn’t appear anywhere in the list. In the message panel, the pair reads “Resolved Clearance 0.1270 mm” and “Actual Clearance 0.1275 mm”. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_clearance-report-rule7_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.20: Clearance Resolution for the GND pour and a track far from U1. Rule 7 applies and sets 0.127 mm. The pour’s own 0.2 mm isn’t in the list, and the strip below the report, from the editor’s message panel, shows the fill 0.1275 mm from the track.</p>
+<p>The track is outside both courtyards, but the pour isn’t. The GND fill touches the courtyards of U1 and U3, so <code>A.intersectsCourtyard(...)</code> is true for the whole GND zone, and rule 7’s 0.127 mm governs every pair that includes it, anywhere on the board. Remember from the section on scoping that a function such as <code>intersectsArea</code> applies a rule to the whole object, not only to the part inside. <code>intersectsCourtyard</code> works in the same way. When I measured the refilled board, the fill came closer than 0.2 mm to tracks and vias in 499 places, most of them at 0.1275 mm, where the pour asks for 0.2 mm. </p>
+<p>The DRC reported none of this, because a rule that relaxes a clearance can’t produce a violation. Every one of those gaps meets the 0.127 mm that rule 7 allows. The only sign is in the copper. To see the gaps, delete rule 7 on a copy, untick “Refill all zones before performing DRC” in the DRC dialogue, and run the DRC. It reports 499 errors, each “Clearance violation (zone clearance 0.2000 mm; actual 0.1275 mm)”. Rule 7 also matches the <code>In2.Cu</code> zones, which is why rule 6 couldn’t widen the gap between <code>+3V3</code> and <code>VBUS</code> in the section on rules for four layers. </p>
+<p>The fix is to keep zones out of rule 7’s clearance, while keeping its width permission. A single rule can’t do both. A guard such as <code>B.Type != 'Zone'</code> tests <code>B</code>, and a width check has no <code>B</code>, so the guard would switch off the width half as well. On a copy, with the guard added to rule 7, rule 5a reported both of my 0.13 mm test tracks, the one inside U1’s courtyard included. So split rule 7 in two. Replace it with these two rules, in the same place in the file: </p>
+<pre><code># 7. Fine-pitch fanout: 0.127 mm width and clearance inside the courtyards
+#    of the QFN-32 (U1) and the LQFP-48 (U3). Later rules win, so these
+#    come after rule 5. Two rules, not one: the GND pour&#39;s fill touches both
+#    courtyards, so the clearance half must leave zones out, and a width
+#    check has no B object, so the zone test can&#39;t go in the width half.
+(rule &quot;7a Fine-pitch fanout: width&quot;
+  (constraint track_width (min 0.127mm))
+  (condition
+    &quot;A.intersectsCourtyard(&#39;Package_DFN_QFN:*&#39;) ||
+     A.intersectsCourtyard(&#39;Package_QFP:LQFP-48*&#39;)&quot;))
+
+(rule &quot;7b Fine-pitch fanout: clearance&quot;
+  (constraint clearance (min 0.127mm))
+  (condition
+    &quot;(A.intersectsCourtyard(&#39;Package_DFN_QFN:*&#39;) ||
+      A.intersectsCourtyard(&#39;Package_QFP:LQFP-48*&#39;)) &amp;&amp;
+     A.Type != &#39;Zone&#39; &amp;&amp; B.Type != &#39;Zone&#39;&quot;))</code></pre>
+
+<p>As before, type each condition as one line. </p>
+<p>Now press “B” to refill the zones. This step is easy to forget. The fill that rule 7 shaped stays in the board file until the next refill. If you run the DRC with that box unticked and no refill, it reports 499 zone clearance errors, all of them from the old fill. After the refill, the GND fill keeps its 0.2 mm from every track and via, and the DRC still reports the two <code>FRAM_WP</code> errors and no others. A 0.13 mm track inside U1’s courtyard still passes, and rule 5a still reports one outside it. Rule 6 now works as well, as the section on rules for four layers said it would. </p>
+<p>Rule 7 looked correct in the file, and it did what it should near U1. The problem was a pair far from U1, and the DRC couldn’t report it. Whenever you write a rule that relaxes a clearance, choose a pair far from the place that the rule is for, and run Clearance Resolution on it. If the rule’s name appears in the report, then the rule reaches further than you intended.</p>
+<h2 id="sec:c07-exclusions-under-git">Exclusions, and keeping them honest under Git</h2>
+<p>Rules say what the board must meet. A ‘DRC exclusion’ records one place where you’ve decided the board may break a rule, with your reason beside it. The datalogger has four, all on the USB connector J1. Each of J1’s four pads B1, A1, A12 and B12 sits 0.1944 mm from the connector’s unplated hole, where Board Setup asks for 0.25 mm. You excluded the four errors in Chapter 6, Project: MCU Datalogger, Layout Two Ways, in its section on placement, with this comment: “Gap set by GCT’s recommended layout (USB4105 rev B4). Pads are GND, hole is unplated. Under NextPCB’s 0.20 mm: confirm before ordering.” </p>
+<p>An exclusion is a decision like a rule, so review it when you review the rules. In the DRC dialogue, tick “Exclusions” under “Show:”. Each of J1’s four errors appears as “Excluded error: Hole clearance violation”, with the two items and your comment below it. The menu that made them is on every error. Right-click an error, and its menu offers “Exclude with comment…” (Figure 7.21). Exclude an error only if it describes something you intended, and say why in the comment. Rule 2a’s two errors don’t qualify. They describe a real mistake, and Chapter 8 fixes it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_exclude-with-comment_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.21: The context menu open on one of rule 2a’s errors. This error isn’t one to exclude, because it describes a real mistake.</p>
+<p>The exclusions aren’t stored in the rules file. KiCad keeps them in the project file, <code>datalogger.kicad_pro</code>, under <code>board.design_settings.drc_exclusions</code>. Each one is a line of text that holds the type of error, its position, the identifiers of the two items, and your comment. In Git, any change to an exclusion therefore shows as a change to <code>datalogger.kicad_pro</code>, and you can read it in the diff. </p>
+<p>Because the position is part of an exclusion, it’s tied to the place where the error was found. On a copy, I moved J1 by 0.1 mm and refilled the zones. The DRC reported the four errors again, at the same 0.1944 mm, with none of them excluded. That’s correct, because a moved part needs a fresh look. It also means you should expect to make your exclusions again after any change near J1. </p>
+<p>Exclusions can also disappear without a change near J1. If you run the DRC while the rules file doesn’t compile, the run stops as incomplete. When you then fix the rules and run the DRC again, J1’s four errors are back, and “Exclusions” shows 0. If you save the board now, KiCad writes the exclusions as an empty list, and your comments are gone. Git shows the loss as a change to <code>datalogger.kicad_pro</code>. Read that file’s diff before every commit, and if you didn’t intend to change an exclusion, then restore the file from the last commit. </p>
+<p>The command line counts exclusions differently. <code>kicad-cli pcb drc</code> reports “Found 6 violations” on this board, counting J1’s four excluded errors with rule 2a’s two. With <code>--exit-code-violations</code>, it exits with code 5, even on the board that you started this chapter from, whose only violations are the four exclusions. A script that judges the board by the exit code would therefore always fail it. In Chapter 8, the script reads the DRC’s JSON report instead, where each excluded violation carries <code>"excluded": true</code>. </p>
+<h2 id="sec:c07-rule-library">Reusing your rules in other projects</h2>
+<p>Your rules file is already the start of a library. The complete file, with the nine rules in number order and every comment that this chapter prints, is <code>datalogger.kicad_dru</code> in the stage folder <code>13-rules-as-code/</code> of the projects repository. Each rule has a comment that says what it’s for, and often why it’s written the way it is, as in the comment on rules 7a and 7b. The comments survive as long as you edit the file on the “Custom Rules” page of Board Setup, which keeps the text exactly as you typed it. The graphical editor doesn’t. As the section on what Volume 2 already gave you showed, saving from it removed every comment and changed rule 7, so keep this file out of it. The <code>datalogger</code> folder of the projects repository also has a shorter copy, <code>rules-library.kicad_dru</code>. It keeps only the rules that carry over to most boards, and a comment on each one names what to change for yours. </p>
+<p>There are two ways to bring the rules into a new board:</p>
+<ol type="1">
+<li><strong>Copy the file.</strong> Close KiCad, copy <code>datalogger.kicad_dru</code> into the new project’s folder, and rename it to match the new project’s name. KiCad ignores a rules file with another name, again without a message.</li>
+<li><strong>Import it.</strong> In the new board’s Board Setup, click “Import Settings from Another Board…”. In “Import Settings”, choose the datalogger’s board in “Import from:”, tick only “Custom rules”, and click “Import Settings” (Figure 7.22).</li>
+</ol>
+
+<p>The second way is the same dialogue that Volume 2, Chapter 10, Intermediate Recipes, used in its section on importing a fab’s design rules, with a different box ticked. Both ways replace the new board’s rules with the whole file. Neither merges them. If the new board already has rules of its own, then the import removes them, so copy them out first, and add them back after the import. </p>
+
+<p><img src="/assets/klp5e-vol3/ch07/ch07_import-custom-rules_v10.png" style="width:85.0%" /></p>
+<p>Figure 7.22: Importing only the custom rules from another board. Whatever rules the board already has are replaced, not merged.</p>
+<p>The numbers in a library rule belong to the board it came from. Rule 3’s 0.35 mm suits the datalogger’s slot, and the next board may need another value. A text variable keeps the number out of the rule. Define <code>ISLAND_EDGE</code> on the “Text Variables” page of Board Setup, under “Text &amp; Graphics”, and write rule 3’s constraint as <code>(min ${ISLAND_EDGE})</code>. KiCad replaces the variable with its value before it reads the rules. Make sure each new project defines every variable its rules use. If a variable is undefined, <code>kicad-cli</code> ignores the whole rules file without a message, as it does with a syntax error. </p>
+<p>Which rules you tighten depends on the next board. On a denser board, copy rule 7’s pattern for each fine-pitch part, with the width and clearance in separate rules and zones left out of the clearance. On a board that carries more current, copy rule 5b’s pattern, a width that depends on the layer and the net class.</p>
+<p>Before you carry the file to another project, check each rule there in the way this chapter did. Make each rule fire once on a copy, and ask Clearance Resolution about something far from the place each relaxing rule is for. In Chapter 8, Automating KiCad: kicad-cli and Python on the Files, we’ll run the same checks from scripts, and read the DRC’s report without opening the PCB editor.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>KiCad 6.0 PCB Editor manual, “Custom design rules”: “As of KiCad 6.0, the version is <code>1</code>”, <a href="https://docs.kicad.org/6.0/en/pcbnew/pcbnew.html" class="uri" target="_blank" rel="noopener noreferrer">https://docs.kicad.org/6.0/en/pcbnew/pcbnew.html</a>. KiCad 7.0 PCB Editor manual, the entry for <code>insideArea()</code>: “Deprecated; use <code>intersectsArea()</code> instead”, <a href="https://docs.kicad.org/7.0/en/pcbnew/pcbnew.html" class="uri" target="_blank" rel="noopener noreferrer">https://docs.kicad.org/7.0/en/pcbnew/pcbnew.html</a>. <code>memberOfSheet()</code> first appears in the KiCad 8.0 PCB Editor manual, <a href="https://docs.kicad.org/8.0/en/pcbnew/pcbnew.html" class="uri" target="_blank" rel="noopener noreferrer">https://docs.kicad.org/8.0/en/pcbnew/pcbnew.html</a>.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p><strong>Fanout</strong>: the short stretch of track that leads out from each pad of a part.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
