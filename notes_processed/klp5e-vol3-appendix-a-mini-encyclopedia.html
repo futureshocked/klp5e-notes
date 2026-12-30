@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Appendix A: Mini Encyclopedia — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Appendix A: Mini Encyclopedia</h1>
+
+<details class="note-toc note-term-index" open>
+  <summary>Jump to a term:</summary>
+  <ul>
+    <li>
+      <span class="note-term-letter">#</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="d-model" role="link" tabindex="0">3D model</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">A</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="ac-analysis" role="link" tabindex="0">AC analysis</a></li>
+        <li><a class="note-jump" data-jump="ampacity" role="link" tabindex="0">Ampacity</a></li>
+        <li><a class="note-jump" data-jump="annular-ring" role="link" tabindex="0">Annular ring</a></li>
+        <li><a class="note-jump" data-jump="antenna-keep-out" role="link" tabindex="0">Antenna keep-out</a></li>
+        <li><a class="note-jump" data-jump="autorouter" role="link" tabindex="0">Autorouter</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">B</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="back-annotation" role="link" tabindex="0">Back-annotation</a></li>
+        <li><a class="note-jump" data-jump="baseline" role="link" tabindex="0">Baseline</a></li>
+        <li><a class="note-jump" data-jump="bed-of-nails" role="link" tabindex="0">Bed of nails</a></li>
+        <li><a class="note-jump" data-jump="bit-banging" role="link" tabindex="0">Bit-banging</a></li>
+        <li><a class="note-jump" data-jump="bill-of-materials-bom" role="link" tabindex="0">Bill of materials (BOM)</a></li>
+        <li><a class="note-jump" data-jump="boost-converter-step-up-converter" role="link" tabindex="0">Boost converter (step-up converter)</a></li>
+        <li><a class="note-jump" data-jump="branch" role="link" tabindex="0">Branch</a></li>
+        <li><a class="note-jump" data-jump="bus" role="link" tabindex="0">Bus</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">C</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="characteristic-impedance" role="link" tabindex="0">Characteristic impedance</a></li>
+        <li><a class="note-jump" data-jump="commit" role="link" tabindex="0">Commit</a></li>
+        <li><a class="note-jump" data-jump="component-class" role="link" tabindex="0">Component class</a></li>
+        <li><a class="note-jump" data-jump="copper-pour" role="link" tabindex="0">Copper pour</a></li>
+        <li><a class="note-jump" data-jump="core-and-prepreg" role="link" tabindex="0">Core and prepreg</a></li>
+        <li><a class="note-jump" data-jump="cross-probing" role="link" tabindex="0">Cross-probing</a></li>
+        <li><a class="note-jump" data-jump="custom-design-rule" role="link" tabindex="0">Custom design rule</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">D</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="design-block" role="link" tabindex="0">Design block</a></li>
+        <li><a class="note-jump" data-jump="design-rule-expression" role="link" tabindex="0">Design rule expression</a></li>
+        <li><a class="note-jump" data-jump="design-rules-check-drc" role="link" tabindex="0">Design Rules Check (DRC)</a></li>
+        <li><a class="note-jump" data-jump="design-variant" role="link" tabindex="0">Design variant</a></li>
+        <li><a class="note-jump" data-jump="design-for-manufacturing-dfm" role="link" tabindex="0">Design for manufacturing (DFM)</a></li>
+        <li><a class="note-jump" data-jump="differential-pair" role="link" tabindex="0">Differential pair</a></li>
+        <li><a class="note-jump" data-jump="do-not-populate-dnp" role="link" tabindex="0">Do not populate (DNP)</a></li>
+        <li><a class="note-jump" data-jump="drawing-sheet" role="link" tabindex="0">Drawing sheet</a></li>
+        <li><a class="note-jump" data-jump="drc-exclusion" role="link" tabindex="0">DRC exclusion</a></li>
+        <li><a class="note-jump" data-jump="drill-file" role="link" tabindex="0">Drill file</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">E</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="electrical-rules-check-erc" role="link" tabindex="0">Electrical Rules Check (ERC)</a></li>
+        <li><a class="note-jump" data-jump="embedded-files" role="link" tabindex="0">Embedded files</a></li>
+        <li><a class="note-jump" data-jump="engineering-change-ecn" role="link" tabindex="0">Engineering change (ECN)</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">F</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="fab-house" role="link" tabindex="0">Fab house</a></li>
+        <li><a class="note-jump" data-jump="fanout" role="link" tabindex="0">Fanout</a></li>
+        <li><a class="note-jump" data-jump="ferrite-bead" role="link" tabindex="0">Ferrite bead</a></li>
+        <li><a class="note-jump" data-jump="flying-probe" role="link" tabindex="0">Flying probe</a></li>
+        <li><a class="note-jump" data-jump="footprint" role="link" tabindex="0">Footprint</a></li>
+        <li><a class="note-jump" data-jump="fr-4" role="link" tabindex="0">FR-4</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">G</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="geographical-reannotation" role="link" tabindex="0">Geographical reannotation</a></li>
+        <li><a class="note-jump" data-jump="gerber" role="link" tabindex="0">Gerber</a></li>
+        <li><a class="note-jump" data-jump="global-label" role="link" tabindex="0">Global label</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">H</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="hierarchical-label" role="link" tabindex="0">Hierarchical label</a></li>
+        <li><a class="note-jump" data-jump="hierarchical-sheet" role="link" tabindex="0">Hierarchical sheet</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">I</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="ipc-2221" role="link" tabindex="0">IPC-2221</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">J</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="jobset" role="link" tabindex="0">Jobset</a></li>
+        <li><a class="note-jump" data-jump="jtag" role="link" tabindex="0">JTAG</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">K</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="keep-out-area" role="link" tabindex="0">Keep-out area</a></li>
+        <li><a class="note-jump" data-jump="kicad-cli" role="link" tabindex="0">kicad-cli</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">L</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="lifecycle-status" role="link" tabindex="0">Lifecycle status</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">M</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="merge" role="link" tabindex="0">Merge</a></li>
+        <li><a class="note-jump" data-jump="merge-conflict" role="link" tabindex="0">Merge conflict</a></li>
+        <li><a class="note-jump" data-jump="mounting-hole" role="link" tabindex="0">Mounting hole</a></li>
+        <li><a class="note-jump" data-jump="multi-channel-design" role="link" tabindex="0">Multi-channel design</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">N</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="net" role="link" tabindex="0">Net</a></li>
+        <li><a class="note-jump" data-jump="net-class" role="link" tabindex="0">Net class</a></li>
+        <li><a class="note-jump" data-jump="netlist" role="link" tabindex="0">Netlist</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">O</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="obsolete-part" role="link" tabindex="0">Obsolete part</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">P</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="pad" role="link" tabindex="0">Pad</a></li>
+        <li><a class="note-jump" data-jump="pad-stack" role="link" tabindex="0">Pad stack</a></li>
+        <li><a class="note-jump" data-jump="panel" role="link" tabindex="0">Panel</a></li>
+        <li><a class="note-jump" data-jump="parametric-model" role="link" tabindex="0">Parametric model</a></li>
+        <li><a class="note-jump" data-jump="paste-aperture" role="link" tabindex="0">Paste aperture</a></li>
+        <li><a class="note-jump" data-jump="paste-stencil" role="link" tabindex="0">Paste stencil</a></li>
+        <li><a class="note-jump" data-jump="pick-and-place" role="link" tabindex="0">Pick-and-place</a></li>
+        <li><a class="note-jump" data-jump="pin-and-gate-swap" role="link" tabindex="0">Pin and gate swap</a></li>
+        <li><a class="note-jump" data-jump="pin-table" role="link" tabindex="0">Pin table</a></li>
+        <li><a class="note-jump" data-jump="plane" role="link" tabindex="0">Plane</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">R</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="ratsnest" role="link" tabindex="0">Ratsnest</a></li>
+        <li><a class="note-jump" data-jump="reciprocal-licence" role="link" tabindex="0">Reciprocal licence</a></li>
+        <li><a class="note-jump" data-jump="repeated-sheet" role="link" tabindex="0">Repeated sheet</a></li>
+        <li><a class="note-jump" data-jump="repository" role="link" tabindex="0">Repository</a></li>
+        <li><a class="note-jump" data-jump="return-current" role="link" tabindex="0">Return current</a></li>
+        <li><a class="note-jump" data-jump="ringing" role="link" tabindex="0">Ringing</a></li>
+        <li><a class="note-jump" data-jump="rise-time" role="link" tabindex="0">Rise time</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">S</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sheet-pin" role="link" tabindex="0">Sheet pin</a></li>
+        <li><a class="note-jump" data-jump="silkscreen" role="link" tabindex="0">Silkscreen</a></li>
+        <li><a class="note-jump" data-jump="solder-paste" role="link" tabindex="0">Solder paste</a></li>
+        <li><a class="note-jump" data-jump="solder-mask" role="link" tabindex="0">Solder mask</a></li>
+        <li><a class="note-jump" data-jump="specctra-dsn-and-ses" role="link" tabindex="0">Specctra DSN and SES</a></li>
+        <li><a class="note-jump" data-jump="spice-model" role="link" tabindex="0">SPICE model</a></li>
+        <li><a class="note-jump" data-jump="split-plane" role="link" tabindex="0">Split plane</a></li>
+        <li><a class="note-jump" data-jump="stackup" role="link" tabindex="0">Stackup</a></li>
+        <li><a class="note-jump" data-jump="substrate" role="link" tabindex="0">Substrate</a></li>
+        <li><a class="note-jump" data-jump="suggested-fix" role="link" tabindex="0">Suggested fix</a></li>
+        <li><a class="note-jump" data-jump="surface-finish" role="link" tabindex="0">Surface finish</a></li>
+        <li><a class="note-jump" data-jump="surface-mount-smd" role="link" tabindex="0">Surface-mount (SMD)</a></li>
+        <li><a class="note-jump" data-jump="symbol" role="link" tabindex="0">Symbol</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">T</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="teardrop" role="link" tabindex="0">Teardrop</a></li>
+        <li><a class="note-jump" data-jump="thermal-relief" role="link" tabindex="0">Thermal relief</a></li>
+        <li><a class="note-jump" data-jump="thermal-via" role="link" tabindex="0">Thermal via</a></li>
+        <li><a class="note-jump" data-jump="through-hole-tht" role="link" tabindex="0">Through-hole (THT)</a></li>
+        <li><a class="note-jump" data-jump="trace" role="link" tabindex="0">Trace</a></li>
+        <li><a class="note-jump" data-jump="transient-analysis" role="link" tabindex="0">Transient analysis</a></li>
+      </ul>
+    </li>
+    <li>
+      <span class="note-term-letter">V</span>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="version-control" role="link" tabindex="0">Version control</a></li>
+        <li><a class="note-jump" data-jump="via" role="link" tabindex="0">Via</a></li>
+      </ul>
+    </li>
+  </ul>
+</details>
+
+<h3 class="unnumbered" id="d-model">3D model</h3>
+<p>A three-dimensional description of a component’s true shape and height, usually a STEP file, that a footprint can reference. With a model attached to each part, the whole board can be viewed as a solid object, which makes a part facing the wrong way or two parts colliding easy to spot before manufacture. <em>See Vol 1, Part 9.</em></p>
+
+<h3 class="unnumbered" id="ac-analysis">AC analysis</h3>
+<p>A simulation that applies a small signal to a circuit, changes its frequency in steps, and calculates how much of the signal arrives at each net. The result is usually plotted in decibels against frequency. KiCad calls it “AC”. It suits filters, where the question is which frequencies get through. <em>See Vol 3, Part 4.</em></p>
+
+<h3 class="unnumbered" id="ampacity">Ampacity</h3>
+<p>How much current a conductor can carry continuously without heating up more than a stated amount. On a PCB it is set by the track’s cross-section, which is its width multiplied by the copper thickness, so a wider track or heavier copper carries more current. Ampacity is what a track-width calculation is really solving for, and it is a thermal limit rather than a hard electrical one: a track carrying more than its rated current does not stop conducting, it gets hot. <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="annular-ring">Annular ring</h3>
+<p>The ring of copper pad surrounding a plated through-hole. Its width is the difference between the pad diameter and the hole diameter, and a fab house sets a minimum it can reliably produce. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="antenna-keep-out">Antenna keep-out</h3>
+<p>The area around an antenna in which no copper is allowed on any layer, because copper near an antenna absorbs part of its energy and moves its frequency. In KiCad, a rule area in the module’s footprint or a custom design rule can protect it. <em>See Vol 3, Part 10.</em></p>
+
+<h3 class="unnumbered" id="autorouter">Autorouter</h3>
+<p>A program that draws the tracks and vias of a board by itself, from the placed parts, the nets and the clearances. KiCad doesn’t have one, but it can exchange files with one, such as Freerouting. An autorouter only follows the rules that it receives, so its result still needs KiCad’s design rules check. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="back-annotation">Back-annotation</h3>
+<p>The reverse update that carries changes made on the board back into the schematic, so the two views stay in step. It refreshes properties on parts that already exist in both views, such as reference designators, values, footprint assignments, attributes, and net names. It never creates or removes a part: the schematic remains the source of truth for what the design contains, so a footprint placed only on the board has no symbol for back-annotation to update. <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="baseline">Baseline</h3>
+<p>The results of a design’s checks (ERC, DRC and the parity test) before you make the first change to it. By comparing later results with the baseline, you can tell your own mistakes from the messages that were there already. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="bed-of-nails">Bed of nails</h3>
+<p>A test fixture made for one board design: a plate of spring-loaded pins, one for each test point, onto which the board is pressed so that every pin touches its point at once. It tests each board quickly, but the fixture costs money before the first board is tested, so it suits large production runs. See also flying probe. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="bit-banging">Bit-banging</h3>
+<p>Producing a communication protocol in software, by setting and reading general-purpose pins one at a time, instead of with hardware built for that protocol. It is slower than dedicated hardware but needs only pins and software, so a chip can speak a protocol it has no hardware for. A chip’s bit-bang mode is a mode that hands its pins over to software for this. <em>See Vol 3, Part 3.</em></p>
+
+<h3 class="unnumbered" id="bill-of-materials-bom">Bill of materials (BOM)</h3>
+<p>A list of every component a board needs, with the quantity of each, generated from the schematic. It is what a builder orders parts against, and what a factory reads when it assembles the populated board for you. <em>See Vol 1, Part 10.</em></p>
+
+<h3 class="unnumbered" id="boost-converter-step-up-converter">Boost converter (step-up converter)</h3>
+<p>A switching power circuit that produces an output voltage higher than its input, by storing energy in an inductor and releasing it in pulses. Also called a step-up converter, it lets a low or falling source, such as a single cell or a small solar panel, power electronics that need a higher, steady voltage. <em>See Vol 1, Part 9.</em></p>
+
+<h3 class="unnumbered" id="branch">Branch</h3>
+<p>A named line of commits in a Git repository. Each new commit goes onto the branch you are on, and switching to another branch changes the files in the project folder to match that branch’s last commit, so two versions of a design can be kept side by side. A new repository starts with one branch, usually called <code>main</code>. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="bus">Bus</h3>
+<p>A single thick schematic line that stands for a named group of related nets, drawn to keep a busy sheet readable. In KiCad a bus is a drawing convention, not a shared electrical pathway: each member remains its own net and the netlist is unchanged. Numbered members use a vector label (<code>D[0..7]</code>); arbitrarily named members use a group label (<code>CTRL{AIN1 AIN2 BIN1 BIN2}</code>). <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="characteristic-impedance">Characteristic impedance</h3>
+<p>The ratio of voltage to current that a signal meets as it travels along a track or a pair of tracks. It depends on the width of the tracks, the gap between the two tracks of a pair, the thickness of the material and the distance to the nearest plane, but not on the length of the track. Where it changes along the way, part of the signal is reflected back towards the sender. Standards set it for their signals: a USB 2.0 pair is designed for 90 Ω. A board whose tracks are made to keep a set value has ‘controlled impedance’. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="commit">Commit</h3>
+<p>One recorded version of the tracked files in a Git repository, stored with its author, its date and a message, and identified by a hash. Each commit refers to the one before it, so the commits on a branch form the history of the project. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="component-class">Component class</h3>
+<p>A named label attached to one or more components (assigned in the schematic or in Board Setup) that groups parts for organisational purposes. Unlike a net class, it carries no clearance or width rules; it is used to scope custom design rules to a set of parts or to mark repeated channels. <em>See Vol 2, Part 3.</em></p>
+
+<h3 class="unnumbered" id="copper-pour">Copper pour</h3>
+<p>A large filled area of copper on a layer, rather than a thin trace, typically used to spread a ground or power connection across a wide region of the board. Also called a copper fill or zone. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="core-and-prepreg">Core and prepreg</h3>
+<p>The two kinds of insulating layer in a board with more than two copper layers. A core is a rigid sheet of cured laminate with copper foil bonded to both faces. Prepreg, short for pre-impregnated, is glass cloth soaked in resin that hasn’t cured yet; the fab stacks it with copper foil on each side of a core and presses the stack under heat, so that the resin cures and bonds the layers. In KiCad’s “Physical Stackup” table, each insulating layer is typed “Core” or “PrePreg”. <em>See Vol 3, Part 5.</em></p>
+
+<h3 class="unnumbered" id="cross-probing">Cross-probing</h3>
+<p>Selecting an item in one editor so that KiCad reveals the matching item in another: a symbol in the schematic and its footprint on the board correspond, and selecting either highlights the other, with the 3D viewer participating too. It works because the schematic and board share the same nets and references. <em>See Vol 1, Part 11.</em></p>
+
+<h3 class="unnumbered" id="custom-design-rule">Custom design rule</h3>
+<p>A design rule written in KiCad’s own rule language, pairing a constraint with a condition that says which objects it applies to, for checks that the board-wide constraints and the net classes cannot express. Custom rules live in a <code>.kicad_dru</code> file beside the board rather than inside it, and can be written either as text in Board Setup or through the graphical Design Rule Editor. <em>See Vol 2, Part 3.</em></p>
+
+<h3 class="unnumbered" id="design-block">Design block</h3>
+<p>A saved, reusable section of a design (a schematic fragment and, from KiCad 10, its matching PCB placement and routing) that can be dropped into other projects or repeated within one. Unlike a hierarchical sheet, a design block is copied in rather than referenced, so the instances are independent once placed. <em>See Vol 2, Part 7.</em></p>
+
+<h3 class="unnumbered" id="design-rule-expression">Design rule expression</h3>
+<p>The text in a custom design rule’s condition, which decides the objects the rule applies to. It tests the object being checked, called <code>A</code>, and for a constraint between two objects the other one, called <code>B</code>, using their properties (such as a net name or a layer), functions (such as whether an object lies inside a named rule area) and comparisons joined by “and” and “or”. Text comparisons accept the wildcards <code>*</code> and <code>?</code>, but not regular expressions. <em>See Vol 3, Part 7.</em></p>
+
+<h3 class="unnumbered" id="design-rules-check-drc">Design Rules Check (DRC)</h3>
+<p>The layout editor’s check for physical faults against manufacturing limits, such as insufficient clearance between copper features, a track touching the wrong pad, or a hole too close to the board edge. It tests physical reality, the counterpart to the ERC’s logic check. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="design-variant">Design variant</h3>
+<p>A configuration of a single project that produces one particular build, so one design can ship as several versions (for example with or without an optional part) without maintaining separate projects. Parts that differ are flagged, commonly with the do-not-populate flag, per variant. <em>See Vol 2, Part 9.</em></p>
+
+<h3 class="unnumbered" id="design-for-manufacturing-dfm">Design for manufacturing (DFM)</h3>
+<p>Designing a board to stay within the limits a factory can build reliably: minimum trace width and spacing, minimum annular ring, smallest practical drill size, and copper-to-edge clearance. KiCad’s default design rules already sit well inside what an ordinary fab can make. <em>See Vol 1, Part 10.</em></p>
+
+<h3 class="unnumbered" id="differential-pair">Differential pair</h3>
+<p>Two tracks that carry one signal as the difference between their voltages. The two voltages change in opposite directions, and the receiver reads only the difference, so a disturbance that reaches both tracks alike has no effect. The tracks run side by side with a constant gap. KiCad recognises a pair by its net names, which are the same except for a last <code>+</code> and <code>-</code>, or <code>P</code> and <code>N</code>. The data lines of USB, D+ and D-, are a differential pair. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="do-not-populate-dnp">Do not populate (DNP)</h3>
+<p>A flag on a component that keeps it in the design but leaves it unfitted on a given build and drops it from that build’s bill of materials. It is the mechanism behind design variants: the same board, built with different parts left off. <em>See Vol 2, Part 9.</em></p>
+
+<h3 class="unnumbered" id="drawing-sheet">Drawing sheet</h3>
+<p>The frame around a schematic or a board drawing, with the title block in its corner. KiCad stores it in a <code>.kicad_wks</code> file, which you edit in the Drawing Sheet Editor. A schematic or a board can carry a copy of the file inside it, so that the title block travels with the design. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="drc-exclusion">DRC exclusion</h3>
+<p>A DRC violation that you have marked as intended, usually with a comment giving the reason. The DRC dialogue still lists it, under “Exclusions”, but doesn’t count it as an error. It is stored in the project file with the position of the violation, so it stops applying if the parts involved move. <em>See Vol 3, Part 7.</em></p>
+
+<h3 class="unnumbered" id="drill-file">Drill file</h3>
+<p>A plain-text file, separate from the Gerbers, listing every hole a board needs and the diameter of each, covering the through-hole pads, the vias, and the mounting holes. A manufacturer needs it alongside the Gerbers to know where to drill. <em>See Vol 1, Part 10.</em></p>
+
+<h3 class="unnumbered" id="electrical-rules-check-erc">Electrical Rules Check (ERC)</h3>
+<p>The schematic editor’s check for logical faults in a circuit, such as a floating pin, an undriven power net, or two outputs wired together. It tests the design’s electrical intent, not the physical layout. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="embedded-files">Embedded files</h3>
+<p>External resources a design depends on (fonts, 3D models, drawing sheets, library elements) stored <em>inside</em> the KiCad file rather than referenced by path, making the project self-contained and portable: it opens identically on another machine years later regardless of what libraries that machine has. <em>See Vol 2, Part 9.</em></p>
+
+<h3 class="unnumbered" id="engineering-change-ecn">Engineering change (ECN)</h3>
+<p>One planned change to a finished design, written down before anyone makes it. An engineering change notice (ECN) says what changes, why, and what else the change affects. The accepted changes together define the next revision of the board. <em>See Vol 3, Part 10.</em></p>
+
+<h3 class="unnumbered" id="fab-house">Fab house</h3>
+<p>A company that fabricates bare printed circuit boards from a designer’s exported files, and often assembles the components onto them as well. Online fab houses make small prototype runs cheaply and ship them within days to weeks. <em>See Vol 1, Part 10.</em></p>
+
+<h3 class="unnumbered" id="fanout">Fanout</h3>
+<p>The short stretch of track that leads out from each pad of a part, usually to a via or to a wider track. Around a fine-pitch part, the fanout may need narrower tracks and smaller clearances than the rest of the board, which a custom rule can allow inside the part’s courtyard only. <em>See Vol 3, Part 7.</em></p>
+
+<h3 class="unnumbered" id="ferrite-bead">Ferrite bead</h3>
+<p>A two-pin part that passes direct current and opposes high-frequency noise. It behaves like an inductor at low frequencies and mostly like a resistor at high frequencies, where it turns the noise into heat. Its rating in ohms is its impedance at one frequency, usually 100 MHz. <em>See Vol 3, Part 4.</em></p>
+
+<h3 class="unnumbered" id="flying-probe">Flying probe</h3>
+<p>A board tester that needs no fixture made for the board. A few probes on moving arms visit the test points one after another. It’s slower for each board than a bed of nails, so it suits prototypes and small runs. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="footprint">Footprint</h3>
+<p>The physical land pattern a component solders to on the board: the pads, courtyard, and silkscreen outline that represent one part’s footprint in copper and on the surface layers. A symbol is the schematic representation of a part; its footprint is the physical one. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="fr-4">FR-4</h3>
+<p>The fiberglass-reinforced epoxy laminate used as the substrate for the great majority of printed circuit boards. It is inexpensive, mechanically strong, and a good electrical insulator; the standard board thickness is 1.6 mm. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="geographical-reannotation">Geographical reannotation</h3>
+<p>Renumbering a board’s parts by their physical position on the layout, so the reference designators run in a sensible order across the board rather than in the order the schematic happened to assign them. The new numbers are then carried into the schematic by back-annotation. <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="gerber">Gerber</h3>
+<p>The industry-standard file format for sending a board to a manufacturer. A design exports as a set of plain-text Gerber files, one per layer, describing exactly where the copper, solder mask, silkscreen, and holes go. <em>See Vol 1, Part 10.</em></p>
+
+<h3 class="unnumbered" id="global-label">Global label</h3>
+<p>A label that connects to every global label of the same name on every sheet of a schematic, with no sheet pin or wire between them. Power symbols behave in the same way. Inside a repeated sheet, a global label joins all the instances into one net, so it suits only a signal that is a single net everywhere. Top-level sheets can connect to each other only through global labels and power symbols. <em>See Vol 3, Part 1.</em></p>
+
+<h3 class="unnumbered" id="hierarchical-label">Hierarchical label</h3>
+<p>A label inside a child sheet that carries its net one level up, to the sheet pin of the same name on the sheet symbol in the parent sheet, and connects to nothing else. In a repeated sheet, each instance’s hierarchical label is a separate net, joined to the rest of the design only by what is wired to its sheet pin on the parent. A local label, by contrast, connects only within its own sheet, and a global label connects across every sheet. <em>See Vol 3, Part 1.</em></p>
+
+<h3 class="unnumbered" id="hierarchical-sheet">Hierarchical sheet</h3>
+<p>A sub-schematic referenced from a parent sheet, letting a large design be split into reusable, labelled blocks connected through sheet pins and hierarchical labels rather than one flat page. <em>See Vol 3, Part 1.</em></p>
+
+<h3 class="unnumbered" id="ipc-2221">IPC-2221</h3>
+<p>The industry standard that relates a track’s cross-section to the current it can carry for a given temperature rise, and that tabulates the minimum spacing between conductors for a given voltage. It is the arithmetic behind KiCad’s “Track Width” and “Electrical Spacing” calculators. The standard models an isolated track in still air at a steady current, so it knows nothing about a nearby copper pour, an enclosure, or a brief current peak; treat its answer as a floor to round up from. <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="jobset">Jobset</h3>
+<p>A list of output jobs, such as the Gerbers, the drill file and the bill of materials, saved in one file with the settings of each job. KiCad runs the whole list with one click. The file has the extension <code>.kicad_jobset</code>, belongs to the project and can be kept under version control, so the same settings produce the same set of files every time. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="jtag">JTAG</h3>
+<p>A standard interface, named after the Joint Test Action Group that wrote it, for testing, programming and debugging chips through a few dedicated pins: a clock, a mode-select line, a data input, a data output and, often, a reset. Through it, a computer can load a program into a microcontroller’s flash, and stop, step and inspect the program while it runs. Arm microcontrollers also offer SWD, a two-wire variant that shares two of the JTAG pins. <em>See Vol 3, Part 3.</em></p>
+
+<h3 class="unnumbered" id="keep-out-area">Keep-out area</h3>
+<p>A region of the board where the design forbids placement or copper, used to reserve space for a mounting screw, a connector, or another mechanical feature. The design rules check enforces the restriction during layout. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="kicad-cli">kicad-cli</h3>
+<p>The command-line program that comes with KiCad. It runs the ERC, the DRC, the exports and the jobsets from a terminal or a script, without opening KiCad’s windows, and it returns an exit code that a script can test. <em>See Vol 3, Part 8.</em></p>
+
+<h3 class="unnumbered" id="lifecycle-status">Lifecycle status</h3>
+<p>The manufacturer’s statement of where a part is in its production life, shown by distributors beside each part number. A part is usually active (in production), not recommended for new designs (still made, with a named successor), or obsolete. Lifecycle status belongs to a full ordering code, so two codes for the same chip can have different statuses. It is a separate question from stock: an active part can be out of stock, and an obsolete one can still be on a shelf. <em>See Vol 3, Part 3.</em></p>
+
+<h3 class="unnumbered" id="merge">Merge</h3>
+<p>Joining one branch into another. Git combines the changes made on each branch since the commit where they split, and records the result as a new commit. KiCad 10’s “Version Control” menu has no command to merge two local branches, so a merge is made with <code>git merge</code> on the command line. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="merge-conflict">Merge conflict</h3>
+<p>The stop in a merge when both branches changed the same lines of a file. Git writes both versions into the file between the marker lines <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, and the merge finishes only when you have edited the file to keep the version you want and committed it. KiCad cannot open a design file that still holds these markers. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="mounting-hole">Mounting hole</h3>
+<p>A hole used to fasten a board to an enclosure or surface, typically with a screw and nut. Unlike a component hole, it carries no electrical connection and is usually not plated. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="multi-channel-design">Multi-channel design</h3>
+<p>A workflow for boards that contain repeated identical sections (“channels”): lay out one channel’s placement and routing, then replicate it to the others instead of routing each by hand, keeping repeated circuitry consistent and fast to revise. <em>See Vol 2, Part 7.</em></p>
+
+<h3 class="unnumbered" id="net">Net</h3>
+<p>A single electrical connection in a design: the set of pins that are joined together and so must sit at the same potential. The schematic declares a circuit’s nets; the layout must route copper to honour every one of them. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="net-class">Net class</h3>
+<p>A named group of nets that share routing properties such as track width and clearance, applied to every net in the group rather than set track by track. Net classes let a design express a rule like “all power nets are wider” in one place. <em>See Vol 1, Part 11.</em></p>
+
+<h3 class="unnumbered" id="netlist">Netlist</h3>
+<p>A list of the nets in a schematic, with the component pins that each net joins. KiCad exports it as a text file, so a script can check that the right pins are connected to each other. A different format, IPC-D-356, is made from the board, and lists the net of each pad and via. <em>See Vol 3, Part 8.</em></p>
+
+<h3 class="unnumbered" id="obsolete-part">Obsolete part</h3>
+<p>A part its manufacturer no longer makes. The remaining stock at distributors is all there will be, so a design that uses one is re-sourced: the manufacturer’s named substitute, or another part, is checked pin for pin against the original before it replaces it. <em>See Vol 3, Part 3.</em></p>
+
+<h3 class="unnumbered" id="pad">Pad</h3>
+<p>An exposed area of copper, sized to a component’s connection, onto which that component is soldered. Through-hole pads surround a plated hole; surface-mount pads are flat areas on the board surface. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="pad-stack">Pad stack</h3>
+<p>A pad definition (from KiCad 9) that can carry a different copper shape and size on each layer rather than one shape through the whole board. It applies to pads with a hole, and to vias, since a surface-mount pad exists on only one copper layer. A thermal via with a narrow ring on the front and a wider one on the back is a pad stack. <em>See Vol 2, Part 2.</em></p>
+
+<h3 class="unnumbered" id="panel">Panel</h3>
+<p>A larger manufacturing sheet that carries many individual boards together, separated after fabrication. Combining many small boards onto shared panels is what makes low-cost prototype services inexpensive. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="parametric-model">Parametric model</h3>
+<p>A 3D model that’s described by a list of dimensions instead of a finished shape. When a dimension changes, you change one number and make the model again. A script that builds a part from its datasheet’s numbers makes a parametric model. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="paste-aperture">Paste aperture</h3>
+<p>The opening in a solder-paste stencil over a pad, which sets how much paste is deposited there. Over a large thermal pad a full-size aperture lays down too much paste, so the opening is either shrunk or split into smaller openings to control the volume and keep the part from floating at reflow. <em>See Vol 2, Part 2.</em></p>
+
+<h3 class="unnumbered" id="paste-stencil">Paste stencil</h3>
+<p>A thin metal sheet with an opening over each surface-mount pad, used to deposit solder paste onto the right places in a single pass. Often called simply a stencil. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="pick-and-place">Pick-and-place</h3>
+<p>The automated assembly step in which a machine positions surface-mount components onto their pasted pads before reflow. The name also refers to the machine itself and to the file that tells it where each part belongs. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="pin-and-gate-swap">Pin and gate swap</h3>
+<p>An exchange of nets that makes a board easier to route. A pin swap exchanges the nets of two pins of one part that can do the same job. A gate swap exchanges two equal circuits in one package, such as two amplifiers, with all of their pins. The schematic must get the same exchange. <em>See Vol 3, Part 10.</em></p>
+
+<h3 class="unnumbered" id="pin-table">Pin table</h3>
+<p>A spreadsheet view of a symbol’s pins, one row per pin, with columns for its name, number, electrical type, and graphic style. It exists to edit a symbol’s pins in bulk rather than one at a time, and from KiCad 10 its contents can be exported to and imported from a CSV file, so a part with many pins is defined from a table rather than pin by pin. <em>See Vol 2, Part 10.</em></p>
+
+<h3 class="unnumbered" id="plane">Plane</h3>
+<p>A copper layer given over to one net, usually ground or a supply, and unbroken except where something has to pass through it. On a four-layer board the planes are usually the two inner layers. A plane lies under every track on the layer next to it, so that the return current of each track can flow directly beneath it. <em>See Vol 3, Part 5.</em></p>
+
+<h3 class="unnumbered" id="ratsnest">Ratsnest</h3>
+<p>The thin straight guide-lines the layout editor draws between pins that belong to the same net but are not yet routed. Each line marks a connection still waiting for copper; routing replaces it with a track, and the ratsnest shrinks until none remain. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="reciprocal-licence">Reciprocal licence</h3>
+<p>A licence that lets you use and change a design on the condition that you share your version under the same licence. Examples are CERN-OHL-S for hardware and the GPL for software. A licence without this condition, such as Apache-2.0, is called ‘permissive’. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="repeated-sheet">Repeated sheet</h3>
+<p>A hierarchical sheet whose file is used by more than one sheet symbol. Each symbol is a separate instance of the same circuit, with its own sheet name and its own references, and an edit to the file appears in every instance. Unlike copies placed from a design block, the instances cannot drift apart, because there is only one drawing. <em>See Vol 3, Part 1.</em></p>
+
+<h3 class="unnumbered" id="repository">Repository</h3>
+<p>The store in which Git keeps every recorded version of a set of files, held in a hidden <code>.git</code> folder inside the project folder. A copy of the same repository kept somewhere else, such as on GitHub, is called a remote. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="return-current">Return current</h3>
+<p>The current that flows back to its source through the ground, or another reference net, after it has passed through a load. At DC it takes the path of lowest resistance. At high frequency it takes the path of lowest impedance, which lies in the copper directly beside or under the signal track. <em>See Vol 3, Part 5.</em></p>
+
+<h3 class="unnumbered" id="ringing">Ringing</h3>
+<p>A decaying oscillation that follows a fast edge: the signal overshoots its new level and swings above and below it a few times before it settles. An inductance and a capacitance that resonate together cause it, for example a long probe ground lead and the probe’s input capacitance. <em>See Vol 3, Part 6.</em></p>
+
+<h3 class="unnumbered" id="rise-time">Rise time</h3>
+<p>The time a signal takes to go from a low level to a high one, measured between two stated fractions of the supply voltage. I2C uses 0.3 and 0.7. On an I2C line, the pull-up resistor and the capacitance of the line set the rise time. <em>See Vol 3, Part 4.</em></p>
+
+<h3 class="unnumbered" id="sheet-pin">Sheet pin</h3>
+<p>A connection point on the edge of a sheet symbol, on the parent sheet. Each sheet pin matches a hierarchical label of the same name inside the child sheet, and the pair carries one net across the boundary between the two sheets. A pin’s shape (input, output, bidirectional, tri-state or passive) documents the direction of the signal and has no electrical effect. <em>See Vol 3, Part 1.</em></p>
+
+<h3 class="unnumbered" id="silkscreen">Silkscreen</h3>
+<p>The printed layer of text and line art, usually white, on the outside surfaces of a board. It carries no electrical signal; it labels components, pins, and the board’s name and version for the people who build and use it. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="solder-paste">Solder paste</h3>
+<p>A grey mixture of tiny solder particles and flux, applied to surface-mount pads before components are placed. Heating it in a reflow oven melts the particles into finished solder joints. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="solder-mask">Solder mask</h3>
+<p>The thin polymer layer applied over the copper to prevent oxidation and confine solder to the exposed pads. Usually green, but available in many colours. Openings in the mask define where solder can flow during assembly. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="specctra-dsn-and-ses">Specctra DSN and SES</h3>
+<p>Two text formats for exchanging a board with an autorouter. The DSN (design) file carries the outline, the parts, the nets and the width and clearance of each net class from KiCad to the router. The SES (session) file brings the finished tracks and vias back. <em>See Vol 3, Part 11.</em></p>
+
+<h3 class="unnumbered" id="spice-model">SPICE model</h3>
+<p>A description of a component that a SPICE circuit simulator can calculate with, either a set of values for a kind of part the simulator already knows or a small circuit written as text. Models come with the simulator, from the component’s manufacturer, or from the designer. A simulation’s results describe the models, so they’re only as accurate as the models are. <em>See Vol 3, Part 4.</em></p>
+
+<h3 class="unnumbered" id="split-plane">Split plane</h3>
+<p>A plane layer divided between two or more nets, each in its own zone, with a gap between the zones. Power layers are often split between two supplies; ground planes are best left whole. A track on the next layer that crosses the gap loses the copper its return current flows in. <em>See Vol 3, Part 5.</em></p>
+
+<h3 class="unnumbered" id="stackup">Stackup</h3>
+<p>The ordered sandwich of layers a board is built from: copper layers, the dielectric substrate between them, solder mask, and silkscreen. The stackup fixes the board’s thickness and copper weight, which in turn affect current capacity, impedance, and the accuracy of 3D and length calculations. <em>See Vol 2, Part 3.</em></p>
+
+<h3 class="unnumbered" id="substrate">Substrate</h3>
+<p>The rigid insulating core that gives a PCB its strength and shape, and onto which the copper layers are bonded. Most boards use a fiberglass-and-epoxy laminate called FR-4. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="suggested-fix">Suggested fix</h3>
+<p>An entry KiCad adds to a design-rule violation’s right-click menu when it recognises the kind of violation and knows a tool that addresses it. The entry carries the tool’s own name rather than the word “fix”, and it covers the bookkeeping violations, such as schematic parity and footprint mismatches, rather than the clearance and width violations that need a designer’s judgement. <em>See Vol 2, Part 9.</em></p>
+
+<h3 class="unnumbered" id="surface-finish">Surface finish</h3>
+<p>The thin protective coating applied to a board’s exposed copper pads to keep them solderable and stop them oxidising. Common finishes are lead-free HASL, ENIG (gold over nickel), and OSP. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="surface-mount-smd">Surface-mount (SMD)</h3>
+<p>A component-mounting style in which a part sits flat on the board and solders directly onto surface pads, with no leads passing through the board. Surface-mount parts are smaller and dominate modern electronics. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="symbol">Symbol</h3>
+<p>The schematic representation of a component, showing its function and electrical connections rather than its physical shape. A symbol is paired with a footprint, which represents the same part physically on the board. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="teardrop">Teardrop</h3>
+<p>A small fillet of copper that widens a track smoothly into the pad or via it joins, instead of meeting it at an abrupt point. Teardrops strengthen the join and make it more tolerant of drill misregistration, which matters most on rugged or current-carrying boards. <em>See Vol 2, Part 9.</em></p>
+
+<h3 class="unnumbered" id="thermal-relief">Thermal relief</h3>
+<p>A pad-to-copper-pour connection made through a few narrow spokes rather than solid metal, so the surrounding copper cannot pull heat away during soldering. It makes a pad joined to a large pour practical to solder by hand. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="thermal-via">Thermal via</h3>
+<p>A small plated hole placed (usually in an array) under a component’s exposed pad to carry heat, and often ground, from the top copper down to the copper below. A field of thermal vias turns a thermal pad into a genuine heat path on a board with few layers. <em>See Vol 2, Part 2.</em></p>
+
+<h3 class="unnumbered" id="through-hole-tht">Through-hole (THT)</h3>
+<p>A component-mounting style in which a part’s leads pass through plated holes in the board and are soldered on the far side. Through-hole parts are larger and comparatively forgiving to hand-solder. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="trace">Trace</h3>
+<p>A copper line that carries current between points on a board, the printed equivalent of a wire. Its width is set in the design and determines how much current it can safely carry. Also called a track. <em>See Vol 1, Part 4.</em></p>
+
+<h3 class="unnumbered" id="transient-analysis">Transient analysis</h3>
+<p>A simulation that calculates the voltages and currents in a circuit over time, in small steps from a starting moment, and plots them as an oscilloscope would show them. KiCad calls it “TRAN”. The length of the run should cover a few cycles of the signal, and the step should be small compared with one cycle. <em>See Vol 3, Part 4.</em></p>
+
+<h3 class="unnumbered" id="version-control">Version control</h3>
+<p>A system that records each version of a set of files, with who made it, when and why, so that versions can be compared and any of them recovered. KiCad 10 works with Git, a version control system, from its Project Manager, and keeps a separate automatic history of saves called Local History. <em>See Vol 3, Part 2.</em></p>
+
+<h3 class="unnumbered" id="via">Via</h3>
+<p>A plated hole that carries a net from one copper layer to another. Through-hole vias span the whole stackup; blind and buried vias connect only a subset of layers on boards that support them. <em>See Vol 1, Part 4.</em></p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>
