@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Introduction: How to Use This Book — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Introduction: How to Use This Book</h1>
+
+<p>Welcome to the third volume of <em>KiCad Like a Pro</em>. In Volume 2, you drew your own symbols and footprints, set up the rules of a board, and took a design from an empty project to its manufacturing files. Every one of those boards had two copper layers and fitted on one schematic sheet. In this volume, you’ll work on a larger board, and you’ll take it through two revisions.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:intro-project" role="link" tabindex="0">The project: a datalogger in two revisions</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:intro-scale" role="link" tabindex="0">Working on a larger board</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:intro-order" role="link" tabindex="0">The order of the chapters</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:intro-topics" role="link" tabindex="0">Topics from Volumes 1 and 2</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:intro-scripts" role="link" tabindex="0">Custom rules, scripts and the AI assistant</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:intro-need" role="link" tabindex="0">What you will need</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="sec:intro-files" role="link" tabindex="0">Project files</a></li>
+      </ul>
+    </li>
+  </ul>
+</details>
+
+<p>If you haven’t read Volume 2, you’re welcome too. I assume that you can already draw a symbol and a footprint, set up net classes and simple design rules, lay out a two-layer board with copper zones, and prepare a bill of materials. If any of these is new to you, start with Volume 2.</p>
+<p>By the end of this volume, you’ll be able to:</p>
+<ol type="1">
+<li>Divide a schematic of more than a hundred parts into several sheets.</li>
+<li>Keep a project under Git, with branches, merges and tagged revisions.</li>
+<li>Redraw a board that someone else designed, and replace the parts that you can’t buy any more.</li>
+<li>Check part of a circuit in KiCad’s simulator before you lay it out.</li>
+<li>Lay out a four-layer board, and decide when two layers are enough.</li>
+<li>Write your layout decisions as design rules that KiCad checks.</li>
+<li>Use scripts to check a project, change its files and make its manufacturing outputs.</li>
+<li>Add a new function to a finished board, as a new revision.</li>
+</ol>
+<h2 id="sec:intro-project">The project: a datalogger in two revisions</h2>
+<p>The main project of this volume is a datalogger, a small board with a microcontroller that reads temperature, humidity and pressure from two sensors and stores the readings in its own memory. The sensors sit on an island in one corner of the board, which you can break off and reconnect with a cable.</p>
+<p>The datalogger is based on the Environment Sensor, an open-source board by Antmicro. I chose it because a company designed it to be built and used, not to teach. You’ll redraw it in KiCad on several sheets, with parts that you can buy today. A lot of design work starts in this way, with a board that already exists.</p>
+<p>The first version is Rev A. You’ll lay it out twice, on two copper layers and then on four, and compare the results. We’ll continue with the four-layer board. Rev B adds a radio module, so that the datalogger can send its readings without a cable. The radio needs an unbroken ground plane, and the four-layer board already has one.</p>
+<p>When I wrote this introduction, I hadn’t ordered Rev A yet, and neither revision had been built. Both designs pass the checks that you’ll learn in this volume, but only a finished board can show how well the datalogger works. We won’t write its firmware in this book.</p>
+<h2 id="sec:intro-scale">Working on a larger board</h2>
+<p>Volume 2’s LED matrix array has 32 symbols on its schematic sheet. Antmicro’s original schematic has 109, also on one sheet, and the sheet is crowded. A board with this many parts changes the way you work:</p>
+<ol type="1">
+<li><strong>The schematic needs several sheets.</strong> You’ll draw the datalogger on seven, and plan what goes on each one before you place any part.</li>
+<li><strong>You make more decisions than you can remember.</strong> You’ll record each change in Git with the reason for it, and write design rules for where copper may and may not go.</li>
+<li><strong>You’ll want to compare alternatives.</strong> The two layouts of Rev A are on two Git branches, so that you can work on one without changing the other.</li>
+<li><strong>Checks by hand take longer, and it’s easy to forget one.</strong> A script repeats the same check in the same way after every change.</li>
+</ol>
+<p>You can use all of these on a small board too. On a large one, you’ll need them.</p>
+<h2 id="sec:intro-order">The order of the chapters</h2>
+<p>If this is your first time with these subjects, read the chapters in order. If you’re looking for one subject, it helps to know that there are three groups of chapters:</p>
+<ol type="1">
+<li><strong>The datalogger.</strong> Five chapters follow the project from start to finish. You’ll draw the schematic in Chapter 3, Project: MCU Datalogger, Schematic, and lay out the board in Chapter 6, Project: MCU Datalogger, Layout Two Ways. You’ll write its rules in Chapter 7, Rules as Code: the Design Rule Language, and finish Rev A in Chapter 8, Automating KiCad: kicad-cli and Python on the Files. Rev B is in Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio.</li>
+<li><strong>New skills on smaller circuits.</strong> Chapter 1, Hierarchical and Multi-Sheet Schematics, uses Volume 2’s LED matrix array, and Chapter 2, Version Control with Git, uses Volume 1’s LED blinker. Chapter 4, Simulation: Checking a Circuit Before Copper, begins with the same blinker, and then simulates two small circuits from the datalogger. Chapter 5, Going Multi-Layer, explains four-layer boards and starts one from a template. You can read any of these four without building the datalogger.</li>
+<li><strong>Recipes and reference.</strong> Chapter 11, Advanced Recipes, has thirteen recipes, and each one stands alone. Appendix B, Git Beyond the Basics, continues from Chapter 2 with eight tasks that you’ll need less often, such as undoing a commit. The Mini Encyclopedia explains the terms of this volume.</li>
+</ol>
+<p>Chapter 9, Extending KiCad Live: the IPC API, isn’t written yet. Its subject is scripts that work with KiCad while a board is open, and KiCad is still changing the part of the program that makes this possible. I’ll add the chapter after KiCad 11 is released and I’ve tested its IPC API. You don’t need it for the datalogger.</p>
+<h2 id="sec:intro-topics">Topics from Volumes 1 and 2</h2>
+<p>Volumes 1 and 2 left some topics for this volume. If you’ve been waiting for one of them, this is where to find it:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hierarchical sheets</td>
+<td>Chapter 1, on sheets, sheet pins, and the hierarchy</td>
+</tr>
+<tr>
+<td>Your own libraries under version control</td>
+<td>Chapter 2, on libraries under Git</td>
+</tr>
+<tr>
+<td>The circuit simulator</td>
+<td>Chapter 4, on the simulation workflow</td>
+</tr>
+<tr>
+<td>Boards with more than two layers</td>
+<td>Chapter 5, on what two more layers make possible</td>
+</tr>
+<tr>
+<td>Push-and-shove routing</td>
+<td>Chapter 6, on the shove router</td>
+</tr>
+<tr>
+<td>The design rule language in depth</td>
+<td>Chapter 7, on the anatomy of a rule</td>
+</tr>
+<tr>
+<td>Checking a design with Python</td>
+<td>Chapter 8, on reading <code>checknet.py</code></td>
+</tr>
+<tr>
+<td>Panels with KiKit</td>
+<td>Chapter 11, on panelising</td>
+</tr>
+<tr>
+<td>A 3D model for a part that doesn’t have one</td>
+<td>Chapter 11, on parametric 3D models</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sec:intro-scripts">Custom rules, scripts and the AI assistant</h2>
+<p>For a long time, I hesitated to learn how to write custom design rules and Python scripts for KiCad. They seemed to require more of my time than I could justify. I felt that the documentation was insufficient, and that I would have to reverse-engineer what it left out. I was also worried that KiCad’s support for them wasn’t stable enough.</p>
+<p>With an AI assistant, none of these reasons is good enough to keep me away any more. I can explain the constraint that I want, and my assistant writes the custom rule for it. I can also ask for a Python script that does a test I used to do by hand, or one that compares the KiCad project with its specifications. For me, these are the main highlights of this volume.</p>
+<p>An assistant can make mistakes, so you must be able to check its work. In Chapter 7, you’ll type the rules yourself and test each one, and then you’ll also be able to judge a rule that an assistant writes. In Chapter 8, you’ll write a specification for a script, give it to an assistant, and audit and test the result. You don’t need to know Python. If you prefer not to use an assistant, the finished scripts are in the project files.</p>
+<h2 id="sec:intro-need">What you will need</h2>
+<p>You don’t have to order a board to follow any chapter. You’ll need these programs:</p>
+<ul>
+<li><strong>KiCad 10.</strong> I used versions 10.0.8 and 10.0.9. Some details differ in earlier versions, so install the latest version 10 that’s available.</li>
+<li><strong>Git, from Chapter 2.</strong> The chapter shows you how to install it. You’ll also need a GitHub account if you want to share your projects there.</li>
+<li><strong>Python 3, from Chapter 8.</strong> On Windows, the Python that comes with KiCad is enough for that chapter.</li>
+<li><strong>An AI assistant, from Chapter 8.</strong> You’ll need one only if you want to commission scripts of your own. I used Claude Code.</li>
+</ul>
+<p>A few sections use another program or file: gerbv in Chapter 2, a model file from Murata in Chapter 4, and Freerouting, KiKit, build123d and FreeCAD in Chapter 11. All of them are free, and each section says where to find what it uses.</p>
+<h3 id="sec:intro-files">Project files</h3>
+<p>The KiCad projects of this volume are in a public GitHub repository, at <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol3-Projects</a>. It also has the scripts, the four-layer template and the files for the recipes. To get everything, click the green “Code” button on the repository page and choose “Download ZIP”, or clone the repository with Git.</p>
+<p>The datalogger and the projects of Chapters 1 and 2 are saved in stages. A stage is a complete KiCad project, saved at the end of one step of a chapter, in a numbered folder with a name that describes it. For example, <code>datalogger/stages/09-placement/</code> is the datalogger with every part in place and no tracks. Rev A is finished in <code>14-rev-a-final/</code>, and Rev B in <code>19-rev-b-final/</code>.</p>
+<p>You can use a stage in two ways. Compare it with your own work when you’ve finished a step, or start a chapter from it if you haven’t done the earlier ones. In both cases, copy the folder to the place where you keep your own projects, and work in the copy. Some of the earlier stages contain a mistake that I left there on purpose, so that you can learn how to find it. If you want to use a finished design, take the last stage of its revision.</p>
+<p>Let’s begin with the first of these skills, dividing a schematic into several sheets. Turn to Chapter 1, Hierarchical and Multi-Sheet Schematics. </p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

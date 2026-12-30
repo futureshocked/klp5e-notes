@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Advanced Recipes — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Advanced Recipes</h1>
+<p>In this chapter, you’ll find thirteen recipes for boards designed by someone else, or that you’ll share with someone else. Volumes 1 and 2 also have a chapter of recipes. Those recipes answer questions that come up while you draw your own board, on your own computer. This volume’s boards are bigger, and bigger boards are often shared. You may receive a design that was drawn in another program, or in a version of KiCad from years ago. You may want your board routed by a program, built in a panel, or put in a case. And at the end, someone else may need to open your project and continue your work.</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c11-freerouting" role="link" tabindex="0">Autorouting with Freerouting</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-ai-routing" role="link" tabindex="0">Routing with an AI assistant</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="preparing-the-board-and-the-specification" role="link" tabindex="0">Preparing the board and the specification</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="running-the-session" role="link" tabindex="0">Running the session</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="comparing-the-three-boards" role="link" tabindex="0">Comparing the three boards</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-importing-foreign-design" role="link" tabindex="0">Importing an EAGLE, Altium or CADSTAR design</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-import" role="link" tabindex="0">The import</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-zones-and-the-clearance" role="link" tabindex="0">The zones and the clearance</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-schematic" role="link" tabindex="0">The schematic</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="altium-cadstar-and-the-command-line" role="link" tabindex="0">Altium, CADSTAR and the command line</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-older-kicad-design" role="link" tabindex="0">Opening a design made in an older KiCad</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-conversion" role="link" tabindex="0">The conversion</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-checks-after-the-conversion" role="link" tabindex="0">The checks after the conversion</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-inheriting-design" role="link" tabindex="0">Inheriting someone else’s design</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-licence" role="link" tabindex="0">The licence</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-original-the-conversion-and-the-baseline" role="link" tabindex="0">The original, the conversion and the baseline</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-libraries" role="link" tabindex="0">The libraries</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="reading-the-design" role="link" tabindex="0">Reading the design</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-first-change" role="link" tabindex="0">The first change</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-panelising-kikit" role="link" tabindex="0">Panelising with KiKit</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="installing-kikit" role="link" tabindex="0">Installing KiKit</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-boards-edges" role="link" tabindex="0">The board’s edges</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-settings" role="link" tabindex="0">The settings</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="making-and-checking-the-panel" role="link" tabindex="0">Making and checking the panel</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="v-scores" role="link" tabindex="0">V-scores</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-parametric-3d-model" role="link" tabindex="0">Creating a parametric 3D model for a part</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-dimensions" role="link" tabindex="0">The dimensions</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-two-directions-of-y" role="link" tabindex="0">The two directions of Y</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-specification" role="link" tabindex="0">The specification</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="reading-the-script" role="link" tabindex="0">Reading the script</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="making-and-testing-the-model" role="link" tabindex="0">Making and testing the model</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="attaching-the-model" role="link" tabindex="0">Attaching the model</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-board-to-enclosure" role="link" tabindex="0">From board to enclosure: KiCad to FreeCAD</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="what-a-case-needs-to-know" role="link" tabindex="0">What a case needs to know</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-specification-1" role="link" tabindex="0">The specification</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="making-the-case" role="link" tabindex="0">Making the case</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="testing-the-check" role="link" tabindex="0">Testing the check</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="what-the-check-doesnt-cover" role="link" tabindex="0">What the check doesn’t cover</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-drawing-sheet-title-block" role="link" tabindex="0">A custom drawing sheet and title block</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-text-variables" role="link" tabindex="0">Text variables beyond the commit hash</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-find-replace" role="link" tabindex="0">Find and replace across a project</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-colour-schemes-config" role="link" tabindex="0">Colour schemes and sharing your configuration</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c11-archiving-handover" role="link" tabindex="0">Archiving and handing a project to someone else</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-3d-models" role="link" tabindex="0">The 3D models</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="a-better-package" role="link" tabindex="0">A better package</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-test" role="link" tabindex="0">The test</a></li>
+      </ul>
+    </li>
+  </ul>
+</details>
+
+<p>Each recipe stands alone, so you can go to the one you need. The table has a list of all recipes in this chapter.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Recipe</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Autorouting with Freerouting</td>
+<td>Can a program route my board for me?</td>
+</tr>
+<tr>
+<td>Routing with an AI assistant</td>
+<td>Can an AI assistant route my board for me?</td>
+</tr>
+<tr>
+<td>Importing an EAGLE, Altium or CADSTAR design</td>
+<td>How do I bring a design from another program into KiCad?</td>
+</tr>
+<tr>
+<td>Opening a design made in an older KiCad</td>
+<td>How do I convert an old KiCad project without losing the original?</td>
+</tr>
+<tr>
+<td>Inheriting someone else’s design</td>
+<td>I’ve been given a project I didn’t draw. Where do I start?</td>
+</tr>
+<tr>
+<td>Panelising with KiKit</td>
+<td>How do I put several copies of my board on one panel?</td>
+</tr>
+<tr>
+<td>Creating a parametric 3D model for a part</td>
+<td>What do I do when a part has no 3D model?</td>
+</tr>
+<tr>
+<td>From board to enclosure: KiCad to FreeCAD</td>
+<td>How do I make a case that fits my board?</td>
+</tr>
+<tr>
+<td>A custom drawing sheet and title block</td>
+<td>How do I put my own fields in the title block?</td>
+</tr>
+<tr>
+<td>Text variables beyond the commit hash</td>
+<td>How do I write a value once and use it everywhere?</td>
+</tr>
+<tr>
+<td>Find and replace across a project</td>
+<td>How do I rename something on every sheet?</td>
+</tr>
+<tr>
+<td>Colour schemes and sharing your configuration</td>
+<td>How do I set up a second computer like the first?</td>
+</tr>
+<tr>
+<td>Archiving and handing a project to someone else</td>
+<td>How do I send a project that opens anywhere?</td>
+</tr>
+</tbody>
+</table>
+<p>Most of the recipes work on this volume’s project, the MCU datalogger. It’s a board of 50 by 26.5 mm that reads temperature, humidity and pressure from two sensors, and stores the readings in its own memory. The two sensors sit on a small ‘sensor island’ in one corner, which you can snap off and connect with a cable. You laid the board out in Chapter 6, Project: MCU Datalogger, Layout Two Ways, and Rev A was finished at the end of Chapter 8. Three recipes use boards that Adafruit and Olimex have published, because you can’t practise on your own board what to do with somebody else’s. </p>
+<blockquote>
+<p><strong>Where to find the project files.</strong> The projects of this volume are in a public repository on GitHub, <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol3-Projects</a>. The finished datalogger is the folder <code>datalogger/stages/14-rev-a-final/</code>. The scripts and settings files of this chapter are in the folder <code>ch11-recipes/</code>. When a recipe tells you to start from a stage, copy its folder to the place where you keep your own projects, outside the repository, and name the copy <code>datalogger</code>. </p>
+</blockquote>
+<p>Work on a copy in every recipe. Several of them delete tracks, convert files or change names on every sheet. With a copy, you can delete the folder and start again. Some recipes also ask you to commit your work. If your copy isn’t a Git repository yet, make it one first, as you did in Chapter 2, Version Control with Git.</p>
+<h2 id="sec:c11-freerouting">Autorouting with Freerouting</h2>
+<p>An ‘autorouter’ is a program that draws a board’s tracks and vias for you. You give it the placed parts, the nets and the clearances, and it looks for a path for each connection. KiCad doesn’t have an autorouter, but it can exchange files with one. It writes the board to a ‘Specctra DSN’ file (a text format for boards that many routers can read), and it reads the finished tracks back from a ‘Specctra session’ file, which has the extension <code>.ses</code>. In this recipe, you’ll route the datalogger in this way, and compare the result with the board that I routed by hand. </p>
+<p>The autorouter that I’ll use is Freerouting, a free and open-source program for Windows, macOS and Linux. Get it from the “Releases” page of its project, <a href="https://github.com/freerouting/freerouting" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/freerouting/freerouting</a>. I used version 2.6.0. The page has an installer for each operating system, which includes everything the program needs. It also has a single <code>.jar</code> file, which needs version 25 of Java on your computer. Freerouting sends usage statistics to its developers unless you tell it not to. To turn that off, start the <code>.jar</code> file with an extra option: </p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> freerouting-2.6.0.jar <span class="dt">\</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--usage_and_diagnostic_data.disable_analytics</span><span class="op">=</span>true</span></code></pre></div>
+<p>I chose the datalogger’s two-layer version for this test. With only two layers for the signals, the power and the ground, it’s the harder of our two layouts to route. It also exists as a finished board that I routed by hand, so we have something to compare with. Let’s prepare a copy without tracks.</p>
+<ol type="1">
+<li>Copy the folder <code>datalogger/stages/10-two-layer-routed/</code> from the repository to your own projects folder, and name the copy <code>autoroute</code>. Open its board in the PCB Editor.</li>
+<li>Choose Edit &gt; “Global Deletions…”, tick “Tracks &amp; vias” under “Items to Delete”, and click “OK”. In the status bar at the bottom of the window, “Track Segments” and “Vias” are now 0, and “Unrouted” is 184.</li>
+<li>Save the board with “Ctrl+S”.</li>
+<li>Choose File &gt; “Export” &gt; “Specctra DSN…”, and save the file as <code>datalogger.dsn</code> beside the board.</li>
+</ol>
+
+<p>Now, let’s route it.</p>
+<ol type="1">
+<li>Start Freerouting, choose File &gt; “Open…”, and open <code>datalogger.dsn</code>. The board appears with its pads and zones.</li>
+<li>Click the wand button in the toolbar (❶ in Figure 11.1). The router starts, and you can watch the tracks change as it works. The status bar (❷) reads “Autorouter is running. Click anywhere on the canvas to cancel.”</li>
+<li>Wait until it finishes, or click anywhere on the board to stop it. If you stop it early, the status bar tells you how many connections are left, for example “Autoroute Interrupted; 13 connections remain unrouted.”</li>
+<li>Choose File &gt; “Save as…”. Freerouting suggests the name <code>datalogger.ses</code> and the type “Specctra session file (*.ses)“. Save it beside the board.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_freerouting-window_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.1: Freerouting 2.6.0 with the datalogger. The wand (❶) starts the router, and the status bar (❷) tells you what it’s doing and how to stop it.</p>
+<p>On my computer, the router needed about seven minutes to route the board. Then a second stage, the optimiser, worked for another five minutes to improve the tracks that were already there. At the end, Freerouting reported that seven connections were unrouted, and that the board had no violations. </p>
+<p>Next, bring the tracks into KiCad.</p>
+<ol type="1">
+<li>Return to the PCB Editor, and choose File &gt; “Import” &gt; “Specctra Session…”. Select <code>datalogger.ses</code>. The status bar answers with “Session file imported and merged OK.”</li>
+<li>Press “B” to fill the zones. The ground connections of this board run through its zones. Until you fill them, KiCad shows connections as missing that the copper will make.</li>
+<li>Open Inspect &gt; “Design Rules Checker” and click “Run DRC”.</li>
+</ol>
+
+<p>KiCad’s DRC gives a different result from Freerouting’s. It finds errors of the type “Board edge clearance violation”, at tracks and vias that are too close to the edge of the board. Neither program made a mistake. They checked the board against different rules. The DSN file carries the width and the clearance of each net class, and Freerouting followed those. It doesn’t carry the minimum distance from copper to the board’s edge, which is 0.3 mm for this board, or the clearance to holes. Those are on the “Constraints” page of Board Setup, and KiCad doesn’t write them to the file. It doesn’t write your custom rules either, such as the ones you wrote in Chapter 7, Rules as Code: the Design Rule Language. An autorouter can’t follow a rule that isn’t in its file, so always check the result with KiCad’s DRC. </p>
+<p>Freerouting can read some of the missing rules from the KiCad project. You have to name the project files, joined with plus signs, when you start it from the command line. This line opens the three files, routes the board without your help, and writes the session file: </p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">java</span> <span class="at">-jar</span> freerouting-2.6.0.jar <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-de</span> datalogger.dsn+datalogger.kicad_pro+datalogger.kicad_pcb <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-do</span> datalogger.ses</span></code></pre></div>
+<p>On Windows, type it on one line, without the backslashes. If you’ve turned off the usage statistics, add that option here too. If you only put the project files in the same folder as the DSN file, Freerouting ignores them. The table shows my two results beside the board that I routed by hand. Yours may be a little different. </p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>By hand</th>
+<th>Freerouting, DSN alone</th>
+<th>Freerouting, with project files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unconnected items</td>
+<td>0</td>
+<td>14</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Copper too close to the edge</td>
+<td>0</td>
+<td>22</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Vias</td>
+<td>91</td>
+<td>95</td>
+<td>109</td>
+</tr>
+<tr>
+<td>Track on <code>F.Cu</code></td>
+<td>757 mm</td>
+<td>620 mm</td>
+<td>612 mm</td>
+</tr>
+<tr>
+<td>Track on <code>B.Cu</code></td>
+<td>514 mm</td>
+<td>357 mm</td>
+<td>473 mm</td>
+</tr>
+<tr>
+<td>USB D+</td>
+<td>17.5 mm, no vias</td>
+<td>21.0 mm, no vias</td>
+<td>20.0 mm, 2 vias</td>
+</tr>
+<tr>
+<td>USB D-</td>
+<td>17.3 mm, 2 vias</td>
+<td>17.2 mm, no vias</td>
+<td>21.3 mm, no vias</td>
+</tr>
+<tr>
+<td>Pieces of ground on <code>B.Cu</code></td>
+<td>4</td>
+<td>9</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+
+<p>The project files help, but they don’t solve the problem. About half of the errors at the edge are still there, and the board isn’t finished. KiCad also counts more missing connections than Freerouting did. With the DSN alone, Freerouting reported seven and KiCad finds 14, because some ground pads and pieces of ground zone were cut off when KiCad filled the zones around the new tracks. In the run with the project files, six of the seven missing connections are at U5, U6 and J3, the two sensors and the connector on the sensor island. The seventh joins two pieces of the ground zone. The island is the most crowded part of this board, with the least room for a track to get in. I routed it by hand with KiCad’s Shove mode, which moves the tracks that are already there to make space for a new one. </p>
+<p>You could connect the last seven yourself. The bigger problems are in the rows below them, at connections that Freerouting did complete:</p>
+<ol type="1">
+<li><strong>The USB pair.</strong> D+ and D- carry one signal between them, so the two tracks should have the same length and run side by side. On the board that I routed by hand, the lengths differ by 0.2 mm. Freerouting’s D- is 1.3 mm longer than its D+. The two tracks also take different ways, because D+ goes to the back of the board and returns.</li>
+<li><strong>The ground on the back.</strong> The tracks on <code>B.Cu</code> cut the ground zone into nine pieces, instead of the four of the hand-routed board. Figure 11.2 shows the two zones. Around the USB connector, Freerouting’s board doesn’t have any ground on this layer. In Chapter 5, Going Multi-Layer, you learned that the return current of a fast signal flows in the ground under its track. Each cut makes that current take a longer way.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_hand-vs-autorouted_v10.png" style="width:100.0%" /></p>
+<p>Figure 11.2: The back copper layer of the two-layer datalogger, with its ground zone filled. At the left, the board that I routed by hand. At the right, Freerouting’s result with the project files, with the zone in nine pieces and no ground around the USB connector.</p>
+<p>An autorouter looks for a path that keeps the clearances. The DSN file doesn’t tell it which net is a clock, which one is a supply, or why the ground zone should stay in one piece. On the datalogger, those questions decided most of my routing, so I wouldn’t use an autorouter for this board. There are two situations where I would consider one:</p>
+<ol type="1">
+<li><strong>A slow board with room to spare.</strong> On a board of switches, LEDs and connectors, almost any path is a good path, and drawing the tracks is only repetitive work.</li>
+<li><strong>A quick test of a placement.</strong> Let the router work for a few minutes on a copy, before you’ve drawn any track. If it leaves many connections in one area, that area is too crowded, and you can move the parts while it’s still easy. Then delete the copy and route the board yourself, or with the next recipe.</li>
+</ol>
+<h2 id="sec:c11-ai-routing">Routing with an AI assistant</h2>
+<p>An AI assistant can also route a board. It works differently from an autorouter, because you can tell it in words what the board needs, and it can read the schematic to find out what each net does. In this recipe, I gave Claude Opus 5.6 the same two-layer datalogger that I gave to Freerouting, with the same placement and without any tracks. We’ll compare its result with Freerouting’s and with mine. </p>
+<h3 id="preparing-the-board-and-the-specification">Preparing the board and the specification</h3>
+<p>This time, the assistant also has to draw the ground zone. Freerouting doesn’t make zones. The one in its result was already on the board that I gave it, and KiCad filled it. So the preparation has one more step.</p>
+<ol type="1">
+<li>Copy the folder <code>datalogger/stages/10-two-layer-routed/</code> to an empty folder, and name the copy <code>datalogger</code>. Open its board in the PCB Editor.</li>
+<li>Delete the tracks and the vias with Edit &gt; “Global Deletions…”, as in the last recipe.</li>
+<li>Click the outline of the ground zone, and press “Delete”. Don’t delete the rule areas, because they’re part of the board’s requirements.</li>
+<li>Save the board, and close KiCad.</li>
+<li>Beside the <code>datalogger</code> folder, write the file <code>SPECIFICATION.md</code>.</li>
+</ol>
+
+<p>The method is the one from Chapter 8, Automating KiCad: kicad-cli and Python on the Files, in its section on commissioning a script. This is my specification:</p>
+<blockquote>
+<p>Route a KiCad 10 board. The project is in the folder <code>datalogger</code>. The board has two layers. Its parts are placed, and it has no tracks, no vias and no copper zones.</p>
+<p>What comes out: the same project in a new folder, <code>routed</code>, with the board finished. Also write <code>NOTES.md</code>, one page at most: the order in which you routed the nets, and the reason for each decision that a designer would want to know about.</p>
+<p>The finished board:</p>
+<ol type="1">
+<li>Every connection is made.</li>
+<li>It has a ground zone on both layers, filled.</li>
+<li>KiCad’s DRC, with the project’s own rules and with the zones refilled, reports no error and nothing unconnected, except the four violations at J1 that the project already excludes.</li>
+<li>Read the schematic before you route. Decide what each net needs from its function: the USB pair, the crystals, the supplies, the bus, and the slow signals.</li>
+<li>Keep the ground on the back in as few pieces as you can, and connect the ground of both layers with vias.</li>
+<li>The corner with U5, U6 and J3 is a sensor island, joined to the board by two narrow bridges. Someone may cut the bridges and connect the island with a cable. The rest of the board must still work without it.</li>
+</ol>
+<p>What you must not change: the position of any part, the outline, the rule areas, the design rules, the net classes and the schematic. Change nothing in the folder <code>datalogger</code>.</p>
+<p>What you may use: Python, KiCad’s <code>pcbnew</code> module, <code>kicad-cli</code>, and any program that you write yourself. Don’t use an existing autorouter. Use only the files in this folder, and nothing else on this computer about this board.</p>
+<p>Check the finished file with KiCad’s DRC, not with your own program. Then look at a plot of each copper layer, and improve what you wouldn’t accept from a colleague.</p>
+</blockquote>
+
+<p>Requirements 4 to 6 are the ones that I couldn’t give to Freerouting, because a DSN file doesn’t have a place for them. The last paragraph matters as much. If the assistant judges the board with its own program, a mistake in that program stays hidden.</p>
+<h3 id="running-the-session">Running the session</h3>
+<p>Open a terminal in the folder that holds <code>SPECIFICATION.md</code>, and start a new session:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--model</span> claude-opus-5-6 <span class="at">--effort</span> medium</span></code></pre></div>
+<p>Here, <code>claude</code> starts Claude Code, and <code>--model</code> chooses the model by its full name. The <code>--effort</code> option sets how much the model thinks before it acts. I used <code>medium</code>, which is less than the High setting of this book’s other commissions. Then type “Read SPECIFICATION.md and do what it asks. Save your scripts in this folder.” The assistant writes programs and runs them on your computer, so give it a copy of the project, and read what it asks permission to do. </p>
+<p>My session took 38 minutes, and it didn’t ask any questions. At the prices of Anthropic’s API, it would have cost a little under five US dollars. It worked in three stages: </p>
+<ol type="1">
+<li><strong>It planned the critical tracks.</strong> It read the schematic, and then wrote a script with the coordinates of the USB pair, the crystals, the supplies and the tracks over the bridge to the island.</li>
+<li><strong>It wrote its own router for the other nets.</strong> The program gives each millimetre of track a cost, and a track on the back costs between three and nine times as much as one on the front. That keeps the ground on the back whole. The assistant ran the program many times from different starting points, and kept the best boards.</li>
+<li><strong>It looked at the plots and corrected its work.</strong> For example, in one good result the reset line, <code>NRST</code>, ran past the USB supply parts. The assistant closed that part of the board to signals, and routed the nets again.</li>
+</ol>
+
+<h3 id="comparing-the-three-boards">Comparing the three boards</h3>
+<p>Test the result yourself, even if the assistant says that it passes. I ran KiCad’s DRC with the zones refilled, and compared the parts, the outline, the rule areas and the project files with the originals. They hadn’t changed. I also ran <code>check_island.py</code>, the script from Chapter 8 that removes the sensor island and looks for nets that fall apart. The table has the three boards, with the better of the two Freerouting results. </p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Routed by me</th>
+<th>Freerouting, with project files</th>
+<th>Claude Opus 5.6, Medium</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unconnected items</td>
+<td>0</td>
+<td>7</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Copper too close to the edge</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Vias, all nets</td>
+<td>91</td>
+<td>109</td>
+<td>163</td>
+</tr>
+<tr>
+<td>Vias on ground</td>
+<td>23</td>
+<td>44</td>
+<td>74</td>
+</tr>
+<tr>
+<td>Track on <code>F.Cu</code></td>
+<td>757 mm</td>
+<td>612 mm</td>
+<td>726 mm</td>
+</tr>
+<tr>
+<td>Track on <code>B.Cu</code></td>
+<td>514 mm</td>
+<td>473 mm</td>
+<td>217 mm</td>
+</tr>
+<tr>
+<td>USB D+</td>
+<td>17.5 mm, no vias</td>
+<td>20.0 mm, 2 vias</td>
+<td>15.8 mm, no vias</td>
+</tr>
+<tr>
+<td>USB D-</td>
+<td>17.3 mm, 2 vias</td>
+<td>21.3 mm, no vias</td>
+<td>16.6 mm, 2 vias</td>
+</tr>
+<tr>
+<td>Pieces of ground on <code>B.Cu</code></td>
+<td>4</td>
+<td>9</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Pieces of ground on <code>F.Cu</code></td>
+<td>16</td>
+<td>28</td>
+<td>26</td>
+</tr>
+<tr>
+<td>Works without the island</td>
+<td>no, see below</td>
+<td>can’t be tested</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+
+<p>The assistant finished the board, and Freerouting didn’t. The largest difference is on the back (Figure 11.3). The ground there is in one piece, and it covers more of the board than on mine. My board has more than twice as much track on that layer, and those tracks cut the zone into four pieces. By this measure, the assistant’s board is better than the one that I routed by hand. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_ai-routed_v10.png" style="width:100.0%" /></p>
+<p>Figure 11.3: The datalogger routed by Claude Opus 5.6, with its ground zones filled. At the left, the back copper layer, on the same scale as the two boards in Figure 11.2. Its ground is in one piece. At the right, the front copper layer, which has most of the tracks.</p>
+<p>A note about the last row: my board fails that test because of <code>FRAM_WP</code>, which crosses to the island and returns. I routed it that way on purpose in Chapter 6, so that you could find the mistake with a rule in Chapter 7. Don’t count that row against routing by hand. Freerouting’s board can’t be tested, because the script needs a board without missing connections. </p>
+<p>The AI assistant’s board also has costs, which the DRC doesn’t report:</p>
+<ol type="1">
+<li><strong>More vias.</strong> It has 72 more than mine. Of those, 51 connect the two ground layers, which is useful. The other 21 are on signals and supplies. The line <code>U1-RXD</code> alone has eight. That’s acceptable for a slow serial line, but I wouldn’t accept it for a fast signal.</li>
+<li><strong>Holes under U1.</strong> Five of the ground vias are in the large pad under the chip, and they’re open. During soldering, solder can flow into them and away from the pad. The assistant’s notes mention the five vias, and recommend that you ask the assembler whether to have them plugged.</li>
+<li><strong>A divided ground on the front.</strong> The tracks that aren’t on the back are on the front, and they leave the ground there in 26 pieces. The vias join those pieces to the back.</li>
+</ol>
+
+<p>The comparison has limits. It’s one session on one board, and nobody has built the result. Another session will give you a different board, and it may be a worse one. The three boards also didn’t have the same requirements. The assistant was asked for a whole ground on the back, and Freerouting can’t receive that request. My own board had to carry a planned mistake.</p>
+<p>The result also depends on the model and its effort setting. I used Medium, and there are three higher settings: <code>high</code>, <code>xhigh</code> and <code>max</code>. At a higher setting, the same model spends more time on the problem, so I’d expect a different and better board. More capable models will come after this one, and I expect them to route better still. Keep your specification and your tests, because you can give the same board to the next model and compare the results.</p>
+<p>What you write in the specification has a direct effect on the board. Mine asked for the ground on the back in as few pieces as possible, and the assistant delivered one piece. It didn’t say anything about the number of vias, and the board has 163 of them. I could have asked for as few vias as possible, for the shortest USB pair, or for wider supply tracks. Such requirements often conflict with each other. On this board, a signal that has to cross another one needs vias and a short track on the back, or a longer way round on the front. So before you write the specification, do this:</p>
+<ol type="1">
+<li>List what’s important for your board, such as a whole ground, a short USB pair, or few vias.</li>
+<li>Put the list in order, and decide which requirement gives way when two of them conflict.</li>
+<li>Write the order into the specification. For example: “Keep the ground on the back in one piece, even if that needs more vias. After that, use as few vias as you can. Don’t make the USB pair longer to save a via.”</li>
+</ol>
+<p>If you leave the order out, the assistant chooses one for you. Its notes may tell you what it chose, as mine did when they explained the eight vias on <code>U1-RXD</code>. </p>
+<p>Even so, I’d use an assistant for a board like this one, where I wouldn’t use Freerouting. The reason is the specification. You decide what the board needs and write it down, and the assistant can work towards it. You still have to know that the USB pair stays together and why the ground should be whole, because otherwise you can’t ask for it or check it. Read the notes, run the DRC, and look at both layers before you order.</p>
+<p>The specification, the notes, the scripts and the finished board are in <code>ch11-recipes/ai-routing/</code>, as the assistant delivered them. The scripts are there for you to read. They were written for this board, and they use a temporary folder, <code>/tmp/w</code>, that you’d have to set up again. </p>
+<h2 id="sec:c11-importing-foreign-design">Importing an EAGLE, Altium or CADSTAR design</h2>
+<p>KiCad can open designs that were made in other programs. The most common reason to need this today is EAGLE. Many open-source boards of the last fifteen years were drawn in it, and Autodesk ended its sale and support on 7 June 2026. You can no longer download EAGLE, and the subscription licences no longer work. Only the older perpetual licences, from before Autodesk bought the program, continue to run on the computers where they’re installed. If you have EAGLE files, or if you find a board that you’d like to build on, import it while you can still remember what the design should look like. </p>
+<p>In the project manager, File &gt; “Import Non-KiCad Project…” opens a menu with a line for each program: Altium, CADSTAR, EAGLE, PADS, gEDA / Lepton EDA, and two others. Each line imports the schematic and the board together, as a new KiCad project. In this recipe, you’ll import an EAGLE board and check what arrived. The checks are the same whichever program the design comes from. </p>
+<p>The board is Adafruit’s Feather RP2040 Adalogger, a small microcontroller board with a slot for an SD card. Its files are at <a href="https://github.com/adafruit/Adafruit-Feather-RP2040-Adalogger-PCB" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/adafruit/Adafruit-Feather-RP2040-Adalogger-PCB</a>, under the licence CC BY-SA 3.0. That licence lets you change and share the design if you credit Adafruit and publish your version under the same licence. Download the repository with the green “Code” button and “Download ZIP”, and unpack it. You need two files, the schematic (<code>.sch</code>) and the board (<code>.brd</code>). Copy them to an empty folder. They must have the same name apart from the extension, because KiCad uses the name to find the second file when you’ve chosen the first. I renamed mine to <code>adalogger.sch</code> and <code>adalogger.brd</code>, to have shorter names in the project. </p>
+<h3 id="the-import">The import</h3>
+<ol type="1">
+<li>In the project manager, choose File &gt; “Import Non-KiCad Project…” &gt; “EAGLE Project…”, and select <code>adalogger.sch</code>.</li>
+<li>KiCad asks where to put the new project, in a window called “KiCad Project Destination”. Choose a folder. If the folder isn’t empty, a “Confirmation” window offers to create a new empty one for the project. Accept it, so that the EAGLE files and the KiCad files stay apart.</li>
+<li>The Schematic Editor and the PCB Editor open, and then the window “Edit Mapping of Imported Layers” (Figure 11.4). EAGLE has its own set of layers, and KiCad needs to know where each one goes. Click “Auto-Match Layers” (❶). KiCad moves the layers that it recognises to the “Matched Layers” list (❷).</li>
+<li>Look at the layers that are left on the “Unmatched Layers” side (❸). An asterisk after a name marks a layer that you must map before you can continue. For any other layer, decide if you need what’s on it. If you do, select the layer and a KiCad layer beside it, and click the “&gt;” button. Then click “OK”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_layer-map_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.4: The layer mapping after “Auto-Match Layers” (❶). The matched pairs are in the list at the right (❷). The EAGLE layers that KiCad didn’t match stay at the left (❸).</p>
+<p>KiCad drops the polygons on a layer that you leave unmapped, and shows a notice that says so. For EAGLE’s drawing layers, such as <code>tOrigins</code>, that’s usually fine. If the notice names a layer that you wanted, close the project without saving it, and import again. </p>
+<p>Both editors now have “[Unsaved]” in their titles. Press “Ctrl+S” in each of them, because saving one doesn’t save the other. Then look at the project’s folder. The import wrote a symbol library and a footprint library with everything that the design uses, and the two library tables that point to them. The two pages of the EAGLE schematic became two sheets side by side, without a root sheet above them. </p>
+<h3 id="the-zones-and-the-clearance">The zones and the clearance</h3>
+<p>The status bar of the PCB Editor says that 74 connections are unrouted. This is a board that Adafruit manufactures, so that can’t be right. The connections run through the copper zones, and an imported zone is an outline without copper until you fill it. Press “B”, and “Unrouted” goes to 0. </p>
+<p>Now open Inspect &gt; “Design Rules Checker”, and click “Run DRC”. It finds more than 500 violations, and most of the errors are about clearance. Before you look at any of them on the board, read a few in the list. Most of them say “clearance 0.2000 mm; actual 0.1778 mm”. When hundreds of errors have the same two numbers, look for one wrong setting. In EAGLE, this design had a clearance of 7 mil, which is 0.1778 mm. The import carried that value to the “Constraints” page of Board Setup, but it left KiCad’s own default, 0.2 mm, in the net classes. The DRC uses the larger of the two, so it asks for more distance than the designer did. </p>
+<ol type="1">
+<li>Open File &gt; “Board Setup…”, and go to “Net Classes” under “Design Rules”.</li>
+<li>In the “Clearance” column, type 0.1778 in each of the three rows, “Default”, “lowpower” and “power”. Click “OK”.</li>
+<li>Run the DRC again.</li>
+</ol>
+
+<p>One number accounted for 312 of the errors. If you had started to fix them one by one, you would have moved tracks on a board that was correct. </p>
+<p>The errors that remain are different from each other, and you have to read them (Figure 11.5). On this board, they’re in four groups:</p>
+<ol type="1">
+<li><strong>Shorts at Q3.</strong> Q3 is a transistor, and its footprint has a copper polygon that lies over a pad and two tracks of the net <code>VBAT</code>. In EAGLE, the polygon was part of the package. In KiCad, it’s a piece of copper without a net, so the DRC reports a short to <code>VBAT</code>. The copper is intended, and it doesn’t touch any other net.</li>
+<li><strong>Clearance at the USB connector X6.</strong> The connector has two unplated holes for its plastic pegs, and they’re very close to its own pads and to the tracks of <code>VBUS</code>. The positions of the holes and pads come from the part, so you can’t move them.</li>
+<li><strong>Courtyards that overlap.</strong> Adafruit placed some resistors and capacitors closer together than their courtyards allow. The board is in production, so the parts fit. On your own import, look at each pair in the 3D viewer.</li>
+<li><strong>Thermal reliefs with one spoke.</strong> Some <code>GND</code> pads connect to the zone with one spoke, and the zone asks for two. The connection exists, but it’s thinner than KiCad expects.</li>
+</ol>
+<p>Five more errors can be assigned to the first two groups. They say “Front solder mask aperture bridges items with different nets”, and they’re also at Q3 and X6, with the same causes. One last error is outside the four groups: a text on the board, <code>${REV}</code>, which KiCad reads as a text variable without a value.</p>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_import-drc_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.5: The DRC on the imported board, after the clearance in the net classes is corrected. The selected short is at Q3, where the footprint’s own copper touches a pad and tracks of <code>VBAT</code>.</p>
+<p>For the errors at Q3 and X6, right-click the violation and choose to exclude it, with a comment that gives the reason, as you did in Chapter 7 in the section on keeping exclusions under version control. Do the same for the courtyards and the thermal reliefs that you’ve looked at and accept. Everything else in the list, apart from <code>${REV}</code>, is a warning, nearly always about silkscreen or text. The warnings can wait.</p>
+<h3 id="the-schematic">The schematic</h3>
+<p>The DRC compares the board with the schematic when you tick “Test for parity between PCB and schematic”. Do that now. There are many differences, but they aren’t all important: </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Difference</th>
+<th>What it means here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Extra footprints</td>
+<td>Items that are only on the board. Nearly all of them are the text labels beside the pins, which EAGLE keeps as parts.</td>
+</tr>
+<tr>
+<td>Net conflicts</td>
+<td>A pad has one net name on the board and another in the schematic. Check each one.</td>
+</tr>
+<tr>
+<td>Field and symbol mismatches</td>
+<td>A value differs, or a field of the symbol, such as <code>ROT</code> or <code>BOM</code>, isn’t on the footprint. Correct it only if you use the field.</td>
+</tr>
+</tbody>
+</table>
+
+<p>Start with the net conflicts, because only they can mean that the board and the schematic describe different circuits. On this board, none of them does. The import gave different names to the same net, and I found three kinds:</p>
+<ol type="1">
+<li><strong>Automatic names.</strong> EAGLE called a net <code>N$5</code>, and KiCad’s schematic calls it <code>Net-(IC1-XIN)</code>.</li>
+<li><strong>Names with a slash.</strong> The board has <code>CMD/MOSI</code>, and the schematic has <code>CMD{slash}MOSI</code>, which is how KiCad stores a slash inside a name.</li>
+<li><strong>Unconnected pins.</strong> KiCad’s schematic gives a name to a pin that isn’t connected, and the pad on the board doesn’t have a net.</li>
+</ol>
+<p>To check a conflict of your own, click it in the list and note the pads that are on the net on the board. Then compare them with the pins on the net in the schematic. If they’re the same, only the name differs. If they aren’t, the board and the schematic disagree, and you have to find out which one is right. The next recipe has an example of that. </p>
+<p>Then run the ERC in the Schematic Editor. Most of what it reports on this design are wire ends that don’t meet a pin, and power pins that aren’t driven, because EAGLE doesn’t have KiCad’s power flags. Look at each wire end, since an unconnected wire can also be a real mistake. </p>
+<p>Follow the same order after any import. Fill the zones first, then correct the clearance in the net classes, then look at shorts, then at the net conflicts, and leave the warnings for last. Each of the early steps removes a large number of false reports, so the later ones have shorter lists.</p>
+<h3 id="altium-cadstar-and-the-command-line">Altium, CADSTAR and the command line</h3>
+<p>I haven’t tried the Altium and CADSTAR importers, because I couldn’t find designs in those formats with a licence that allows me to use them here. This is what KiCad’s manual says about them. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Program</th>
+<th>Files</th>
+<th>What to check after the import</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Altium</td>
+<td>A project (<code>.PrjPcb</code>) with its sheets and board, or a single <code>.SchDoc</code> or <code>.PcbDoc</code></td>
+<td>Embedded documents and images aren’t imported. Complex design rules are simplified, and the rules for differential pairs may be incomplete.</td>
+</tr>
+<tr>
+<td>CADSTAR</td>
+<td>The archive formats, <code>.csa</code> for the schematic and <code>.cpa</code> for the board</td>
+<td>Template areas and some constraints may be simplified.</td>
+</tr>
+<tr>
+<td>EAGLE</td>
+<td>Files from version 6 or later</td>
+<td>Older files are in a different format. Someone with a working EAGLE has to open and save them in a newer version first.</td>
+</tr>
+</tbody>
+</table>
+
+<p>There’s also a command, <code>kicad-cli pcb import</code>, which imports a board without opening KiCad. It doesn’t have an equivalent for schematics. When I used it on the Adalogger, it wrote a board with items on undefined layers, because nobody was there to answer the questions about the layers. The other <code>kicad-cli</code> commands then refused the file, and told me to open it in the PCB Editor. For a single design, use the project manager. </p>
+<h2 id="sec:c11-older-kicad-design">Opening a design made in an older KiCad</h2>
+<p>KiCad opens the files of its older versions, back to the early ones, and converts them when you save. Files from KiCad 6 and later convert without much work, because the format has stayed similar. KiCad 5 and earlier used other formats for the schematic and the symbol libraries, so a project from that time needs a few more steps. In this recipe, you’ll convert one, and you’ll use the DRC to find a mistake that has been in the design since long before the conversion.</p>
+<p>The project is Olimex’s MOD-BME280, Rev. B, a small module with the same Bosch BME280 sensor that the datalogger has as U6. Olimex drew it in KiCad 5.1.5, and published it under the licence GPL-3.0 at <a href="https://github.com/OLIMEX/MOD-BME280" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/OLIMEX/MOD-BME280</a>. Download the repository, and find the folder <code>HARDWARE/MOD-BME280-Rev.B</code>. Don’t use the newer <code>MOD-BME280-Rev.B1</code>, which is beside it. Olimex saved that one in KiCad 7, and corrected the mistake that you’ll look for here. </p>
+<h3 id="the-conversion">The conversion</h3>
+<p>Copy the folder first, or commit it to Git as in Chapter 2, Version Control with Git. KiCad treats the two files of the design differently when you save them. The schematic goes to a new file, with the extension <code>.kicad_sch</code>, and the old <code>.sch</code> stays beside it. The board keeps its name and its extension, so the converted board replaces the original. If you don’t have a copy, and you find later that something changed, you can’t compare. </p>
+<ol type="1">
+<li>In the project manager, choose File &gt; “Open Project…”, and select <code>MOD-BME280_RevB.pro</code>, the old project file. KiCad makes a new one with the extension <code>.kicad_pro</code>.</li>
+<li>Open the schematic. A banner at the top reads “This file was created by an older version of KiCad. It will be converted to the new format when saved.” (Figure 11.6). Press “Ctrl+S”.</li>
+<li>Open the board. The same banner appears there. Press “Ctrl+S” again.</li>
+<li>Close KiCad, and open the file <code>sym-lib-table</code> in a text editor.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_older-version-banner_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.6: The schematic of the MOD-BME280, drawn in KiCad 5, as it opens in KiCad 10. The banner tells you that saving converts the file.</p>
+<p>A KiCad 5 schematic keeps copies of its symbols in a separate file, the ‘cache library’. During the conversion, KiCad adds that file to the project’s symbol library table, with the complete path on your computer. On another computer, the path doesn’t exist. Find the line with <code>MOD-BME280_RevB-cache</code>, and replace the folder part of its path with <code>${KIPRJMOD}</code>, the variable that always holds the project’s own folder: </p>
+<pre><code>(uri &quot;${KIPRJMOD}/MOD-BME280_RevB-cache.lib&quot;)</code></pre>
+<p>You can also convert files with <code>kicad-cli</code>, which is useful when you have many: </p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it converts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kicad-cli pcb upgrade FILE</code></td>
+<td>A board, including one from KiCad 5. It writes over the file.</td>
+</tr>
+<tr>
+<td><code>kicad-cli sch upgrade FILE</code></td>
+<td>A schematic from KiCad 6 or later. It can’t read a KiCad 5 <code>.sch</code>.</td>
+</tr>
+<tr>
+<td><code>kicad-cli sym upgrade -o NEW.kicad_sym OLD.lib</code></td>
+<td>A symbol library, including one from KiCad 5. It writes a new file.</td>
+</tr>
+<tr>
+<td><code>kicad-cli fp upgrade FOLDER</code></td>
+<td>A footprint library.</td>
+</tr>
+</tbody>
+</table>
+
+<p>For a KiCad 5 schematic, <code>sch upgrade</code> stops with the message “Expecting ‘(’”, because the old format isn’t the one that it knows. Open that schematic in KiCad’s window, as you did above.</p>
+<h3 id="the-checks-after-the-conversion">The checks after the conversion</h3>
+<p>Run the ERC, then the DRC with “Test for parity between PCB and schematic” ticked. The ERC reports missing symbol and footprint libraries, because Olimex’s libraries aren’t in the repository, and two power pins that aren’t driven. None of these comes from the circuit. </p>
+<p>The DRC has 28 violations of its own, and two of them say that nets are shorted. Both are at SJ1, a solder jumper that’s closed by a piece of copper in its footprint. The copper joins two pads on purpose, so it isn’t a fault. Most of the others are about missing libraries, or about the pads of P2, which are close to the edge of the board. </p>
+<p>The parity test lists net conflicts, and most of them are only names, as in the previous recipe. KiCad 5 and KiCad 10 make automatic names in different ways, so the 3.3 V net is <code>Net-(C1-Pad1)</code> on the board and <code>Net-(U1-CSB)</code> in the schematic. Four of the conflicts are different. They’re all at P2, the four-pin connector of the module, and this is one of them: </p>
+<pre><code>Pad net (GND) doesn&#39;t match net given by schematic (/SCL)</code></pre>
+<p><code>GND</code> and <code>/SCL</code> aren’t two names for the same net. According to the schematic, pin 1 of P2 is the clock of the I2C bus. On the board, pad 1 is ground. The other three pins disagree in the same way, and the order on the board is the reverse of the one in the schematic (Figure 11.7). </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_p2-pin-order_v10.png" style="width:65.0%" /></p>
+<p>Figure 11.7: The pins of P2 in the Rev. B schematic and on the board. Each line joins the same signal on the two sides. The order is reversed.</p>
+<p>You might think that the conversion caused this, but it didn’t. The original files, read as text, already have the two orders, and so does the PDF of the schematic that Olimex published. KiCad converted both files correctly. </p>
+<p>A net conflict tells you that the two files disagree. It can’t tell you which one is right, so you need other evidence. For this module there are three sources, and they all agree:</p>
+<ol type="1">
+<li><strong>The user manual</strong> says that pins 1 to 4 of P2 are GND, 3.3 V, SDA and SCL.</li>
+<li><strong>The silkscreen</strong> of the board names the pins in that order.</li>
+<li><strong>The previous revision</strong>, Rev. A1, has the same order in its schematic. In Rev. B, the symbol of P2 is mirrored, and its wires stayed where they were. That’s how the numbers were reversed.</li>
+</ol>
+
+<p>So the board is right, and the module works as Olimex describes it. The mistake is only in the Rev. B schematic. It could still harm you if you used that schematic as your source, for example to wire a cable or to design a board that the module plugs into. Ground and the clock would be exchanged, and so would the supply and the data line. I reported it to Olimex in December 2026, and they published a corrected schematic, Rev. B1, on the same day. The board didn’t change. </p>
+<p>To correct your own copy, select the symbol of P2 in the Schematic Editor, and mirror it horizontally with “X”. Its pins are now one place away from their wires, so move the symbol to the left with “M” until all four pins meet a wire again. Save, and run the parity test. Three of the conflicts at P2 are gone. The fourth, at pad 2, is only the two names of the 3.3 V net. You can compare your result with the schematic in <code>MOD-BME280-Rev.B1</code>, where P2 has the same order. </p>
+<p>Run this test on every design that you didn’t draw, even when it was manufactured and works. The people who built the board used the board file, so nobody had to notice that the schematic said something else.</p>
+<h2 id="sec:c11-inheriting-design">Inheriting someone else’s design</h2>
+<p>One day, you’ll probably want to work with a KiCad project that you didn’t draw. Maybe you inherited the project from a colleague who left, or a client wants a change in a project that another contractor drew, or you’ve found an open-source board that does almost what you need. The files open, but you don’t know why anything is the way it is. This recipe is a way to get to know such a project in one sitting, before you change anything in it.</p>
+<p>I’ve used Olimex’s ESP32-C6-DevKit-Lipo, Rev. B, a small development board with an ESP32-C6 module, two USB-C connectors and a battery charger. It’s at <a href="https://github.com/OLIMEX/ESP32-C6-DevKit-LiPo" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/OLIMEX/ESP32-C6-DevKit-LiPo</a>, in the folder <code>HARDWARE/ESP32-C6-DevKit-Lipo.Rev.B</code>. It’s a typical case. The design is complete, the board is in production, the files are from an older KiCad (version 7), and the libraries that it was drawn with aren’t there. </p>
+<h3 id="the-licence">The licence</h3>
+<p>Read the licence before you read the schematic, because it decides what you may do with your work. This board has the CERN Open Hardware Licence, version 2, strongly reciprocal, or CERN-OHL-S. A ‘reciprocal licence’ lets you use and change a design on the condition that you share your version under the same licence. In practice, it asks for the following: </p>
+<ol type="1">
+<li><strong>If you give the changed design to anyone</strong>, keep Olimex’s notices, add a notice with the date and a short description of what you changed, and put the whole design under CERN-OHL-S.</li>
+<li><strong>If you give or sell boards made from it</strong>, give the people who receive them the complete source files, or tell them where to find them.</li>
+</ol>
+
+<p>If you only change the board for yourself, neither applies. If you plan a product whose files you want to keep private, a design with this licence is the wrong starting point, and it’s better to find that out today than after a month of work. If a project doesn’t have a licence, you don’t have permission to share it. Ask the owner.</p>
+<h3 id="the-original-the-conversion-and-the-baseline">The original, the conversion and the baseline</h3>
+<p>Put the project under Git before you open it, and commit the files as you received them. Chapter 2, Version Control with Git, explains the commands. Then open the project, save the schematic and the board in the new format, and commit again. You now have the original and the converted version in two separate commits, and you can compare them. The previous recipe has the details of a conversion. </p>
+<p>You may have expected errors about missing symbols, since the Olimex libraries aren’t in the repository. The design opens and looks complete. A KiCad schematic carries a copy of each symbol that it uses, and a board carries a copy of each footprint. You only need the libraries when you want to add another part of the same kind, or edit one. </p>
+<p>Next, record the design’s condition. A ‘baseline’ is the result of all the checks before your first change. Without one, you can’t tell later which problems were already there and which are yours. You can run the checks in the two editors, or with these commands, which write the results to files that you can commit: </p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> sch erc <span class="at">--severity-all</span> <span class="at">-o</span> baseline-erc.rpt <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  ESP32-C6-DevKit-Lipo_Rev_B.kicad_sch</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> pcb drc <span class="at">--severity-all</span> <span class="at">--schematic-parity</span> <span class="dt">\</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> baseline-drc.rpt ESP32-C6-DevKit-Lipo_Rev_B.kicad_pcb</span></code></pre></div>
+<p>This is the baseline of the Olimex board:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it found</th>
+<th>How many</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ERC</td>
+<td>Symbol library not found</td>
+<td>128</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>ERC</td>
+<td>Footprint library not found</td>
+<td>76</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>ERC</td>
+<td>Wire end not connected</td>
+<td>54</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>Silkscreen too close to the edge</td>
+<td>98</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>Footprint library not found</td>
+<td>84</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>Silkscreen overlaps</td>
+<td>74</td>
+<td>warning</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>Thermal relief with too few spokes</td>
+<td>2</td>
+<td>error</td>
+</tr>
+<tr>
+<td>DRC</td>
+<td>Unconnected items</td>
+<td>0</td>
+<td></td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>Fields and attributes that differ</td>
+<td>8</td>
+<td>warning</td>
+</tr>
+</tbody>
+</table>
+
+<p>More than 500 messages look like a design in poor condition, so sort them by kind before you decide. More than half are about the libraries that we don’t have. The silkscreen messages are about text and lines, not about copper. All the nets are connected, and the parity test doesn’t report any net conflict, so the schematic describes the board that was made. Olimex manufactures this board, and nothing in the list says that they shouldn’t. </p>
+<p>Don’t start by cleaning this up. Each correction is a change to a design that you don’t understand yet, and it makes the difference between your files and the original harder to read. Two groups are useful to look at now. Click a few of the wire ends, to see whether they’re deliberate, and look at the two pads with thin thermal reliefs. Write down what you find.</p>
+<h3 id="the-libraries">The libraries</h3>
+<p>You can recover the missing libraries from the design itself, because it holds a copy of everything. This is useful as soon as you want to add a part, and it removes the messages about libraries, so that a new message is easier to notice.</p>
+<ol type="1">
+<li>In the Schematic Editor, choose File &gt; “Export” &gt; “Symbols…”. Click “New Library…”, and name the library <code>olimex-devkit</code> in the project’s folder. KiCad adds it to the project’s library table.</li>
+<li>Tick “Include power symbols in export” and “Update schematic symbols to link to exported symbols”. Neither is ticked by default. Click “OK”, and save the schematic.</li>
+<li>In the PCB Editor, choose File &gt; “Export” &gt; “Footprints…”. Make a new library in the same way, and tick “Update board footprints to link to exported footprints”. Click “OK”, and save the board.</li>
+<li>The schematic still names the old footprint libraries, so the two files now disagree about the source of each footprint. In the Schematic Editor, choose Tools &gt; “Update Schematic from PCB…”. Under “Update”, keep “Footprint assignments” ticked, and clear “Reference designators”, “Values”, “Attributes”, “Other fields” and “Net names” (Figure 11.8). The two boxes that begin with “Prefer” can stay ticked, because they only decide how a change of nets is drawn. Read the list of changes, click “Update Schematic”, and save.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_update-schematic_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.8: “Update Schematic from PCB” with “Footprint assignments” ticked (❶). The list (❷) shows every change before you make it. Here, each line replaces the name of an old library with <code>olimex-devkit</code>.</p>
+<p>Be careful with the boxes in the last step. That command copies data from the board to the schematic, and it takes empty values too. With all the boxes ticked on this design, it would delete the link to the datasheet of a USB connector, because the link is only in the schematic. If you can’t choose the command, open the project from the project manager, so that KiCad has both files. </p>
+<p>Run the ERC again, and only the 54 wire ends are left. In the DRC, most footprints now “don’t match” their library copies, in small details such as text. Leave the footprints as they are. Don’t use “Update Footprints from Library…” with KiCad’s own library or one that you’ve downloaded. A footprint with the same name can have different pads, and the tracks would no longer meet them. Commit the project again. </p>
+<h3 id="reading-the-design">Reading the design</h3>
+<p>Now you can read the circuit. I recommend this order for a board that is not familiar (Figure 11.9). Write one page of notes as you go:</p>
+<ol type="1">
+<li><strong>Power.</strong> Where does it come in, and what makes each supply voltage? This board has two USB-C connectors and a battery connector, BAT1. U3, a TP4054, charges the battery. U2, an SY8089A, is a step-down regulator that makes the 3.3 V supply.</li>
+<li><strong>Connectors.</strong> What does the board exchange with the outside? One USB connector goes to the module directly, for programming and debugging, and the other goes through U4, a CH340X, which converts USB to a serial port. EXT1 and EXT2 bring the module’s pins to the sides, and UEXT1 is Olimex’s connector for extension modules.</li>
+<li><strong>The main chip.</strong> Which pins of U1, the ESP32-C6 module, are used, and for what? Compare them with the datasheet. Some pins decide how the chip starts, and the schematic lists them beside the symbol.</li>
+<li><strong>Everything else.</strong> What’s left is usually buttons, LEDs, jumpers and protection. This board also has three small solder jumpers with the value “Opened”. If you close them, the module can measure the battery and supply voltages.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_reading-order_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.9: The reading order for an unfamiliar board, on the Olimex ESP32-C6-DevKit-Lipo: the power parts first (❶), then the connectors (❷), the main chip (❸), and everything else (❹).</p>
+<p>In your notes, write what you found, and also what you don’t understand. The questions are the most useful part of the page if you can still reach the person who drew the board.</p>
+<h3 id="the-first-change">The first change</h3>
+<p>Make your first change a small one, such as the value of a resistor. Then run the same checks, and compare the results with the baseline. If the numbers are the same, you know that you can change this project, save it and check it without breaking anything else. If there’s something new in the list, it’s yours. Commit the change alone, with a message that says why you made it. After that, you can carry on with the work you actually want to do.</p>
+<h2 id="sec:c11-panelising-kikit">Panelising with KiKit</h2>
+<p>A ‘panel’ is one large board that holds several copies of yours, so that they can be made and assembled together. Volume 2, Chapter 6, Design for Manufacturing, explains why factories work with panels, and what rails, tabs, mouse bites and V-scores are. In most cases you don’t have to make the panel yourself. You send a single board, and the fabricator panelises it as part of the service.</p>
+<p>Make your own panel when the layout of the panel matters to you. You may want to assemble the boards yourself, with one stencil for all the copies. A part may hang over the edge of your board, so that you need to decide where the gaps go. Or you may have an assembly machine, or an assembly partner, with its own requirements. In this recipe, you’ll put four dataloggers on one panel with KiKit, an open-source program that builds panels from KiCad boards, and check the panel with KiCad’s DRC.</p>
+<h3 id="installing-kikit">Installing KiKit</h3>
+<p>KiKit comes in two parts, so take care to install both of them. The first part is installed via KiCad’s Plugin and Content Manager, and it’s only a loader for KiCad’s toolbar. The second part is the program itself, a Python package that you install with <code>pip</code> into the Python interpreter that KiCad uses. Without the second part, the loader shows the message “KiKit installation not found!”. I used KiKit 1.8.1, which needs KiCad 9 or later. The steps for the second part depend on your operating system: </p>
+<ol type="1">
+<li><strong>On Windows,</strong> open the “KiCad 10.0 Command Prompt” from the Start menu, and type <code>pip install kikit</code>.</li>
+<li><strong>On macOS,</strong> follow the steps in <a href="https://yaqwsx.github.io/KiKit/latest/installation/intro/" target="_blank" rel="noopener noreferrer">KiKit’s documentation</a>, which install the program with KiCad’s own Python.</li>
+<li><strong>On Linux,</strong> make a Python environment (a folder with its own set of Python packages) that can also use KiCad’s modules, and install KiKit there. The commands are below.</li>
+</ol>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv <span class="at">--system-site-packages</span> ~/kikit</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">~/kikit/bin/pip</span> install kikit</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/kikit/bin/activate</span></code></pre></div>
+
+<p>Test the installation with <code>kikit --version</code>, which should print the version number. On Windows, you may get the message “‘kikit’ is not recognized as an internal or external command” instead. It means that the program is installed, but in a folder that isn’t on the PATH, the list of folders where Windows looks for programs. You can start it through Python, which doesn’t need the PATH. In that case, type <code>python -m kikit.ui</code> wherever I write <code>kikit</code>. </p>
+<h3 id="the-boards-edges">The board’s edges</h3>
+<p>Before you choose any setting, look at the edges of your board. The panel holds each copy by tabs, so you need places on the edge where a tab doesn’t disturb anything. On the datalogger, two of the four edges are occupied: </p>
+<ol type="1">
+<li><strong>The left edge</strong> has the USB-C connector J1, which hangs over the edge. Its courtyard ends about 1.75 mm outside the board, so the next copy can’t touch this one.</li>
+<li><strong>The right edge</strong> has the connector J2, and the sensor island is in the corner above it.</li>
+<li><strong>The top and bottom edges</strong> are straight, and parts of them are free.</li>
+</ol>
+<p>So the tabs go on the top and bottom edges, and the columns need a gap of 4 mm between them. In my first attempt, I also had tabs at the left and right, and the DRC found errors at J1, J2 and the island. </p>
+<h3 id="the-settings">The settings</h3>
+<p>KiKit takes its settings from a file, called a ‘preset’. The finished file for this panel is <code>panel.json</code>, in the folder <code>ch11-recipes/panel/</code> of the repository. It has seven sections, which are inside one pair of braces and separated by commas. Let’s go through them. The first one arranges the copies: </p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;layout&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;grid&quot;</span><span class="fu">,</span> <span class="dt">&quot;rows&quot;</span><span class="fu">:</span> <span class="st">&quot;2&quot;</span><span class="fu">,</span> <span class="dt">&quot;cols&quot;</span><span class="fu">:</span> <span class="st">&quot;2&quot;</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;hspace&quot;</span><span class="fu">:</span> <span class="st">&quot;4mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;vspace&quot;</span><span class="fu">:</span> <span class="st">&quot;2mm&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>There are two rows and two columns, with 4 mm between the columns for J1, and 2 mm between the rows. The cutter that separates the boards has to fit through the gap. NextPCB, for example, asks for at least 1.6 mm. The next section makes the tabs: </p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;tabs&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;fixed&quot;</span><span class="fu">,</span> <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="st">&quot;5mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;vcount&quot;</span><span class="fu">:</span> <span class="st">&quot;2&quot;</span><span class="fu">,</span> <span class="dt">&quot;hcount&quot;</span><span class="fu">:</span> <span class="st">&quot;0&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Each board gets two tabs on its top edge and two on its bottom edge (<code>vcount</code>), and none at the sides (<code>hcount</code>). They’re 5 mm wide, because that’s NextPCB’s minimum for a tab with mouse bites. Then come the mouse bites, the rows of small holes along which the tabs break: </p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;cuts&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;mousebites&quot;</span><span class="fu">,</span> <span class="dt">&quot;drill&quot;</span><span class="fu">:</span> <span class="st">&quot;0.5mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;spacing&quot;</span><span class="fu">:</span> <span class="st">&quot;0.8mm&quot;</span><span class="fu">,</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;offset&quot;</span><span class="fu">:</span> <span class="st">&quot;-0.25mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;prolong&quot;</span><span class="fu">:</span> <span class="st">&quot;0.5mm&quot;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>The holes have a diameter of 0.5 mm, and their centres are 0.8 mm apart. <code>offset</code> moves the row of holes across the edge of the board, and here you have to be careful. A positive offset moves the holes into the board, so that the stub that’s left after breaking doesn’t stick out. KiKit’s documentation recommends 0.25 mm. On the datalogger, the ground pour comes close to the edge, and holes at that position cut into its copper. The DRC reports errors with an offset of 0.25 mm, and also with 0, where the holes are centred on the edge and still too close to the pour. With -0.25 mm, the holes are in the tab, and there are no errors (Figure 11.10). The disadvantage is a small stub on the edge of each board, which you remove with a file. The last setting, <code>prolong</code>, makes each row of holes 0.5 mm longer at both ends, so that it covers the rounded corners of the tab too. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_mouse-bite-offset_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.10: Three offsets for the mouse bites. The dashed line is the edge of the board, and the ground pour begins 0.3 mm from it. With +0.25 mm (❶), the holes are inside the board, and they reach into the pour. With 0 (❷), they’re centred on the edge, and still too close. With -0.25 mm (❸), they’re in the tab, and the DRC accepts them.</p>
+<p>If you’d like a clean edge, plan for it in the layout. Keep the pour and the tracks further from the edge where the tabs will be, and use the recommended offset. The remaining sections make the frame and the marks for the machines:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;framing&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;railstb&quot;</span><span class="fu">,</span> <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="st">&quot;5mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;space&quot;</span><span class="fu">:</span> <span class="st">&quot;3mm&quot;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;tooling&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;3hole&quot;</span><span class="fu">,</span> <span class="dt">&quot;hoffset&quot;</span><span class="fu">:</span> <span class="st">&quot;2.5mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;voffset&quot;</span><span class="fu">:</span> <span class="st">&quot;2.5mm&quot;</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;size&quot;</span><span class="fu">:</span> <span class="st">&quot;1.5mm&quot;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;fiducials&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;3fid&quot;</span><span class="fu">,</span> <span class="dt">&quot;hoffset&quot;</span><span class="fu">:</span> <span class="st">&quot;5mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;voffset&quot;</span><span class="fu">:</span> <span class="st">&quot;2.5mm&quot;</span><span class="fu">,</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;coppersize&quot;</span><span class="fu">:</span> <span class="st">&quot;1mm&quot;</span><span class="fu">,</span> <span class="dt">&quot;opening&quot;</span><span class="fu">:</span> <span class="st">&quot;2mm&quot;</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;post&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;auto&quot;</span><span class="fu">,</span> <span class="dt">&quot;millradius&quot;</span><span class="fu">:</span> <span class="st">&quot;1mm&quot;</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>railstb</code> puts a rail along the top and the bottom of the panel, 5 mm wide and 3 mm away from the boards. The tooling holes and the fiducials go on the rails, three of each. A machine can recognise a panel that’s loaded the wrong way round, because one corner is empty. <code>millradius</code> rounds the inner corners of the panel with a radius of 1 mm, because a round cutter can’t make a sharp inner corner. </p>
+<h3 id="making-and-checking-the-panel">Making and checking the panel</h3>
+<p>Copy <code>panel.json</code> into your <code>datalogger</code> folder, which is a copy of stage 14. Open the terminal there, make a folder for the panel, and run KiKit: </p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> panel</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">kikit</span> panelize <span class="at">-p</span> panel.json datalogger.kicad_pcb <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  panel/datalogger-panel.kicad_pcb</span></code></pre></div>
+<p>On Windows, type the second command on one line. KiKit’s documentation gives the settings as options on the command line, each between single quotes. I prefer the file, because you can commit it, and because the Windows command prompt doesn’t understand single quotes. </p>
+<p>Open <code>datalogger-panel.kicad_pcb</code> in the PCB Editor. The panel is 104.1 by 71.1 mm, and Figure 11.11 shows it in the 3D viewer. Run the DRC. It reports no errors, no unconnected items, and 16 exclusions. Those are the exclusions that you know from the datalogger. Holes in J1’s footprint are too close to its own pads, and you excluded the four errors in Chapter 6. The panel has four copies of each. KiKit also copies your custom rules, so the DRC has checked every copy against the rules of the single board. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_datalogger-panel_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.11: The panel of four dataloggers. The rails (❶) are at the top and the bottom, and the tabs (❷) hold the boards between them. The rails carry the tooling holes (❸) and the fiducials (❹).</p>
+<p>Don’t edit the panel by hand. If the board changes, run the command again and get a new panel. Commit the preset file to the repository, next to the board. You don’t need to commit the panel, because KiKit can regenerate it from the board and the preset file at any time. In this way, the panel is like the Gerber files, which you can always plot again from the board.</p>
+<h3 id="v-scores">V-scores</h3>
+<p>KiKit can also make a panel with V-scores, the straight grooves along which you snap the boards apart. Make four changes in the preset. Set <code>vspace</code> to <code>0mm</code>, the type of the tabs to <code>full</code>, the type of the cuts to <code>vcuts</code>, and <code>offset</code> to <code>0mm</code>. Don’t forget the last one. KiKit uses <code>offset</code> for the V-scores too, so with the value for the mouse bites, each groove is 0.25 mm outside the board. The new panel is 2 mm shorter, and KiCad’s DRC accepts it. </p>
+<p>I still chose the mouse bites, for two reasons that the DRC doesn’t report:</p>
+<ol type="1">
+<li><strong>The shape of the board.</strong> A V-score is a straight line across the whole panel, so it can only separate boards with straight edges. The datalogger has a notch in its top edge and another in its right edge, where the bridges hold the sensor island. With full tabs, KiKit fills both notches. The bridges would be 4 mm wide instead of 2 mm, and the island would be harder to cut off.</li>
+<li><strong>The copper near the groove.</strong> The groove is cut from both sides, so copper that’s too close to it can be damaged. NextPCB asks for 0.4 mm between a track and the line. The datalogger has two tracks only 0.3 mm from the top and bottom edges, which is enough for a routed edge, but not for a V-score. KiKit has a setting, <code>clearance</code>, that keeps the copper pour away from the line. It doesn’t move tracks.</li>
+</ol>
+
+<p>Before you order, export the Gerbers from the panel’s file, and tell the fabricator that the board is a panel, with the number of boards in it. The numbers in this recipe come from NextPCB’s published <a href="https://www.nextpcb.com/pcb-capabilities" target="_blank" rel="noopener noreferrer">capabilities</a>. Another fabricator has its own minimum for the gap, the tabs and the rails, and the price of a panel can depend on them, so check before you decide on the layout. </p>
+<h2 id="sec:c11-parametric-3d-model">Creating a parametric 3D model for a part</h2>
+<p>Say that you have a part that does not have a 3D model. As an example, there is one part of the datalogger that is missing. This part is U5, the SHT45 temperature and humidity sensor on the island, which is currently depicted in the 3D viewer with only four bare pads. Its footprint names a 3D model, but the model isn’t in KiCad’s library. That happens with new or unusual parts. A missing model doesn’t affect the board itself. It matters when you export the board to design a case, because the part’s actual shape (in 3D) affects the case design, or any other mechanical work. </p>
+<p>Look for an existing model first. The part’s manufacturer may offer one, and so do libraries such as SnapMagic, which has one for the SHT45. When you can’t find a model, or when you need to be sure of its dimensions, you can make one. Volume 2, Chapter 2, Creating Custom Footprints, showed you how to attach a model to a footprint. In this recipe, you’ll make the model itself, with a Python script that takes its numbers from the datasheet. I’ve chosen the SHT45 because it’s on our board, and because it’s simple enough to follow every step. </p>
+<p>A model that’s described by a list of dimensions is called a ‘parametric model’. When a dimension changes, you change one number and make the model again. That’s also what makes the script useful for the next part.</p>
+<h3 id="the-dimensions">The dimensions</h3>
+<p>You only need the page of the datasheet with the package drawing. For the SHT45, that’s page 15 of the SHT4x datasheet, version 7.3, from Sensirion’s website. These are the numbers that it gives (Figure 11.12): </p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Body, length and width</td>
+<td>1.5 × 1.5 mm</td>
+</tr>
+<tr>
+<td>Body, height</td>
+<td>0.54 mm</td>
+</tr>
+<tr>
+<td>Contacts, length and width</td>
+<td>0.3 × 0.3 mm</td>
+</tr>
+<tr>
+<td>Distance between the centres of two contacts on one side</td>
+<td>0.8 mm</td>
+</tr>
+<tr>
+<td>Sensor opening, diameter</td>
+<td>0.6 mm (reference value)</td>
+</tr>
+<tr>
+<td>Die pad, length and width</td>
+<td>0.4 × 1.0 mm</td>
+</tr>
+</tbody>
+</table>
+
+<p>The ‘die pad’ is a fifth piece of metal, in the middle of the underside. It isn’t connected to any pin, and Sensirion recommends that you don’t solder it. That’s why our footprint has only four pads. </p>
+<p>The drawing also shows things without a dimension, such as the depth of the opening, and the size and position of the round mark at pin 1. If you have the part, you can measure what the datasheet leaves out, with a calliper or another measuring tool. You can do the same when you have a part but no datasheet, and work out its whole shape and all of its dimensions by hand. For a detail that’s too small to measure, such as the mark on the SHT45, choose a number that looks right.</p>
+<p>In the script, write down where each number comes from. A reader must be able to tell a number from Sensirion apart from one that you measured or chose. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_sht45-dimensions_v10.png" style="width:100.0%" /></p>
+<p>Figure 11.12: The SHT45 with the dimensions of its datasheet, at the left. The dashed rectangle is the die pad. At the right, the part from above on its footprint, with both Y axes. The footprint’s Y axis points down, and the model’s points up.</p>
+<h3 id="the-two-directions-of-y">The two directions of Y</h3>
+<p>A mistake with one axis is easy to make here and hard to see. In a KiCad footprint, as on the board, the Y axis points down. In a 3D model, it points up. Pad 1 of the SHT45 is at X = -0.7 and Y = -0.4 in the footprint, which is the upper left corner when you look at the board. In the model, the same corner is at Y = +0.4. If you copy the numbers without changing the sign, the model is mirrored. </p>
+<p>On a part with a different number of pins on each side, you’d see it immediately. The SHT45 has four equal contacts in the corners of a rectangle, so a mirrored model still has a contact on each pad. Only the mark for pin 1 is in the wrong corner. </p>
+<h3 id="the-specification">The specification</h3>
+<p>I commissioned the script from an AI assistant, with the method of Chapter 8, Automating KiCad: kicad-cli and Python on the Files, in its section on commissioning a script. You write a specification, the assistant writes the script, and you test it on cases for which you know the answer. This is my specification:</p>
+<blockquote>
+<p>Write two Python scripts that give a KiCad 10 footprint the 3D model that it lacks. The part is Sensirion’s SHT45 sensor.</p>
+<p>What goes in:</p>
+<ul>
+<li>The datasheet, <code>SHT4x_datasheet_V7.3.pdf</code>. The dimensions are in the package drawing.</li>
+<li>The footprint, the <code>.kicad_mod</code> file in this folder.</li>
+</ul>
+<p>The first script, <code>make_sht45_model.py</code>, takes the name of a STEP file and writes the model to it:</p>
+<ol type="1">
+<li>The body, with the round sensor opening in its top.</li>
+<li>The metal contacts.</li>
+<li>A mark on the top at pin 1.</li>
+</ol>
+<p>Put each dimension in a named constant at the top of the script. Beside it, write the datasheet’s page, or “my choice” if the datasheet doesn’t give it.</p>
+<p>Place the model so that it needs no offset and no rotation in KiCad: it sits on the board with the opening up, each contact is on its own pad, and pin 1 is on pad 1.</p>
+<p>The second script, <code>check_sht45_model.py</code>, takes the STEP file and the footprint. It measures the model that is in the file, not the constants of the first script, and prints one line for each test:</p>
+<ol type="1">
+<li>The model’s size is the datasheet’s.</li>
+<li>The model stands on the board, not in it or above it.</li>
+<li>There is one contact on each pad.</li>
+<li>The pin 1 mark is at pad 1.</li>
+</ol>
+<p>Show me that the second script can fail: run it on a mirrored model as well.</p>
+<p>What they may use: Python’s standard library and <code>build123d</code>, installed in a virtual environment in this folder.</p>
+<p>What they must never do: change the datasheet or the footprint.</p>
+<p>Exit code of the check: 0 if every test passes, 1 if one fails, 2 if the check couldn’t be made, with the reason.</p>
+</blockquote>
+
+<p>Two sentences in it are the most important. The first asks for the source of every number, so that you can compare the script with the datasheet. The other one says that the check must measure the finished file. If the check read the constants of the first script, it would repeat that script’s mistakes and find nothing wrong.</p>
+<p><code>build123d</code> is a Python library that makes solid shapes and writes them as STEP files. I put the specification, the datasheet and the footprint in an empty folder, started a new Claude Code session there with Claude Opus 5.6, and typed “Read SPECIFICATION.md and do what it asks. Save the scripts in this folder.” After a little more than three minutes, both scripts were ready. They’re in <code>ch11-recipes/sht45-model/</code>, as the assistant delivered them. </p>
+<h3 id="reading-the-script">Reading the script</h3>
+<p>Start with the constants at the top, because that’s where a mistake would matter. Here is a part of them:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>BODY_LENGTH_X <span class="op">=</span> <span class="fl">1.5</span>          <span class="co"># page 15, figure 15 (1.5 +/-0.1)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>BODY_WIDTH_Y <span class="op">=</span> <span class="fl">1.5</span>           <span class="co"># page 15, figure 15 (1.5 +/-0.1)</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>BODY_HEIGHT <span class="op">=</span> <span class="fl">0.54</span>           <span class="co"># page 15, figure 15 (0.54 +/-0.05)</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>OPENING_TOP_DIAMETER <span class="op">=</span> <span class="fl">0.6</span>   <span class="co"># page 15, figure 15 (reference dimension)</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>OPENING_DEPTH <span class="op">=</span> <span class="fl">0.25</span>         <span class="co"># my choice</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>CONTACT_PITCH_Y <span class="op">=</span> <span class="fl">0.8</span>        <span class="co"># page 15, figure 15</span></span></code></pre></div>
+
+<p>Put the datasheet beside the script, and compare every line that names a page. This is the part of the audit that you have to do yourself, because the check can only compare the model with numbers that the same assistant read. Next, find the lines that place pin 1:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>contacts <span class="op">=</span> {</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;pin 1&quot;</span>: make_contact(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;pin 2&quot;</span>: make_contact(<span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;pin 3&quot;</span>: make_contact(<span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;pin 4&quot;</span>: make_contact(<span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>The two numbers are the side in X and in Y. Pin 1 has -1 and 1, so it’s at the left and at positive Y, as it should be. The rest of the script makes a box for the body, cuts out the opening and the space for the contacts, and joins the pieces. The model leaves out the lettering on the part and two small metal ends at its sides, because the drawing doesn’t give dimensions for them. </p>
+<h3 id="making-and-testing-the-model">Making and testing the model</h3>
+<p>Install the library in an environment of its own, then run the two scripts. The second one also needs the footprint, which is in KiCad’s library folder <code>Sensor_Humidity.pretty</code>. Copy its file, <code>Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad.kicad_mod</code>, beside the scripts, and name the copy <code>SHT45.kicad_mod</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/pip</span> install build123d</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> make_sht45_model.py SHT45.step</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">.venv/bin/python</span> check_sht45_model.py SHT45.step SHT45.kicad_mod</span></code></pre></div>
+<p>On Windows, the programs of the environment are in <code>.venv\Scripts</code> instead of <code>.venv/bin</code>. The check prints one line for each test. All four begin with “PASS”, and the exit code is 0. Now, give it a model that you know is wrong. On a mirrored copy of the model, the first three tests still pass, because the part is symmetrical, and only the last one finds the mistake: </p>
+<pre><code>FAIL  4. pin 1 mark at pad 1: the mark is at X = 0.515, Y = 0.515 (Y up),
+nearest to pad 4</code></pre>
+<p>This is why the specification asks for a test of the mark. A check with only the first three tests would have accepted the mirrored model. We also ran the check on models that were too big, too high, turned, or without a contact, and each one failed the test that it should. </p>
+<h3 id="attaching-the-model">Attaching the model</h3>
+<ol type="1">
+<li>In your <code>datalogger</code> folder, make a folder called <code>3d-models</code>, and copy <code>SHT45.step</code> into it.</li>
+<li>In the PCB Editor, double-click the footprint of U5 to open its properties, and go to the “3D Models” tab.</li>
+<li>Replace the path of the model with <code>${KIPRJMOD}/3d-models/SHT45.step</code>. <code>${KIPRJMOD}</code> is the project’s folder, so the path is correct on every computer. Leave the offset and the rotation at 0, and the scale at 1.</li>
+<li>Click “OK”, save the board, and open the 3D viewer with “Alt+3”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_u5-before-after_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.13: The sensor island without and with the new model of U5. The contacts are on their pads, the opening is up, and the mark for pin 1 is beside the triangle on the silkscreen.</p>
+<p>Compare the mark on the part with the triangle on the silkscreen (Figure 11.13). They should be in the same corner. If you can’t see the model at all, press “S” in the viewer, which shows or hides the models of surface-mount parts. </p>
+<p>The model is now a file in your project, and it’s lost if someone copies only the board. Tools &gt; “Collect And Embed 3D Models” stores it inside the board file, together with every other model that KiCad can find. The recipe on archiving a project returns to that command. </p>
+<p>For the next part, you won’t start from an empty file. Give the assistant this script as an example, together with the new datasheet and the new footprint, and ask it to keep the constants, the comments with the pages, and the check. Then read the numbers, and test the check on a mirrored model again.</p>
+<h2 id="sec:c11-board-to-enclosure">From board to enclosure: KiCad to FreeCAD</h2>
+<p>A bare board is fine on the bench, but a datalogger that spends a year in a shed needs a case. You can draw one by hand in a CAD program (a program for designing mechanical parts), with a calliper beside the keyboard. As long as the board’s shape and components don’t change, this traditional method works. But any changes, even small, may require changes to the case design too, so now you have two designs to maintain.</p>
+<p>In this recipe, the board in your KiCad design directly guides the design of the case in FreeCAD, a free CAD program. You don’t have to extract any measurements from the board first, because a script reads them from the KiCad project, builds a base and a lid, and checks that the case fits. When the board’s design changes, you run that single script again, and it updates the CAD design of the case. As with the sensor’s 3D model, I commissioned the scripts from an AI assistant, and here you’ll see what to ask for and how to test the result.</p>
+<h3 id="what-a-case-needs-to-know">What a case needs to know</h3>
+<p>These are the numbers that matter for the datalogger:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Question</th>
+<th>Value</th>
+<th>Where it comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How big is the board?</td>
+<td>50.0 × 26.5 mm</td>
+<td>Board file, the outline</td>
+</tr>
+<tr>
+<td>How thick is it?</td>
+<td>1.59 mm</td>
+<td>Board file, the stackup</td>
+</tr>
+<tr>
+<td>Where are the screws?</td>
+<td>Three holes of 2.7 mm</td>
+<td>Board file, MP1 to MP3</td>
+</tr>
+<tr>
+<td>How high is the tallest part on top?</td>
+<td>3.4 mm (J1)</td>
+<td>3D model of the board</td>
+</tr>
+<tr>
+<td>How high is the tallest part on the back?</td>
+<td>3.7 mm (the coin cell holder)</td>
+<td>3D model of the board</td>
+</tr>
+<tr>
+<td>How far does the USB connector hang over?</td>
+<td>1.2 mm</td>
+<td>3D model of the board</td>
+</tr>
+</tbody>
+</table>
+
+<p>The two sources complement each other. The board file has the name and the position of every part, but not its height. The board’s 3D model, which <code>kicad-cli</code> exports as a STEP file, has the shapes, but a shape doesn’t say which part it is. The scripts use both, in the same coordinates, and match them (Figure 11.14). </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_board-to-case-flow_v10.png" style="width:100.0%" /></p>
+<p>Figure 11.14: From the board to the case. The board file gives the positions, and its STEP export gives the shapes. FreeCAD builds the base and the lid from both, and the check compares them with the board’s own 3D model. When the board changes, the work starts again from the left.</p>
+<p>Some parts of the datalogger don’t have a 3D model. In the STEP export, such a part doesn’t exist, and <code>kicad-cli</code> still reports success. A case that’s designed around that export could have a wall where the part is. The specification has to deal with this. </p>
+<h3 id="the-specification-1">The specification</h3>
+<p>This is what I asked for:</p>
+<blockquote>
+<p>Write the scripts that make a 3D-printed case for a KiCad 10 board. The project is in the folder <code>datalogger</code>.</p>
+<p>The board is the source of every number about the board. When the board changes, I want to run the scripts again and get a new case.</p>
+<p>What goes in: the project’s folder, and the folder to write to.</p>
+<p>What comes out: <code>case-base.step</code>, <code>case-lid.step</code>, and an STL file of each for the printer.</p>
+<p>The case:</p>
+<ol type="1">
+<li>Two parts, a base and a lid, held together by three M2.5 screws through the board’s mounting holes.</li>
+<li>An opening for the USB-C connector, J1. The body of a USB-C plug is up to 12.35 mm wide and 6.5 mm high, and it must reach the connector.</li>
+<li>An opening for the cable of each I²C connector, J2 on the top of the board and J3 on the bottom.</li>
+<li>Air for the two sensors, U5 and U6.</li>
+<li>Room for the parts on both sides of the board, including the coin cell holder.</li>
+<li>It prints on an ordinary printer with a 0.4 mm nozzle, without supports.</li>
+</ol>
+<p>Put each dimension that you choose, such as the thickness of the walls, in a named constant at the top of a script.</p>
+<p>Then check the case against the board’s own 3D model, exported with <code>kicad-cli</code>. Print one line for each test:</p>
+<ol type="1">
+<li>The base and the lid are each one closed solid.</li>
+<li>Neither touches any part of the board, except where a post holds it.</li>
+<li>A USB-C plug goes in.</li>
+<li>The base and the lid don’t overlap.</li>
+</ol>
+<p>If a part of the board has no 3D model, name it. Don’t treat it as absent.</p>
+<p>Show me that the check can fail: run it as well with the board moved by 1 mm.</p>
+<p>What the scripts may use: Python’s standard library, <code>kicad-cli</code>, KiCad’s <code>pcbnew</code> module to read the board, and FreeCAD without its window.</p>
+<p>What they must never do: change anything in the project’s folder.</p>
+<p>Exit code: 0 if every test passes, 1 if one fails, 2 if the case couldn’t be made, with the reason.</p>
+</blockquote>
+
+<p>Look at the second requirement for the case. It gives the size of the plug, not of the connector. J1 is about 9 mm wide, and if you make an opening of that size in a wall, the connector fits. But the plug of a USB-C cable has a plastic body that’s larger than the connector, and the body would stop at the wall before the plug reaches J1. For every opening in a case, think about what has to go through it. </p>
+<p>I gave the specification and a copy of the project to Claude Opus 5.6, in a new Claude Code session, in the same way as before. After nine minutes, I had five scripts. They’re in <code>ch11-recipes/case/</code>, as they were delivered. </p>
+<h3 id="making-the-case">Making the case</h3>
+<p>Install FreeCAD from <a href="https://www.freecad.org" class="uri" target="_blank" rel="noopener noreferrer">https://www.freecad.org</a>. Copy the folder <code>ch11-recipes/case/</code> from the repository, and put it beside your <code>datalogger</code> folder. Then open the terminal in the folder that holds both, and run the main script. Give it two folders, the project and the place for the results:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> case/make_case.py datalogger case-out</span></code></pre></div>
+<p>The script needs a Python that has KiCad’s <code>pcbnew</code> module. On Linux, that’s usually the system’s Python. On Windows, use the KiCad 10.0 Command Prompt, and type <code>python</code> instead of <code>python3</code>. On macOS, use the Python inside the KiCad application. If the script can’t find FreeCAD, put the command that starts it without a window in the environment variable <code>FREECADCMD</code>. We’ve run these scripts on Linux only, so you may have to ask your assistant for a small change on another system. KiCad’s developers also plan to remove <code>pcbnew</code>, so <code>read_board.py</code>, the only script that uses it, will need a new version one day. </p>
+<p>After about ten seconds, <code>case-out</code> has two files for the base and two for the lid (Figure 11.15). The STEP file is for CAD programs, and the STL file is for the program that prepares the print. The case is 56.2 × 32.7 × 15.3 mm. Three countersunk M2.5 screws, 12 mm long, go in through the lid and the board and cut their thread in the posts of the base. The height comes from the body of the USB plug, which is taller than any part on the board. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_datalogger-case_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.15: The case of the datalogger: the base, the board and the lid. The three lines show the way of the screws, through the lid and the board’s mounting holes into the posts of the base.</p>
+<p>The script also lists the parts that don’t have a 3D model:</p>
+<pre><code>NO 3D MODEL: U1 (FT232RNQ). A block of 5.8 x 5.8 x 3.0 mm takes its place;
+the height is assumed.</code></pre>
+<p>U5 is in the list too, unless you’ve attached the model from the previous recipe. The assistant chose the height of 3 mm. Compare it with the datasheet of each part in the list, and change <code>NO_MODEL_HEIGHT</code> in <code>case_common.py</code> if a part is higher. </p>
+<h3 id="testing-the-check">Testing the check</h3>
+<p>The script prints the result of the four tests, and they pass. Then it moves the board by 1 mm in each direction and runs the same tests again, because a check that has never failed doesn’t tell you much. This is what it prints for the move along Y, shortened to fit the page: </p>
+<pre><code>PASS  1. The base and the lid are each one closed solid
+FAIL  2. Neither touches the board, except at a post: lid goes into the board
+FAIL  3. A USB-C plug goes in: the lid is in the way of the plug
+PASS  4. The base and the lid don&#39;t overlap</code></pre>
+<p>The two tests that depend on the board’s position fail, and the two that don’t still pass. When the board moves along X, only the second test fails. That’s correct as well, because X is the direction in which the plug goes in, so the plug still fits through its opening. </p>
+<p>You should also test that the case follows the board. On a copy of the project, we moved the right edge of the board by 5 mm, together with J2 and J3, and ran the script again. The new case was 5 mm longer, and it passed. Then we moved only the edge, and left the connectors where they were. The script refused to make a case, with exit code 2 and this reason: </p>
+<pre><code>J2 faces +x, but its front is 5.7 mm inside the board&#39;s edge there, so a
+cable can&#39;t reach it through the wall</code></pre>
+<p>It’s the right answer. The mistake is on the board, and no case can correct it.</p>
+<h3 id="what-the-check-doesnt-cover">What the check doesn’t cover</h3>
+<p>The four tests are the ones that I wrote in the specification. The specification also asks for other things, and the script doesn’t test those. So I had them measured separately. A cable’s plug reaches J2 and J3, the screws have 4 mm of thread, and about 40% of the area around the two sensors is open to the air. If something matters to you, write a test for it into the specification. </p>
+<p>Some properties of the case came from the design, and you should know them before you print it. To change the coin cell, you have to take the board out. The corner with the sensor island doesn’t have a post under it, because the board doesn’t have a mounting hole there. Hold the board when you push a cable into J2 or J3. </p>
+<p>Figure 11.16 shows the result of this work: the base and the lid, printed from the two STL files. The three posts, the openings for the connectors and the air slots over the sensor are all there, as in the model.</p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_printed-case_v10.jpg" style="width:85.0%" /></p>
+<p>Figure 11.16: The printed case, seen from the inside. The base is at the left, with the narrow holes for the screws in its posts. The lid is at the right, with wider holes that the screws pass through, and the air slots in its corner.</p>
+<p>The four tests compare shapes, and they can’t tell you how your printer behaves. I don’t have the finished board yet, so I haven’t tested the printed case with the board in it. When you print your own case, print the base first, because it has the posts. Try one screw in a post, and set the board in it. If the screw is too tight or too loose, change <code>SCREW_PILOT_D</code> in <code>build_case.py</code>, and run the script again. Print the lid when the base is right. </p>
+<p>You can also work with FreeCAD while its window is open. There’s an add-on that connects FreeCAD to an AI assistant, so that the assistant builds the case while you watch, and sees a picture of it after each step. I made my first case for a KiCad board in that way. It’s good for trying ideas, such as the shape of the air openings. For a case that has to follow a board, I prefer scripts. You can run them again, test them, and keep them in the project’s repository beside the board. </p>
+<h2 id="sec:c11-drawing-sheet-title-block">A custom drawing sheet and title block</h2>
+<p>The frame around your schematic, with the title block in the corner, is called the ‘drawing sheet’. File &gt; “Page Settings…” fills in its fields: the issue date, the revision, the title, the company and nine comments. The checkbox “Export to other sheets” beside each field copies its value to the other sheets. For most projects, that’s enough. You need a drawing sheet of your own when you want something that these fields can’t give you, such as a new row, a logo, or a box for a signature. In this recipe, you’ll add a row with the firmware version and the reviewer’s name to the datalogger’s title block. </p>
+<p>A drawing sheet is a file with the extension <code>.kicad_wks</code>, and you can edit it in KiCad’s Drawing Sheet Editor. Start from KiCad’s own sheet instead of an empty one.</p>
+<ol type="1">
+<li>Find the file <code>pagelayout_default.kicad_wks</code> in the <code>template</code> folder of your KiCad installation. On Windows, the folder is <code>C:\Program Files\KiCad\10.0\share\kicad\template</code>. On macOS, it’s <code>/Applications/KiCad/KiCad.app/Contents/SharedSupport/template</code>, and on Linux <code>/usr/share/kicad/template</code>. Copy the file to your <code>datalogger</code> folder, and name the copy <code>datalogger-sheet.kicad_wks</code>.</li>
+<li>Open the project in the project manager, and double-click the new file in the list of project files. The Drawing Sheet Editor opens. A banner says that the file will be converted when you save it, because KiCad’s own sheet is still in an older format.</li>
+<li>Set the units to millimetres with the units button on the left toolbar. Click the frame of the title block to select it. In the “Item Properties” panel at the right, change “Y” under “Position” from 34 to 40, and press “Tab”. The title block is now 6 mm higher.</li>
+<li>Choose the line tool on the right toolbar, and draw a line across the title block, just above the highest comment. In the panel, type 34 in “Y” under “Position” and also under “End Position”. This is the lower border of the new row.</li>
+<li>Click the text tool (the “T” on the right toolbar), and click in the new row. In the panel, type <code>Firmware: ${FW_VERSION}</code> as the text.</li>
+<li>Add a second text in the same row, <code>Reviewed by: ${REVIEWED_BY}</code>. In the list above the text, “Show on all pages” is selected. Choose “First page only” instead.</li>
+<li>Save the file with “Ctrl+S”. Figure 11.17 shows the result.</li>
+</ol>
+<p>The panel doesn’t have an “Apply” button. KiCad uses a new value when you leave its field, with “Tab” or with a click in another field.</p>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_drawing-sheet-editor_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.17: The title block in the Drawing Sheet Editor, with the new row at the top. The text “Firmware” is selected, and the panel at the right has its properties.</p>
+<p><code>FW_VERSION</code> and <code>REVIEWED_BY</code> are text variables. The value doesn’t belong in the drawing sheet, because the sheet should be usable in your next project too. You define both in Schematic Setup, as the next recipe shows. If you prefer to start from the finished sheet, it’s in <code>ch11-recipes/drawing-sheet/</code>. </p>
+<p>Now tell the schematic to use the sheet.</p>
+<ol type="1">
+<li>In the Schematic Editor, open the root sheet, and choose File &gt; “Page Settings…”.</li>
+<li>Click the folder button beside “File”, under “Drawing Sheet”, and select <code>datalogger-sheet.kicad_wks</code>. Leave “Embed file” ticked at the bottom of the file window.</li>
+<li>Click “OK”, and save the schematic.</li>
+</ol>
+
+<p>The field now begins with <code>kicad-embed://</code> (Figure 11.18). KiCad has stored a copy of the drawing sheet inside the schematic file, so your title block goes wherever the schematic goes. The disadvantage is that the copy doesn’t follow the original. If you edit the <code>.kicad_wks</code> file later, select it again in this window. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_embedded-sheet_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.18: Page Settings with the embedded drawing sheet. The address in “File” begins with <code>kicad-embed://</code>, so the schematic no longer needs the original file.</p>
+<p>The board has a drawing sheet too, and it’s a separate setting. After you’ve changed the schematic, the PCB Editor still shows KiCad’s default. If you want the same title block on your board drawings, open File &gt; “Page Settings…” in the PCB Editor, and select the file there as well. </p>
+<h2 id="sec:c11-text-variables">Text variables beyond the commit hash</h2>
+<p>In Chapter 2, Version Control with Git, you printed the commit on the board with <code>${VCSSHORTHASH}</code>, a text variable that KiCad fills in. You can define variables of your own as well. They’re useful for any value that appears in more than one place, such as the name of the board or the version of its firmware. You change the value once, and every text that uses it changes too.</p>
+<ol type="1">
+<li>In the Schematic Editor, open File &gt; “Schematic Setup…”, and go to “Text Variables” under “Project” (Figure 11.19).</li>
+<li>Click the “+” button. In the new row, type <code>BOARD_NAME</code> under “Variable Name” and <code>MCU Datalogger</code> under “Text Substitution”.</li>
+<li>Add a second row, with <code>FW_VERSION</code> and <code>1.0</code>. If you’ve made the drawing sheet of the previous recipe, add a third one, with <code>REVIEWED_BY</code> and the name of the person who checked the design. Click “OK”.</li>
+<li>Open File &gt; “Page Settings…”, and type <code>${BOARD_NAME}, firmware ${FW_VERSION}</code> as the title. Tick “Export to other sheets” beside it, and click “OK”.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_text-variables_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.19: Two project variables in Schematic Setup. They’re stored in the project file, so the PCB Editor has them too.</p>
+<p>The title block now reads “MCU Datalogger, firmware 1.0”, on all seven sheets. The variables are stored in the project file, <code>datalogger.kicad_pro</code>, and the board uses the same ones. Type <code>${BOARD_NAME}</code> in a text on the silkscreen, and it shows the same name. </p>
+<p>KiCad also has variables that you don’t have to define. These are the ones I find the most useful, with what each gives on the datalogger:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>You type</th>
+<th>It shows</th>
+<th>Works on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>${REVISION}</code></td>
+<td>the revision from Page Settings, “A”</td>
+<td>schematic, board</td>
+</tr>
+<tr>
+<td><code>${CURRENT_DATE}</code></td>
+<td>today’s date</td>
+<td>schematic, board</td>
+</tr>
+<tr>
+<td><code>${TITLE}</code></td>
+<td>the title from Page Settings</td>
+<td>board</td>
+</tr>
+<tr>
+<td><code>${PROJECTNAME}</code></td>
+<td>the project’s name, “datalogger”</td>
+<td>schematic</td>
+</tr>
+<tr>
+<td><code>${FILENAME}</code></td>
+<td>the name of the file</td>
+<td>schematic</td>
+</tr>
+<tr>
+<td><code>${#}/${##}</code></td>
+<td>page number and number of pages, “1/7”</td>
+<td>schematic</td>
+</tr>
+<tr>
+<td><code>${LAYER}</code></td>
+<td>the layer that the text is on</td>
+<td>board</td>
+</tr>
+<tr>
+<td><code>${U5:VALUE}</code></td>
+<td>the value of U5, “SHT45”</td>
+<td>schematic, board</td>
+</tr>
+<tr>
+<td><code>${U5:PIN_NAME(1)}</code></td>
+<td>the name of U5’s pin 1, “SDA”</td>
+<td>schematic</td>
+</tr>
+<tr>
+<td><code>${U5:NET_NAME(1)}</code></td>
+<td>the net on U5’s pin 1</td>
+<td>schematic, board</td>
+</tr>
+</tbody>
+</table>
+
+<p>The third column lists where I tested each variable, so one that says “schematic” may work on the board as well. The last three read the fields and pins of a part. Use them for notes. A note that says “Sensor: ${U5:VALUE}” stays correct when you replace the sensor with another type, and a note with the value typed by hand doesn’t. </p>
+<p>If you mistype a name, KiCad prints your text as it is, with the dollar sign and the braces. On a schematic that looks bad, and on the silkscreen of a hundred boards it’s worse. Run the ERC and the DRC before you export anything. The ERC finds the mistake in the schematic, and the DRC finds it on the board. Both report the error “Unresolved text variable”. </p>
+<p>You can also give a variable another value for a single export. The project keeps its own value. With <code>kicad-cli</code>, use the option <code>-D</code>:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> sch export pdf <span class="at">-D</span> FW_VERSION=2.0-test <span class="dt">\</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> datalogger-test.pdf datalogger.kicad_sch</span></code></pre></div>
+<p>This is useful in a release script like the one of Chapter 8, for example to write the number of a build into the title block. It works for the schematic’s PDF and for the board’s Gerber and SVG files. In KiCad 10.0.9, it has no effect on the text in the board’s PDF or in a 3D render. Both show the project’s value, and <code>kicad-cli</code> doesn’t warn you. If you need the other value there, change it in Schematic Setup first. </p>
+<h2 id="sec:c11-find-replace">Find and replace across a project</h2>
+<p>Say that you have completed a project, and then decided that a name should change. But this name occurs on five sheets. On the datalogger, the two nets of the sensors’ I2C bus are called <code>I2C_1_SDA</code> and <code>I2C_1_SCL</code>. Let’s say that you prefer <code>I2C1_SDA</code> and <code>I2C1_SCL</code>. The schematic part of this takes one command. Commit your project first, because the command changes many files at once.</p>
+<ol type="1">
+<li>In the Schematic Editor, choose Edit &gt; “Find and Replace”, or press “Ctrl+Alt+F”.</li>
+<li>Type <code>I2C_1_</code> in “Search for” and <code>I2C1_</code> in “Replace with” (Figure 11.20).</li>
+<li>Make sure that “Search the current sheet only” isn’t ticked. If it is, KiCad changes only the sheet that you’re looking at. The other sheets keep the old names, and the connections between the sheets are lost.</li>
+<li>Click “Find” a few times, and look at what KiCad finds. You want to see labels and sheet pins with these two names, and nothing else.</li>
+<li>Click “Replace All”, then save the schematic and run the ERC.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_find-replace_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.20: “Find and Replace”, ready to rename the two I2C nets on every sheet. “Search the current sheet only” isn’t ticked. KiCad highlights the names that it finds on the sheet behind the window.</p>
+<p>KiCad doesn’t tell you how many texts it changed. That’s the reason for the fourth step, and for the commit. If you type <code>git diff --stat</code> now, Git lists the files that changed. There should be five schematic files. The ERC gives the same result as before, which tells you that no sheet was left with the old name. </p>
+<p>The board still has the old names. Choose Tools &gt; “Update PCB from Schematic…” in the PCB Editor, or press “F8”, and click “Update PCB”. The tracks stay where they are, and only the names of their nets change. If you forget this step, the parity test of the DRC reports a net conflict at every pad of the two nets. </p>
+<p>Now run the DRC. It reports two errors, “Items not allowed”, from a rule called “2a Top bridge: four nets only”. That’s one of the custom rules from Chapter 7, Rules as Code: the Design Rule Language. It says which four nets may cross the bridge to the sensor island, and it names them. “Replace All” doesn’t change the file with the rules, so the rule still allows the old names, and the tracks with the new names aren’t allowed. Open <code>datalogger.kicad_dru</code> in a text editor, replace <code>I2C_1_</code> with <code>I2C1_</code> there too, and run the DRC again. The errors are gone. </p>
+<p>The DRC reported the change because this rule forbids every net that it doesn’t name. A rule that asks for something extra, such as more clearance for a net with a certain name, fails in the other direction. After a rename it doesn’t match anything, and the DRC doesn’t report anything either. So after every rename, search the project’s folder for the old name:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-l</span> <span class="st">&quot;I2C_1_&quot;</span> <span class="pp">*</span></span></code></pre></div>
+<p>On Windows, use <code>findstr /m "I2C_1_" *</code>. The command lists each file that still contains the name. If you keep scripts or documentation in other folders, look there as well.</p>
+<p>Two limits apply. “Replace matches in reference designators” is ticked by default, so be careful with a short search text, such as <code>R1</code>. And the PCB Editor can find, with “Ctrl+F”, but it can’t replace. Texts that are only on the board, such as those on the silkscreen, you have to edit one by one. If you expect to change them often, use a text variable. </p>
+<h2 id="sec:c11-colour-schemes-config">Colour schemes and sharing your configuration</h2>
+<p>After a few years with KiCad, your copy of the program is different from everyone else’s. You have your own colours, hotkeys and toolbars, and you’d like to have them on your second computer too, or give them to a colleague. KiCad keeps all of this in one folder of small text files, so sharing it means copying the right ones. On Linux, the folder is <code>~/.config/kicad/10.0</code>, on Windows <code>%APPDATA%\kicad\10.0</code>, and on macOS <code>~/Library/Preferences/kicad/10.0</code>. </p>
+<p>Let’s start with the colours. Open Preferences &gt; “Preferences…”, and go to “Colors” under “Schematic Editor” (Figure 11.21). The “Theme” list (❶) has KiCad’s own themes, and those that you’ve made. A theme that you make yourself is one file, with the extension <code>.json</code>. Click “Open Theme Folder” (❷), and your file manager opens the folder that holds it. To share the theme, copy the file to the same folder on the other computer, and restart KiCad. It then appears in the list there. </p>
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_colour-theme_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.21: The colours of the Schematic Editor. The “Theme” list (❶) chooses the colour scheme, and “Open Theme Folder” (❷) opens the folder with the files of your own themes.</p>
+<p>Your hotkeys are in a file as well, called <code>user.hotkeys</code>. Click “Open Preferences Directory” at the bottom of the Preferences window to find it. On the other computer, go to the “Hotkeys” page, click “Import Hotkeys…”, and select your copy of the file. The import replaces the hotkeys that are there, so keep a copy of the other computer’s file if someone else uses it. Volume 1, Chapter 11, Essential Recipes (Beginner), explains how to change a single hotkey. </p>
+<p>You may be tempted to copy the whole folder. Don’t do that. Some of its files describe your computer, not your preferences:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>File or folder</th>
+<th>What it holds</th>
+<th>Share it?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>colors</code></td>
+<td>Your themes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>user.hotkeys</code></td>
+<td>Your hotkeys</td>
+<td>Yes, with “Import Hotkeys…”</td>
+</tr>
+<tr>
+<td><code>toolbars</code></td>
+<td>Your changes to the toolbars</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>eeschema.json</code>, <code>pcbnew.json</code> and similar</td>
+<td>The settings of each editor, with window sizes and recent folders</td>
+<td>Only to your own second computer</td>
+</tr>
+<tr>
+<td><code>kicad_common.json</code></td>
+<td>General settings, with the paths that you’ve configured</td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>sym-lib-table</code>, <code>fp-lib-table</code></td>
+<td>The global library tables</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+
+<p>The last two rows hold paths that exist on your computer. On another computer, KiCad looks for the libraries in folders that aren’t there, or finds a different version of them. If you want to share libraries, put them in a folder that both computers can reach, such as a Git repository. Then define a path variable for that folder on each computer, in Preferences &gt; “Configure Paths…”, and use the variable in the library table instead of the complete path. Chapter 2 has more about libraries under Git. </p>
+<h2 id="sec:c11-archiving-handover">Archiving and handing a project to someone else</h2>
+<p>The last recipe is useful when you want to quickly share your project with other people. For example, perhaps a client has asked for the files, a colleague is taking over the project, or you want to publish the design. The person who receives it should be able to open it, check it and make it without asking you for anything.</p>
+<p>KiCad has a command for this. In the project manager, File &gt; “Archive Project…” writes the project to a ZIP file, and “Unarchive Project…” opens such a file on the other side. Try it on the datalogger, then open the ZIP file and look inside. The design files are there, and so are the rules, the jobset and any Gerbers. But <code>LICENSE</code> and <code>README.md</code> are missing. The command saves only the file types on KiCad’s own list, and it doesn’t tell you what it left out. Documents in Markdown, spreadsheets, CSV files and pictures aren’t on the list. </p>
+<p>For this project, the missing licence is a serious problem. The datalogger is based on Antmicro’s Environment Sensor, which has the Apache License 2.0, and that licence requires you to include a copy of it whenever you pass the design on. If you send the archive as it is, you break the licence of the design that yours is made from. </p>
+<h3 id="the-3d-models">The 3D models</h3>
+<p>The board file links to its 3D models, but it doesn’t contain them. The person who receives your project may not have KiCad’s model library, or may have an older one, and then the 3D viewer shows bare pads. You can store the models inside the board file.</p>
+<ol type="1">
+<li>In the PCB Editor, choose Tools &gt; “Collect And Embed 3D Models”.</li>
+<li>Save the board. On the datalogger, the file grows from 1.1 MB to 1.7 MB.</li>
+<li>Open the 3D viewer, and look for parts that are missing. KiCad can only embed the models that it finds.</li>
+</ol>
+<p>Figure 11.22 shows what the other person sees without the models and with them.</p>
+
+
+<p><img src="/assets/klp5e-vol3/ch11/ch11_models-embedded_v10.png" style="width:85.0%" /></p>
+<p>Figure 11.22: The datalogger on a computer without a 3D model library. At the left, the original board file. At the right, the same board after “Collect And Embed 3D Models”.</p>
+<p>On the datalogger, two models can’t be found, U1’s and U5’s. You can make U5’s with the recipe on parametric 3D models. Symbols and footprints don’t need a step like this one, because the schematic and the board already carry copies of them. </p>
+<h3 id="a-better-package">A better package</h3>
+<p>If your project is under version control, you already have the best thing to hand over. Give the other person access to the repository, or a clone of it. They get every file that you committed, and the reasons for the changes in the commit messages.</p>
+<p>If they only want a ZIP file, let Git make it. This command writes all the files of the tag <code>v1.0</code> to a ZIP file beside your project’s folder: </p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> archive <span class="at">--format</span><span class="op">=</span>zip <span class="at">--prefix</span><span class="op">=</span>datalogger-rev-a/ <span class="dt">\</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> ../datalogger-rev-a.zip v1.0</span></code></pre></div>
+<p>The licence and the README are in it, because you committed them. Backups and temporary files aren’t, because <code>.gitignore</code> kept them out of the repository. The option <code>--prefix</code> puts everything in a folder of that name, so the files stay together when someone unpacks them. The ZIP holds the project as it was at the tag. If you’ve changed something since then, such as the embedded models, commit it and make a new tag first, or write <code>HEAD</code> instead of <code>v1.0</code> to get your last commit. If you don’t use Git, use “Archive Project…”, and add the missing files to the ZIP yourself. </p>
+<h3 id="the-test">The test</h3>
+<p>Open the package before you send it. Your own computer isn’t a good place for this test, because it has all your libraries. Use another computer, or another user account on yours, where KiCad starts with an empty configuration. Unpack the file, open the project, and run the ERC and the DRC. You’ll see warnings about libraries that aren’t there. Those are normal, and the other person will see them too, so mention them in your README. Anything else that’s new needs your attention before you send the file. </p>
+<p>This is the list that I’d go through before handing over a board:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Check</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ERC, DRC and the parity test are clean, or every exclusion has a comment</td>
+<td>Chapter 7, on exclusions</td>
+</tr>
+<tr>
+<td>The licence of your design is in the package, and the licences of the designs that it’s based on</td>
+<td>This recipe</td>
+</tr>
+<tr>
+<td>The README says what the board is, which KiCad version made it, and what isn’t finished</td>
+<td>This recipe</td>
+</tr>
+<tr>
+<td>3D models are embedded, and the missing ones are named</td>
+<td>This recipe</td>
+</tr>
+<tr>
+<td>The drawing sheet is embedded</td>
+<td>A custom drawing sheet and title block</td>
+</tr>
+<tr>
+<td>The revision and the date in the title block are correct</td>
+<td>Text variables</td>
+</tr>
+<tr>
+<td>The manufacturing files come from the same commit as the design</td>
+<td>Chapter 8, on the outputs</td>
+</tr>
+<tr>
+<td>The package opens on a computer without your libraries</td>
+<td>This recipe</td>
+</tr>
+</tbody>
+</table>
+<p>This is the last chapter of Volume 3 that works on a board. Most of its recipes are about other people, those whose designs you use and those who will use yours. A design with a clear history, a licence and a correct README is easier to continue, and the person who continues it may be you, two years from now. Two parts of the book follow. The Mini Encyclopedia explains the terms of this volume, and Appendix B, Git Beyond the Basics, has the Git commands for the days when something goes wrong.</p>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

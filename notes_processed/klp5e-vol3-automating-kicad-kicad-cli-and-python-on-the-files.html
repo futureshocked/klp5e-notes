@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Automating KiCad: kicad-cli and Python on the Files — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Automating KiCad: kicad-cli and Python on the Files</h1>
+<p>In this chapter, we will use the MCU datalogger project to explain how to automate KiCad with <code>kicad-cli</code>, KiCad’s command-line program, and with Python scripts that work on the project’s files. You’ll learn how to:</p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c08-text-exports-cli" role="link" tabindex="0">KiCad’s text exports and kicad-cli</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-commissioning-script-ai" role="link" tabindex="0">Commissioning a script from an AI assistant, and auditing it</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-reading-checknet" role="link" tabindex="0">Reading checknet.py, and testing a checker</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-changing-files-safely" role="link" tabindex="0">Reading and changing KiCad files directly</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-batch-changes" role="link" tabindex="0">Batch changes across a project</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-outputs-headless" role="link" tabindex="0">Producing outputs headless</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c08-limits-and-risks" role="link" tabindex="0">Limits and risks</a>
+    </li>
+  </ul>
+</details>
+
+<ol type="1">
+<li>Export a design as text that a script can read, and find a net, a part or a track in it.</li>
+<li>Ask an AI assistant for a script, and test the script before you rely on it.</li>
+<li>Change KiCad’s files with a script safely, including the same change to many parts in one step.</li>
+<li>Make the manufacturing files with a single command.</li>
+<li>Recognise what a script can’t check for you.</li>
+</ol>
+<p>The datalogger is this volume’s project, a four-layer board that reads temperature, humidity and pressure from two sensors and stores the readings in its own memory. In Chapter 7, you wrote its layout decisions as design rules, and the design rules check (DRC) now reports two errors. Both are on the net <code>FRAM_WP</code>, which joins two parts of the main board by a route that crosses the top bridge to the sensor island and comes back. If you cut the island free, the net splits in two. Unfortunately, the rules can’t find every mistake of this kind. That’s why you also deleted the island by hand on a copy of the board, and looked for nets that split. </p>
+<p>The hand check has two problems, and both come from the person who does it:</p>
+<ol type="1">
+<li><strong>People forget.</strong> You have to repeat the check after every change to the board, and sooner or later you’ll miss one.</li>
+<li><strong>Repetition is boring.</strong> After you’ve deleted the island and looked for split nets ten times without finding a fault, you’ll be tempted to skip the check, even when you remember it.</li>
+</ol>
+<p>A script solves both problems. It does the same check in the same way every time, and it takes one command, so there’s little to remember and no tedious work to avoid. In this chapter, you’ll turn the hand check into a script. Other scripts will check the wiring, read the DRC’s report, change sixteen parts in one step, and make the manufacturing files (Figure 8.1). You’ll still draw in KiCad, and the scripts will check what you drew. </p>
+<p>You don’t need to know Python to follow this chapter, and I won’t teach it here. You use natural language to describe what a script must do, an AI assistant will write it, and you’ll test that it works before you rely on it. I’ve chosen this method because writing a script is now the quick part. Deciding what to check, and knowing the right answer for your board, is still your work, and you can use the same method for checks that this book doesn’t cover.</p>
+<p>By the end of the chapter, <code>FRAM_WP</code> will have a new route, every check will pass, and Rev A will have the tag <code>v1.0</code>, with its files ready to order. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_chapter-map_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.1: The scripts of this chapter. Three of them check the design and change nothing in it. <code>mark_copper_only.py</code> is the only one that writes to the project’s files. <code>make_release.py</code> runs the checks and then makes the files for the fabricator.</p>
+<blockquote>
+<p><strong>Where to find the project files.</strong> The projects of this volume are in a public repository on GitHub, <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol3-Projects</a>. You can download all of it as a ZIP file, with the green “Code” button and “Download ZIP” on that page, or clone it with Git as Chapter 2 describes. The datalogger has its own folder there, <code>datalogger/</code>. Inside it, the <code>stages/</code> folder holds numbered copies of the project, each saved at the end of one step of the book. The number gives the order, and the name says what was finished, so <code>13-rules-as-code/</code> is the datalogger at the end of Chapter 7. Each stage is a complete KiCad project that you can open on its own. You can start a chapter from a stage even if you didn’t do the earlier work, or compare a stage with your own board. </p>
+</blockquote>
+<p>This chapter starts from stage 13 and ends at stage 14, <code>14-rev-a-final/</code>. Set up your folders first:</p>
+<ol type="1">
+<li>Download or clone the repository, if you don’t have it yet. If you have a copy from an earlier chapter, get the latest version, because the scripts were added for this chapter.</li>
+<li>In the repository, find the folder <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects/tree/main/datalogger/stages/13-rules-as-code" target="_blank" rel="noopener noreferrer"><code>datalogger/stages/13-rules-as-code/</code></a>. Copy it to the place where you keep your own projects, outside the repository, and name the copy <code>datalogger</code>.</li>
+<li>Find the folder <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects/tree/main/datalogger/tools" target="_blank" rel="noopener noreferrer"><code>datalogger/tools/</code></a>, which holds the scripts. Copy it too, and put it beside your <code>datalogger</code> folder, not inside it.</li>
+<li>Open a terminal in your <code>datalogger</code> folder, and put the project under Git, because a stage folder doesn’t contain a repository:</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init <span class="at">-b</span> main</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Start from stage 13&quot;</span></span></code></pre></div>
+
+<p>The scripts need Python 3. Type <code>python3 --version</code> in the terminal. If it prints a version number, you’re ready. I ran the scripts with Python 3.11 and 3.12. On Windows, KiCad brings its own Python, and the next section shows how to use it. </p>
+<h2 id="sec:c08-text-exports-cli">KiCad’s text exports and kicad-cli</h2>
+<p>An ‘API’ (an application programming interface) is a set of commands through which one program controls another. KiCad has one, and Chapter 9 explains why we’re waiting for KiCad 11 before we use it. The scripts in this chapter don’t need it. KiCad’s project files are text, KiCad can export the rest of what you need as text too, and a script only has to read it. </p>
+<p>The program that makes the exports is <code>kicad-cli</code>. It’s KiCad without its windows, and it’s installed together with KiCad. On Linux, type <code>kicad-cli version</code> in a terminal, and it prints the version number. On macOS and Windows, the terminal can’t find the program until you add its folder to the ‘PATH’, the list of folders in which the terminal looks for programs. The macOS version of <code>kicad-cli</code> is inside the KiCad application, and this line adds its folder: </p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;/Applications/KiCad/KiCad.app/Contents/MacOS:</span><span class="va">$PATH</span><span class="st">&quot;</span></span></code></pre></div>
+<p>On Windows, open PowerShell and type:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">$env</span><span class="op">:</span><span class="va">Path</span> <span class="op">=</span> <span class="st">&quot;C:\Program Files\KiCad\10.0\bin;&quot;</span> <span class="op">+</span> <span class="va">$env</span><span class="op">:</span><span class="va">Path</span></span></code></pre></div>
+<p>Each line works for that terminal window only, so type it again in every new window. On Windows, the line also gives you the Python that comes with KiCad, and there’s nothing else to install. Its name there is <code>python</code>. Wherever this chapter prints <code>python3</code>, type <code>python</code>, because <code>python3</code> opens the Microsoft Store. I ran the scripts on Linux and on Windows 11, except for <code>make_release.py</code>, which I ran on Linux only. I haven’t tested them on macOS. </p>
+<p>The commands of <code>kicad-cli</code> are in groups. <code>sch</code> works on schematics and <code>pcb</code> on boards, <code>sym</code> and <code>fp</code> are for symbol and footprint libraries, and <code>jobset</code> runs a jobset. Add <code>-h</code> at any level to see what’s available, for example <code>kicad-cli pcb export -h</code>. </p>
+<p>Work on a copy of the project while you try the commands. Every <code>kicad-cli</code> command that I tested adds a <code>.kicad_prl</code> file, which holds local settings, to the project’s folder. If you don’t say where the output goes, the command saves it in the project’s folder too. For example, the DRC report becomes <code>datalogger-drc.rpt</code>. Copy your <code>datalogger</code> folder, name the copy <code>scratch</code>, put it beside the original, and open a terminal in it. </p>
+<p>Let’s begin with the netlist. A ‘netlist’ is a list of every net in the schematic, with the pins that each net joins. You exported one from KiCad’s “File” menu in Volume 2, Chapter 7, Project (Warm-up): 4×8×8 LED Matrix Array. This command makes the same file:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> sch export netlist <span class="at">--output</span> datalogger.net datalogger.kicad_sch</span></code></pre></div>
+<p>Open <code>datalogger.net</code> in a text editor and search for <code>/mcu/FRAM_WP</code>. This is the net, with some of the line breaks removed to save space: </p>
+<pre><code>(net
+  (code &quot;5&quot;)
+  (name &quot;/mcu/FRAM_WP&quot;)
+  (class &quot;Default&quot;)
+  (node (ref &quot;R26&quot;) (pin &quot;2&quot;) (pintype &quot;passive&quot;))
+  (node (ref &quot;TP7&quot;) (pin &quot;1&quot;) (pinfunction &quot;1_1&quot;) (pintype &quot;passive&quot;))
+  (node (ref &quot;U3&quot;) (pin &quot;25&quot;) (pinfunction &quot;PB11_25&quot;)
+    (pintype &quot;bidirectional&quot;))
+  (node (ref &quot;U4&quot;) (pin &quot;7&quot;) (pinfunction &quot;WP_7&quot;) (pintype &quot;input&quot;)))</code></pre>
+<p>The file is made of nested parentheses. Each net has a name, a net class, and one <code>node</code> for each pin. <code>FRAM_WP</code> joins four pins: pin 2 of R26, pin 1 of TP7, pin 25 of U3 and pin 7 of U4. The net’s name includes the path of the sheet that names it, so it’s <code>/mcu/FRAM_WP</code> here and in every script. If you search for the short name, you’ll first find TP7, a test point whose value is <code>FRAM_WP</code>. </p>
+<p>The netlist is one of several exports that a script can read. Table 8.1 lists the ones that are most useful for checking a design. On my computer, each export takes less than half a second, and each of the two reports less than two seconds. </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Export</th>
+<th>Command</th>
+<th>The question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Netlist</td>
+<td><code>sch export netlist</code></td>
+<td>Which pins does the schematic join?</td>
+</tr>
+<tr>
+<td>Bill of materials</td>
+<td><code>sch export bom</code></td>
+<td>Which parts do you have to buy?</td>
+</tr>
+<tr>
+<td>Positions</td>
+<td><code>pcb export pos</code></td>
+<td>Where does each part go, and on which side?</td>
+</tr>
+<tr>
+<td>IPC-D-356 netlist</td>
+<td><code>pcb export ipcd356</code></td>
+<td>Which net does each pad and via on the board belong to?</td>
+</tr>
+<tr>
+<td>Board statistics</td>
+<td><code>pcb export stats</code></td>
+<td>How large is the board, and how many pads, vias and parts does it have?</td>
+</tr>
+<tr>
+<td>ERC report</td>
+<td><code>sch erc</code></td>
+<td>What does the electrical rules check (ERC) find?</td>
+</tr>
+<tr>
+<td>DRC report</td>
+<td><code>pcb drc</code></td>
+<td>What does the design rules check find?</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8.1: Exports and reports from <code>kicad-cli</code> that a script can read. Add <code>kicad-cli</code> in front of each command.</p>
+
+<p>Check the defaults of each command before you use its output. For example, <code>pcb export pos</code> prints positions in inches. BAT1 is 116.4 mm from the left edge of the page, and the file says 4.5827. Add <code>--units mm</code> to get millimetres. </p>
+<p>You don’t need an export for the board itself, because <code>datalogger.kicad_pcb</code> is already text. Open the copy in <code>scratch</code> in the text editor, and search for <code>(start 140.3 82.7)</code>. You’ll find one of the two <code>FRAM_WP</code> tracks that cross the top bridge: </p>
+<pre><code>(segment
+  (start 140.3 82.7)
+  (end 136.5 82.7)
+  (width 0.15)
+  (layer &quot;B.Cu&quot;)
+  (net &quot;/mcu/FRAM_WP&quot;)
+  (uuid &quot;2f17efae-866e-474e-9b64-75a14c21b9a4&quot;)
+)</code></pre>
+<p>A straight piece of track is a <code>segment</code>, with two ends, a width, a layer and a net. The <code>uuid</code> is an identifier that KiCad gives to each item. Positions are in millimetres, measured from the corner of the page and not from the corner of the board. This board’s corner is at (100, 80) on the page. The track therefore starts at (40.3, 2.7) on the board, just past the top bridge, and runs back over the bridge to the main board (Figure 8.2). </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_track-as-text_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.2: One track of <code>FRAM_WP</code>, as KiCad draws it and as the board file stores it. The inset shows why the numbers are larger than those in KiCad’s status bar, which counts from the board’s corner.</p>
+<p>The DRC’s report is the export that you’ll use most. Run it with <code>--format json</code>. JSON is a common text format for data, and Python can read it without extra software.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> pcb drc <span class="at">--format</span> json <span class="at">--output</span> drc.json datalogger.kicad_pcb</span></code></pre></div>
+<p>The command prints “Found 2 violations”. This is the first of them in <code>drc.json</code>: </p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Items not allowed (rule &#39;2a Top bridge: four nets only&#39;)&quot;</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;items&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Track [/mcu/FRAM_WP] on B.Cu - SIGNAL, length 3.8000 mm&quot;</span><span class="fu">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;pos&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;x&quot;</span><span class="fu">:</span> <span class="fl">140.3</span><span class="fu">,</span> <span class="dt">&quot;y&quot;</span><span class="fu">:</span> <span class="fl">82.7</span> <span class="fu">},</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;uuid&quot;</span><span class="fu">:</span> <span class="st">&quot;2f17efae-866e-474e-9b64-75a14c21b9a4&quot;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;severity&quot;</span><span class="fu">:</span> <span class="st">&quot;error&quot;</span><span class="fu">,</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;items_not_allowed&quot;</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>The report gives the rule, the net, the position and the same <code>uuid</code> as the board file, so that a script can find the item that caused the violation.</p>
+<p>A script also needs to know whether a command succeeded. When a program ends, it returns a number called its ‘exit code’, and 0 means success. To see it, type <code>echo $?</code> immediately after the command, or <code>$LASTEXITCODE</code> in PowerShell. After the DRC you’ve just run, the exit code is 0, although the report holds two errors. The code says only that <code>kicad-cli</code> made the report. Add <code>--exit-code-violations</code>, and the exit code is 5 when the DRC finds a violation: </p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> pcb drc <span class="at">--exit-code-violations</span> <span class="at">-o</span> drc.rpt datalogger.kicad_pcb</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Exit code</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>The command finished</td>
+</tr>
+<tr>
+<td>3</td>
+<td>KiCad couldn’t load the file</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The check found violations, and you asked for <code>--exit-code-violations</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>At least one job of a jobset failed</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8.2: The exit codes of <code>kicad-cli</code> that you’ll see in this chapter.</p>
+
+<p>The severity options change what counts as a violation. Chapter 7, Rules as Code: the Design Rule Language, explains how in its section on exclusions, and keeping them honest under Git. Be careful with pipes too. If you send the output to another command, as in <code>kicad-cli … | tail</code>, then <code>echo $?</code> shows the exit code of that other command, and a failed DRC looks like a success. Save the report to a file instead. </p>
+<p>You now have a schematic, a board and a DRC report that a script can read. Let’s have a script written.</p>
+<h2 id="sec:c08-commissioning-script-ai">Commissioning a script from an AI assistant, and auditing it</h2>
+<p>Design rules have a limitation: a rule examines one track at a time, so it can’t follow a net across the bridge and back. The first script that we’ll commission from the AI assistant can do this check. Take rule 2a as an example. It lists the four nets that may cross the top bridge, and it reports any other net there. If an allowed net, such as <code>I2C_1_SDA</code>, went out to the island and returned to another part of the main board, then the DRC would pass it, and the net would split when you cut the island free. </p>
+<p>A script can find this mistake, because it can do what you did by hand. It deletes the island from a copy of the board, runs the DRC, and looks for nets that split. An assistant can write that script if you tell it precisely what you need. Before you ask, write a specification. This is mine, in full:</p>
+<blockquote>
+<p>Write a Python script called <code>check_island.py</code> for a KiCad 10 project. The project is in the folder <code>datalogger</code>.</p>
+<p>The board has a sensor island that can be snapped off. The script must tell me whether the main board still works as a circuit without it.</p>
+<p>What goes in: the project’s folder, as the only argument.</p>
+<p>What the script does, on a temporary copy of the project:</p>
+<ol type="1">
+<li>Stop if the board already has unconnected items.</li>
+<li>Find the rule area called <code>ISLAND</code>.</li>
+<li>Delete each footprint and via whose centre is inside it, and each track that touches it.</li>
+<li>Refill the zones and run the DRC with <code>kicad-cli</code>.</li>
+<li>List each net that now has unconnected items.</li>
+</ol>
+<p>What it must never do: change anything in the project’s folder.</p>
+<p>What it may use: Python’s standard library and <code>kicad-cli</code>. Not the <code>pcbnew</code> module, because KiCad plans to remove it.</p>
+<p>What it prints: the parts it removed, then one line for each net that falls apart, or a line that says none does.</p>
+<p>Exit code: 0 if no net falls apart, 1 if at least one does, 2 if the check couldn’t be made, with the reason.</p>
+</blockquote>
+
+<p>The specification describes the board, the input, the steps and the output. Three of its requirements belong in every specification that you write:</p>
+<ol type="1">
+<li><strong>Work on a copy.</strong> A checker has no reason to write to your project, so tell it not to.</li>
+<li><strong>Use only what’s already there.</strong> Python’s standard library and <code>kicad-cli</code> are enough for every script in this chapter. A script that needs nothing else runs on any computer that has KiCad and Python.</li>
+<li><strong>Say when the check couldn’t be made.</strong> A script that can’t find the island must not report that the board is fine. It needs a third answer besides “pass” and “fail”. Here that answer is exit code 2.</li>
+</ol>
+
+<p>Next, give the specification to an assistant (Figure 8.3). I used Claude Opus 5.6, with its effort set to High. I put a copy of the project and the file <code>SPECIFICATION.md</code> in an empty folder, started a new Claude Code session there, and typed one message: “Read SPECIFICATION.md and do what it asks. Save the script in this folder.” It asked no questions. After 3 minutes and 22 seconds, I had a script of 386 lines. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_commission-loop_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.3: Commissioning a script. You write the specification (❶), the assistant writes the script (❷), and you audit it (❸) and test it (❹). If a test gives a wrong answer, return to the specification before you ask for a new script, because the mistake may be there.</p>
+<p>An assistant can only work with what it can see. A chat window can’t open your project, so attach the board file to your message. A coding assistant runs in a folder on your computer and reads the files there. I used Claude Code, which runs in a terminal or inside the code editor VS Code. For projects like this one, I also use Vibe Code, from Mistral, which works in the same way. Beware that these are Cloud services, and your project files will be sent to a datacenter where inference takes place, so consider if you are comfortable with this from a privacy and confidentiality perspective.</p>
+<p>Your assistant will write a different script from mine. So will the same assistant on another day. The specification and the tests are what the two scripts have in common, and they’re what you’ll use to judge either one. My script is <code>check_island.py</code> in the <code>tools</code> folder, exactly as the assistant delivered it, so that you can follow the rest of this section with it. </p>
+<p>You don’t have to read the entire file. An audit answers three questions: what the script deletes, what it writes and where, and what it assumes. In this script, four functions hold the answers:</p>
+<ol type="1">
+<li><code>check()</code> controls the order of the work. It makes the temporary copy first, and everything after that happens in the copy.</li>
+<li><code>island_items()</code> chooses what goes. It tests footprints and vias by their centres, and tracks by their full copper width. It assumes that a footprint’s centre is the middle of its pads.</li>
+<li><code>without_island()</code> removes those items from the text of the copied board. It also makes the <code>ISLAND</code> area keep copper pours out on every layer, which my specification didn’t ask for.</li>
+<li><code>unconnected_items()</code> runs <code>kicad-cli</code> with <code>--refill-zones</code>, and reads the list of unconnected items from the JSON report.</li>
+</ol>
+
+<p>These are the lines of <code>check()</code> that protect your project:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> tempfile.TemporaryDirectory(prefix<span class="op">=</span><span class="st">&quot;check_island_&quot;</span>) <span class="im">as</span> temp:</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># copyfile leaves permissions behind, so a read-only project works too.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    copy <span class="op">=</span> Path(temp) <span class="op">/</span> <span class="st">&quot;project&quot;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    shutil.copytree(folder, copy, copy_function<span class="op">=</span>shutil.copyfile,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>                    ignore<span class="op">=</span>shutil.ignore_patterns(<span class="st">&quot;.git&quot;</span>, <span class="st">&quot;*-backups&quot;</span>, <span class="st">&quot;~*.lck&quot;</span>),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>                    ignore_dangling_symlinks<span class="op">=</span><span class="va">True</span>)</span></code></pre></div>
+<p>The line that begins with <code>copy =</code> names the folder of the copy, and <code>shutil.copytree</code> fills it with your project’s files. It leaves out the Git repository, KiCad’s backups and the lock files. If you can’t read a function, ask the assistant to explain it. Then check the explanation with a test, because an explanation can be wrong too.</p>
+<p>You test a script on boards for which you already know the answer. Let’s start with a board that must fail. Go to the folder that holds <code>datalogger</code> and <code>tools</code>, and run the script on the project:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_island.py datalogger</span></code></pre></div>
+<pre><code>Removed parts (11): C25, C26, C27, C28, D8, D9, J3, R35, R36, U5, U6
+Net /mcu/FRAM_WP falls apart: Track [/mcu/FRAM_WP] on B.Cu - SIGNAL,
+length 0.6364 mm at (136.95, 83.95) / Track [/mcu/FRAM_WP] on B.Cu -
+SIGNAL, length 5.8690 mm at (136.5, 82.7)</code></pre>
+<p>The script prints the second result on one long line, which is folded here to fit the page. You found the same answer by hand in Chapter 7, in its section on keep-outs as rules. <code>FRAM_WP</code> splits, and the script gives the positions of the two loose ends. The exit code is 1. </p>
+<p>The second test is a fault that only this script can find. In <code>scratch</code>, open <code>datalogger.kicad_dru</code> in a text editor. In rule 2a, find <code>A.NetName != 'GND' &amp;&amp;</code>, and type <code>A.NetName != '/mcu/FRAM_WP' &amp;&amp;</code> after it, on the same line. Rule 2a now allows <code>FRAM_WP</code> over the bridge, as it already allows <code>I2C_1_SDA</code>. Run the DRC in <code>scratch</code> again, and it reports “Found 0 violations”. Then run the script on <code>scratch</code>. It still reports that <code>FRAM_WP</code> falls apart (Figure 8.4). </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_island-cases_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.4: Three boards for the island check. On your board as it is now (❶), the DRC and the script both report <code>FRAM_WP</code>. When rule 2a allows the net (❷), only the script reports that it splits. The third board (❸) has the new route that you’ll make at the end of this section, and both accept it.</p>
+<p>The third test checks that the script can say “I don’t know”. In <code>scratch</code>, open <code>datalogger.kicad_pcb</code> in the text editor, change <code>(name "ISLAND")</code> to <code>(name "SENSORS")</code>, and save it. The script now prints “Check not made: the board has no rule area called ISLAND”, and exits with 2. That’s the correct answer. If it had printed “No net falls apart.” instead, then renaming a rule area would have switched the check off, and you wouldn’t know. Delete <code>scratch</code> when you’ve finished. </p>
+<p>Test every script in this way, whoever wrote it. There were two scripts for this check. Claude wrote the first one while it helped me to prepare this chapter, before I commissioned the script that you’ve just run. The first script looked finished, but it had two faults. We found them by testing it as described here, on cases for which we already knew the right answer:</p>
+<ol type="1">
+<li><strong>It passed a board that it should have failed.</strong> A project can tell the DRC to ignore unconnected items. We tested the first script on such a project, with <code>FRAM_WP</code> still crossing the bridge, and it reported that no net falls apart. The commissioned script switches the DRC’s check on in its copy, so it finds the split.</li>
+<li><strong>It gave the wrong exit code when it couldn’t run the check.</strong> We ran the first script with <code>kicad-cli</code> missing from the PATH, and it crashed. Python’s exit code for a crash is 1, which here means that a net falls apart. The commissioned script exits with 2 and gives the reason.</li>
+</ol>
+<p>The commissioned script passed the same tests. Claude also wrote the other scripts in this chapter, and planted most of the faults that I describe. </p>
+<p>The commissioned script has one weakness that I know of, and it comes from my specification. I wrote “each track that touches it”, so the script deletes the whole of any track that reaches the island. Suppose a track joins two parts of the main board and then continues over the bridge. If you snap off the island, the track breaks at the bridge. The piece on the main board stays, and it still joins the two parts, so the net doesn’t split. The script, however, deletes the whole track, including the piece on the main board, and wrongly reports that the net falls apart. That’s what my words asked for, and the assistant’s closing message pointed out this limit. The datalogger has no track like this, so its results are correct. When a result surprises you, check the specification as well as the script. </p>
+<p>Now, let’s fix the board. The two runs of <code>FRAM_WP</code> on <code>B.Cu</code> lie side by side just before the bridge. You’ll join them there, and remove the part that goes over it. Open the board in the PCB Editor. The positions below are measured from the board’s corner, as the status bar shows them.</p>
+<ol type="1">
+<li>In the “Layers” tab of the Appearance panel, click <code>B.Cu</code> to make it the active layer, and zoom in on the top bridge.</li>
+<li>Click the <code>FRAM_WP</code> track at (38.7, 3.5). Hold “Shift” and click three more: the track at (38.7, 2.7), the short one that joins the two at (40.3, 3.1), and the short diagonal at (37.2, 3.7). Press “Delete”. “Unrouted”, at the bottom of the window, goes up to 1.</li>
+<li>Put the pointer on the upper end of the long vertical track, at (36.95, 3.95), and press “X”. Click the end of the diagonal track, at (36.5, 2.7). “Unrouted” returns to 0.</li>
+<li>Press “B” to refill the zones, and run the DRC with “Test for parity between PCB and schematic” ticked, so that it also compares the board with the schematic. It reports no errors and no warnings. J1’s four exclusions are still there.</li>
+<li>Save the board.</li>
+</ol>
+
+<p>Figure 8.5 shows the place before and after. On the published board, I made the join slightly lower, between (36.95, 3.8) and (35.75, 3.45). Your join can differ from mine, as long as it stays to the left of x = 38, where the bridge’s rule area begins, and the DRC is clean. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_6a-before-after_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.5: <code>FRAM_WP</code> on <code>B.Cu</code> at the top bridge. Before, the net crosses to the island and comes back. After, its two runs are joined on the main board, and nothing of it is left on the bridge.</p>
+<p>Run the script on the project again. This time, the last line is “No net falls apart.”, and the exit code is 0. Then commit the change in your <code>datalogger</code> folder: </p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">&quot;Keep FRAM_WP on the main board&quot;</span></span></code></pre></div>
+<h2 id="sec:c08-reading-checknet">Reading checknet.py, and testing a checker</h2>
+<p>In Volume 2, you used a script called <code>checknet.py</code> without reading it. It checked the wiring of the LED matrix board in Chapter 7, Project (Warm-up): 4×8×8 LED Matrix Array, from the netlist. You can now read the netlist yourself, so let’s look at how the script reads it. If you don’t have Volume 2’s files, the script is in the repository <a href="https://github.com/futureshocked/KLP-5e-Vol2-Projects" class="uri" target="_blank" rel="noopener noreferrer">https://github.com/futureshocked/KLP-5e-Vol2-Projects</a>, in <code>ch07-project/led-matrix-final/tools/</code>. </p>
+<p>The script is 121 lines long, and it works in four steps. Most checkers that you commission will have the same four:</p>
+<ol type="1">
+<li><strong>Read the file.</strong> <code>parse()</code> turns the netlist into a list of nets, each with its pins.</li>
+<li><strong>Find a pin’s net.</strong> <code>net_of()</code> takes a part and a pin, and returns the net that the pin is on.</li>
+<li><strong>Compare.</strong> <code>check_cell()</code> and <code>check_cascade()</code> compare the pins on a net with the pins that should be there.</li>
+<li><strong>Report.</strong> The same two functions print a line for each difference, and the script ends with exit code 0 or 1.</li>
+</ol>
+
+<p>The comparison happens in the middle of <code>check_cell()</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>name, nodes <span class="op">=</span> net_of(nets, u, spin)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>want <span class="op">=</span> {(u, <span class="bu">str</span>(spin)), (ds, <span class="bu">str</span>(mpin))}</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> nodes <span class="op">!=</span> want:</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    ok <span class="op">=</span> <span class="va">False</span></span></code></pre></div>
+<p><code>nodes</code> holds the pins that the netlist gives for this net. <code>want</code> holds the two pins that belong there, one on the driver and one on the matrix. In Python, <code>!=</code> means “is not equal to”. If the net has a pin missing, a pin too many or a wrong pin, then the two aren’t equal, and the check fails. </p>
+<p>The values in <code>want</code> come from lists at the top of the script, such as <code>COL_PINS</code> and <code>SEG_PINS</code>. Those lists were typed from the notes on the two parts, and not taken from the schematic. When you audit a checker, find out where its expected values come from. A checker that takes them from the design can only confirm that the design agrees with itself. </p>
+<p><code>checknet.py</code> also has a fault, and you can find it in the last lines of the file. This is what the script does with each option that you type:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> args[i] <span class="op">==</span> <span class="st">&quot;--cell&quot;</span>:</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    good <span class="op">&amp;=</span> check_cell(nets, <span class="bu">int</span>(args[i <span class="op">+</span> <span class="dv">1</span>]))<span class="op">;</span> i <span class="op">+=</span> <span class="dv">2</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> args[i] <span class="op">==</span> <span class="st">&quot;--cascade&quot;</span>:</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    good <span class="op">&amp;=</span> check_cascade(nets, <span class="bu">int</span>(args[i <span class="op">+</span> <span class="dv">1</span>]))<span class="op">;</span> i <span class="op">+=</span> <span class="dv">2</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    i <span class="op">+=</span> <span class="dv">1</span></span></code></pre></div>
+<p>The last two lines handle an option that the script doesn’t know. They skip it and say nothing. If you type <code>--casade 4</code> by mistake, the script checks nothing, prints nothing, and exits with 0, the code for a pass. I’ll call this a ‘silent pass’. A silent pass is the worst fault that a checker can have, because it looks the same as a good board to any script that reads the exit code. The version of <code>checknet.py</code> in Volume 2’s Chapter 8 prints “unknown option” and exits with 2. I’ve left the Chapter 7 copy as it was published, so that you can find the fault in your own copy. </p>
+<p>The script also depends on the way KiCad breaks the lines of the netlist. If you give it the same netlist on a single line, which is still a correct file, it doesn’t find any nets. <code>checkplacement.py</code>, from Volume 2’s Chapter 8, avoids this problem. It counts opening and closing parentheses, so the line breaks don’t matter to it. The scripts in this chapter work in the same way. </p>
+<p>The datalogger has a checker of its own, <code>check_nets.py</code>. Here is what it knows about the board:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>GROUPS <span class="op">=</span> {</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># PB9, then SDA, SDA, SDI on the three chips</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;I2C data&quot;</span>: [<span class="st">&quot;U3.46&quot;</span>, <span class="st">&quot;U4.5&quot;</span>, <span class="st">&quot;U5.1&quot;</span>, <span class="st">&quot;U6.3&quot;</span>, <span class="st">&quot;J2.3&quot;</span>, <span class="st">&quot;J3.3&quot;</span>],</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># PB8, then SCL, SCL, SCK</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;I2C clock&quot;</span>: [<span class="st">&quot;U3.45&quot;</span>, <span class="st">&quot;U4.6&quot;</span>, <span class="st">&quot;U5.2&quot;</span>, <span class="st">&quot;U6.4&quot;</span>, <span class="st">&quot;J2.4&quot;</span>, <span class="st">&quot;J3.4&quot;</span>],</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;serial, bridge to MCU&quot;</span>: [<span class="st">&quot;U1.30&quot;</span>, <span class="st">&quot;U3.11&quot;</span>],   <span class="co"># TXD to LPUART1_RX</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;serial, MCU to bridge&quot;</span>: [<span class="st">&quot;U3.10&quot;</span>, <span class="st">&quot;U1.2&quot;</span>],    <span class="co"># LPUART1_TX to RXD</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<p>Each line is a group of pins that must be connected to each other. The first pin in a group is the reference, and the script compares every other pin with it. The pins come from the datasheets. A fitted resistor of up to 1 kΩ counts as a connection, because the bus reaches the microcontroller through R27 and R28, and the serial lines go through R13 and R14. In Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio, we’ll add the radio’s serial link as two more groups, one for each direction. </p>
+<p>Run it from the folder that holds <code>datalogger</code> and <code>tools</code>:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_nets.py datalogger</span></code></pre></div>
+<p>It prints “OK every group is wired as listed”. Now give it a mistake that the electrical rules check can’t see. Make a new copy of your project, <code>scratch</code>, close KiCad, and open <code>scratch/datalogger.kicad_sch</code> in a text editor. This is the root sheet. Search for <code>"sensor_island"</code>, the name of the island’s sheet. The sheet’s two pins are 22 and 32 lines below it. Change <code>(pin "I2C_1_SCL"</code> to <code>(pin "I2C_1_SDA"</code>, change the other one from <code>SDA</code> to <code>SCL</code>, and save the file. The bus’s two wires now go to the wrong pins of the island (Figure 8.6). </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_swapped-island_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.6: The planted mistake. The bus comes from the <code>mcu</code> sheet, at the left. The two sheet pins of <code>sensor_island</code> have changed places (❶), so the data line of the bus goes to the island’s clock pins, and the clock line to its data pins. Nothing on the sheet looks wrong, and the ERC reports no violations.</p>
+<p>Run the ERC on <code>scratch</code>, and then the script:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> sch erc <span class="at">-o</span> erc.rpt scratch/datalogger.kicad_sch</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_nets.py scratch</span></code></pre></div>
+<p>The ERC finds 0 violations. Every pin is connected, and the types of the pins on each net are compatible, so the ERC has nothing to report. The script finds six faults, one for each of the island’s data and clock pins. This is the first: </p>
+<pre><code>FAIL I2C data: U5.1 is on /i2c_expansion/I2C_1_SCL, but U3.46 is on
+Net-(U3-PB9)</code></pre>
+<p>On the finished board, the DRC would also report this mistake if you compared the board with the schematic, because the copper still has the old connections. Before the layout, KiCad doesn’t have a check that finds it. If you’d made the mistake in Chapter 3, you’d have routed it. I planted two other mistakes on copies, with the same result. First, I marked R28 as DNP (‘do not populate’), so the data line no longer reached the microcontroller. Then I fitted R15 and R16 in place of R13 and R14, which connects the transmit pins of the two chips to each other. The ERC passed both schematics, and the script failed both. Delete <code>scratch</code>. </p>
+<p><code>check_nets.py</code> checks the board, but how do you check <code>check_nets.py</code>? You’ve already used most of the method on the island check. These are the five tests to run on any checker before you rely on it (Figure 8.7):</p>
+<ol type="1">
+<li><strong>A board that it must pass.</strong> The island check passes the board with the new route. A checker that fails every board is useless, and you’ll soon stop reading its report.</li>
+<li><strong>A board that it must fail.</strong> The island check fails stage 13. If you’ve never seen a checker fail, you don’t know that it can.</li>
+<li><strong>A fault that only it can find.</strong> For the island check, that’s <code>FRAM_WP</code> allowed by rule 2a. For <code>check_nets.py</code>, it’s the swapped pair. If KiCad finds every fault that you plant, then you don’t need the script.</li>
+<li><strong>An input that it can’t check.</strong> Rename the area, give it an empty file, or mistype an option. The script must say that it didn’t make the check.</li>
+<li><strong>The same input, several times.</strong> The reports must be identical.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_check-the-checker_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.7: Five tests for a checker. In tests 2, 3 and 4, a pass is the wrong answer. The fourth is the one that finds a silent pass.</p>
+<p>The fifth test may look unnecessary, but it found a fault in the first version of <code>check_nets.py</code>. That version didn’t have a reference pin. It assumed that the net with the most pins of a group was the correct one. With the pair swapped, three pins were on one net and three on the other, and the script chose between them at random. In eight runs, the first fault that it reported was at U3 five times, although U3 was wired correctly, and at U5 three times. It found the mistake in every run, but in most of them it named the wrong chip. The list with a reference pin replaced that version. </p>
+<p>The test itself can also be wrong. To test the island check, I planted a second fault, with <code>I2C_1_SDA</code> going out over the bridge and coming back. The script reported “no net falls apart”, and I thought that I’d found a silent pass. However, the script was right. The track that I’d drawn crossed another <code>I2C_1_SDA</code> track on the main board, so the net was still in one piece without the island. When I drew the fault again without that crossing, the script found it. If a test fails, look at the board that you planted as well as at the script. </p>
+<p>So far, every script has only read the project. Let’s see what changes when a script writes to it.</p>
+<h2 id="sec:c08-changing-files-safely">Reading and changing KiCad files directly</h2>
+<p>You can change a KiCad file in a text editor, and so can a script. KiCad reads the text, and when it saves the file, it writes the parts that you didn’t change as they were. When KiCad saved the finished board again on my computer, not one of its 37,862 lines changed. In the seven schematic files, it removed one line. </p>
+<p>Follow one rule when you change a file. Change only the characters that you mean to change, and leave the rest as KiCad wrote it. Git then shows what the change did, and nothing else. Try it on a new <code>scratch</code> copy, with KiCad closed. Open <code>datalogger.kicad_sch</code> in a text editor, change <code>(rev "A")</code> to <code>(rev "B")</code>, and save. In a terminal in <code>scratch</code>, type <code>git diff</code>: </p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>        (title &quot;MCU Datalogger (after Antmicro Environment Sensor)&quot;)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="st">-       (rev &quot;A&quot;)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="va">+       (rev &quot;B&quot;)</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>        (company &quot;Tech Explorations&quot;)</span></code></pre></div>
+<p>The diff shows one line out and one line in, as you learned to read it in Chapter 2, Version Control with Git, in its section on what diffs well in KiCad. Type <code>git restore datalogger.kicad_sch</code> to put the file back. Ask for the same result from a script. If a script that should change one value produces a diff of hundreds of lines, it has rewritten the file, and you can’t review what it did. </p>
+<p>When you change a file outside KiCad, KiCad’s editors aren’t there to stop a mistake. I made four kinds of mistake on copies, to see what KiCad does about each one.</p>
+<ol type="1">
+<li><strong>KiCad has the file open.</strong> With the board open in the PCB Editor, I changed its revision from A to Z in the file. KiCad didn’t give a message. After “B” and “Ctrl+S” in KiCad, the file said A again, and the change was lost (Figure 8.8). Close the project in KiCad before a script writes to it.</li>
+<li><strong>A parenthesis is missing.</strong> I deleted the last one in the board file. <code>kicad-cli</code> stopped with “Failed to load board”, named the last line of the file, and exited with 3. This mistake is the easiest of the four to notice.</li>
+<li><strong>The zones are out of date.</strong> I added a <code>+3V3</code> via in the text of the board. A text change doesn’t refill the copper pours, so the ground pour still covered the place, and the DRC reported a clearance error and a hole clearance error. Both disappeared when I ran the DRC with <code>--refill-zones</code>. That option refills the zones only for the check. It doesn’t save them unless you add <code>--save-board</code>.</li>
+<li><strong>A net’s name is misspelt.</strong> I moved one track of <code>/mcu/NRST</code> to <code>/mcu/NRTS</code>, a net that doesn’t exist. The DRC reported nothing. When KiCad next saved the board, it wrote <code>/mcu/NRST</code> again, without a message. If a script misspells a name, KiCad can undo the script’s change, and you won’t see a message about it.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_overwritten-edit_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.8: How KiCad overwrites a script’s change. KiCad reads the file when it opens the board (❶). The script changes the file (❷), and KiCad doesn’t give a message (❸). When you save, KiCad writes its own copy over the script’s (❹).</p>
+<p>Two of these mistakes give you no message at all, and a third shows itself only in a DRC that you have to run. Table 8.3 lists a habit that prevents each one.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What KiCad tells you</th>
+<th>The habit that prevents it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The file is open in KiCad</td>
+<td>No message</td>
+<td>Close the project first, and have the script look for lock files</td>
+</tr>
+<tr>
+<td>A parenthesis is missing</td>
+<td>“Failed to load board”, with the line</td>
+<td>Have the script check that each new text is complete before it saves</td>
+</tr>
+<tr>
+<td>The zones are out of date</td>
+<td>Errors in the DRC, on a board that may be correct</td>
+<td>Run the DRC with <code>--refill-zones</code></td>
+</tr>
+<tr>
+<td>A net’s name is misspelt</td>
+<td>No message</td>
+<td>Have the script check that the name is already in the file</td>
+</tr>
+</tbody>
+</table>
+<p>Table 8.3: The four mistakes, and how to prevent them.</p>
+
+<p>Let’s look at the first habit more closely. While a board is open, KiCad keeps a small ‘lock file’ in the project’s folder, <code>~datalogger.kicad_pcb.lck</code>. A script that writes should look for lock files first, and stop if it finds one. The script in the next section does this, and prints “STOPPED: close the project in KiCad first.”, with the names of the lock files. A lock file stays behind if KiCad crashes, and then the script stops for a project that isn’t open. Make sure that KiCad is closed, and delete the lock file yourself. </p>
+<p>All four habits fit into one sequence. Use it each time that a script changes your project:</p>
+<ol type="1">
+<li>Commit your work, so that you can return to it.</li>
+<li>Close the project in KiCad, so that KiCad can’t overwrite the change.</li>
+<li>Run the script without letting it write, and read the list of what it would change. This is called a ‘dry run’.</li>
+<li>Run it again and let it write.</li>
+<li>Run the ERC, and the DRC with <code>--refill-zones</code> and <code>--schematic-parity</code>. The parity test finds a change that reached the schematic and not the board.</li>
+<li>Read the <code>git diff</code>. If it shows anything that wasn’t in the dry run’s list, restore the files with <code>git restore .</code> and correct the script.</li>
+<li>Commit the change on its own, with a message that says what it’s for.</li>
+</ol>
+<p>You’ll follow this sequence in the next section, on a change that the datalogger needs before you order it.</p>
+<h2 id="sec:c08-batch-changes">Batch changes across a project</h2>
+<p>The datalogger has 13 test points and 3 mounting holes. They’re only copper and holes on the board, so you don’t buy them and the assembly machine doesn’t place them. However, the test points are in the bill of materials (BOM), and all 16 are in the position files. Without the DNP parts, the BOM has 38 lines and 92 parts, and the position file has 95 rows. An assembler who receives those two files will ask you which part numbers to buy for the test points, and why three rows of the position file aren’t in the BOM. </p>
+<p>You can correct this in KiCad. Each symbol has an “Exclude from bill of materials” setting in “Symbol Properties” (Figure 8.9), and the Symbol Fields Table has the same setting as a column. For three parts on one sheet, do it that way. A script is the better choice in three cases: when the change covers several files, when you’ll need it again on your next board, or when you want a record of what was changed and why. This change meets all three. It covers five schematic sheets and the board, and most of your boards will have test points. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_test-point-attributes_v10.png" style="width:85.0%" /></p>
+<p>Figure 8.9: The settings of TP7 after the change. The script sets the same boxes that you could tick by hand, on 16 symbols, and it makes the same change to their footprints on the board.</p>
+<p>The setting exists twice, once on the symbol and once on the footprint, and the two must agree. When I changed only the schematic, the DRC’s parity test gave 13 warnings, one for each test point: “Footprint attributes don’t match symbol: ‘Exclude from bill of materials’ settings differ”. It didn’t say anything about the mounting holes. Only their position-file setting differed, and parity doesn’t compare that one. A clean parity test therefore doesn’t prove that the position files are right. You’ll check them in another way below. </p>
+<p>Claude wrote this script too. Give these three requirements to any script that writes:</p>
+<ol type="1">
+<li><strong>Do a dry run by default.</strong> List every part that would change, in every file, and write only when you add <code>--write</code>.</li>
+<li><strong>Prepare everything before you write anything.</strong> Collect all the changes first, check that each new file is still complete, and only then save.</li>
+<li><strong>Stop if the project is open in KiCad.</strong> Look for the lock files.</li>
+</ol>
+
+<p>The second requirement protected the project on the script’s first run. That version crashed on the board, because it expected every footprint to have a list of attributes, and the test points don’t have one. No file was changed, because the script doesn’t save anything until every change is ready. A script that saves each file as it goes can crash halfway, and leave you with a changed schematic and an unchanged board. </p>
+<p>Let’s run it. Your last commit holds the new route of <code>FRAM_WP</code>. Close KiCad, go to the folder that holds <code>datalogger</code> and <code>tools</code>, and start with the dry run:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/mark_copper_only.py datalogger</span></code></pre></div>
+<pre><code>datalogger.kicad_pcb: MP1, MP2, MP3, TP1, TP2, TP3, TP4, TP5, TP6, TP7,
+TP8, TP9, TP10, TP11, TP12, TP13
+datalogger.kicad_sch: MP1, MP2, MP3
+i2c_expansion.kicad_sch: TP11, TP12, TP13
+mcu.kicad_sch: TP1, TP2, TP3, TP4, TP5, TP6, TP8
+storage_backup.kicad_sch: TP7
+usb_power.kicad_sch: TP9, TP10
+Nothing written. Add --write to make these changes.</code></pre>
+<p>Read the list as a reviewer. The board has all 16 parts, and the five sheets together have the same 16. No other part is listed. Now run it with <code>--write</code>, and then run the two checks: </p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/mark_copper_only.py datalogger <span class="at">--write</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> datalogger</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> sch erc <span class="at">-o</span> ../erc.rpt datalogger.kicad_sch</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> pcb drc <span class="at">--refill-zones</span> <span class="at">--schematic-parity</span> <span class="at">-o</span> ../drc.rpt <span class="dt">\</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  datalogger.kicad_pcb</span></code></pre></div>
+<p>The backslash continues the command on the next line. In PowerShell, type the command on one line without it. The ERC reports no violations. The DRC reports no violations, no unconnected items and no parity issues. <code>git diff --stat</code> lists the six files that the dry run named, with 45 lines added and 32 removed. <code>git diff</code> shows the changes themselves. This is the one on the first test point of <code>mcu.kicad_sch</code>: </p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>        (exclude_from_sim no)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="st">-       (in_bom yes)</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="va">+       (in_bom no)</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>        (on_board yes)</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="st">-       (in_pos_files yes)</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="va">+       (in_pos_files no)</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        (dnp no)</span></code></pre></div>
+<p>Two values changed, and the lines around them didn’t. The other symbols look the same, apart from the mounting holes. They were already out of the BOM, so only their second value changes. When you’ve read the diff to the end, commit it: </p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">&quot;Leave test points and mounting holes out of the BOM&quot;</span></span></code></pre></div>
+<p>The BOM and the position file now agree. Without the DNP parts, the BOM has 26 lines and 79 parts, and the position file has 79 rows, for the same 79 parts. Volume 2, Chapter 5, Bill of Materials, In Depth, explains how to match a BOM to the columns that a manufacturer asks for, in its section on the manufacturer’s template. In the next section, a script compares the two files each time that you make them. </p>
+<h2 id="sec:c08-outputs-headless">Producing outputs headless</h2>
+<p>In Chapter 6, Project: MCU Datalogger, Layout Two Ways, you set up a jobset in the section on producing both variants’ outputs, and ran it with a click. You can also run it ‘headless’, which means without opening KiCad’s windows. In your <code>datalogger</code> folder, type: </p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">kicad-cli</span> jobset run <span class="at">--file</span> fabrication.kicad_jobset datalogger.kicad_pro</span></code></pre></div>
+<p>KiCad runs the six jobs and writes 18 files to <code>fabrication/</code>, 13 of them in <code>gerbers/</code>. The exit code is 0. On stage 13, with the two errors on <code>FRAM_WP</code>, the DRC job fails and the exit code is 6. The other jobs still run, and all 18 files are still written. The folder has the same file names in both cases, so read the exit code before you use the files. </p>
+<p>One test is missing from this run. In the log, under “Perform DRC”, you’ll find “Failed to fetch schematic netlist for parity tests”, and yet the job succeeds. From the command line, a jobset’s DRC doesn’t compare the board with the schematic. The separate command <code>kicad-cli pcb drc --schematic-parity</code> does. </p>
+<p>This gap is one reason to give the DRC a script of its own. <code>check_drc.py</code> runs the DRC with parity and reads the JSON report. It takes about four seconds on my computer. In a Windows virtual machine that was running other checks at the same time, it took more than a minute. Go back to the folder that holds <code>datalogger</code> and <code>tools</code>, and run it:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_drc.py datalogger</span></code></pre></div>
+<pre><code>OK the rules file is loaded
+OK checks switched off in this project: none
+OK violations: 0
+OK unconnected items: 0
+OK differences from the schematic: 0
+OK exclusions: 4, 4 reviewed</code></pre>
+
+<p>Three of these lines check things that an exit code can’t tell you:</p>
+<ol type="1">
+<li><strong>The exclusions.</strong> In Chapter 7, Rules as Code: the Design Rule Language, the section on exclusions, and keeping them honest under Git described how exclusions can disappear. The script has a list of the four that you reviewed, on J1’s pads. It fails if the report has an exclusion that isn’t on the list, or if one on the list is gone. In the second case, it prints “reviewed, but gone” with the name of the pad.</li>
+<li><strong>The checks that are switched off.</strong> A project can set any DRC check to “ignore”. When I did that with the clearance check on a copy, <code>kicad-cli</code> reported 0 violations. The report lists the checks that were ignored, and the script fails if one is there that KiCad doesn’t switch off in a new project.</li>
+<li><strong>The rules file.</strong> <code>kicad-cli</code> ignores a rules file that has a mistake in it, without a message. I typed <code>trak</code> for <code>track</code> in one rule on a copy. The command printed “Found 0 violations” and exited with 0, with none of the nine rules checked. So the script first makes a copy of the board with a track that breaks rule 2a, and runs the DRC on it. If the DRC doesn’t report that track, then the rules didn’t load, and the script stops.</li>
+</ol>
+
+<p>The third check uses an idea that you can apply to any tool. Before you trust a report that says “no faults”, give the tool a fault that you know about, and see that it finds it.</p>
+<p>Let’s finish Rev A. Two settings are still missing from the board file, and the fabricator sees both. Open the board in the PCB Editor, and do the following:</p>
+<ol type="1">
+<li>Choose File &gt; “Page Settings…”. Type <code>A</code> in “Revision:” and <code>MCU Datalogger (after Antmicro Environment Sensor)</code> in “Title:”, and click “OK”. You filled in the schematic’s title block in Chapter 3, but the board has one of its own.</li>
+<li>Choose File &gt; “Board Setup…”, and open “Board Finish” under “Board Stackup”. Set “Copper finish:” to <code>ENIG</code>, and click “OK”. ENIG<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> suits the packages without leads on this board, such as U1 and the two sensors. Choose it on the fabricator’s order form too, because the order form decides which finish you get.</li>
+<li>Press “B” to refill the zones, save the board, and close KiCad.</li>
+</ol>
+
+<p>Without these settings, the job file that goes with the Gerbers says <code>"Revision": "rev?"</code> and <code>"Finish": "None"</code>. Commit the board and tag the commit, with an annotated tag as in Chapter 2: </p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-am</span> <span class="st">&quot;Finish Rev A: revision, title and copper finish&quot;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> v1.0 <span class="at">-m</span> <span class="st">&quot;Rev A, final&quot;</span></span></code></pre></div>
+<p>Now for the files. <code>make_release.py</code> runs everything in this chapter in order (Figure 8.10). First it makes a new clone of the repository at the tag, so that only committed work can reach the fabricator. It runs the ERC and the three checks on the clone. If one of them fails, it stops, and there are no files. If they all pass, it runs the jobset. Then it exports a second BOM and a second position file for the assembler, both without the DNP parts, and compares the two. From the folder that holds <code>datalogger</code> and <code>tools</code>, type: </p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/make_release.py datalogger v1.0 order-v1.0</span></code></pre></div>
+<pre><code>OK ERC
+OK check_nets.py
+OK check_drc.py
+OK check_island.py
+OK 79 parts to fit, on 26 BOM lines
+Made 20 files in order-v1.0</code></pre>
+<p>The first line of the output, which I’ve left out here, names the tag and its commit. The last argument is the output folder, and it must be new. If <code>order-v1.0</code> already exists, the script stops, so that old files can’t mix with new ones. </p>
+<p>A release script needs boards that it must fail, as every checker does. I ran it on two earlier versions of the datalogger. On stage 13, it stopped at <code>check_drc.py</code>, printed the two errors on <code>FRAM_WP</code>, and didn’t create the output folder. On the board with the new route, but from before the batch change, every check of the circuit and the layout passed. The script then stopped at the BOM. It named MP1, MP2 and MP3, which were only in the position file, and the test points, which didn’t have a part number. The batch change corrected both. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_release-run_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.10: The release run. Each check can stop it, so the order folder exists only if every check has passed.</p>
+<p>The comparison at the end is there because the first version of the script made a mistake. It reported success, and every part in its position file was in the wrong place. The position file was measured from the corner of the page, and the Gerbers from the corner of the board. C1 should be at (14.25, −10.2), and the file had it at (114.25, −90.2). The two positions are 100 mm apart in X and 80 mm in Y (Figure 8.11). The script had counted the parts, and all 79 were there. A count tells you that nothing is missing. It doesn’t tell you that anything is correct. The script now compares each position with the jobset’s own position files, which come from a different command. </p>
+
+<p><img src="/assets/klp5e-vol3/ch08/ch08_origin-mistake_v10.png" style="width:65.0%" /></p>
+<p>Figure 8.11: The right count in the wrong place. Both files list C1, but they measure from different corners. A script that only counts parts accepts this position file.</p>
+<p>Look at the Gerbers in the Gerber Viewer before you send them, as you did in Chapter 6. The checks tell you that the files agree with the design. They don’t tell you whether the design is the one you want, so look at each layer yourself. The files in <code>order-v1.0/</code> are the ones to order, and the tag <code>v1.0</code> records which version of the design they came from. Before you order, ask the fabricator about the four small gaps at J1, as your comments on the exclusions say. </p>
+<h2 id="sec:c08-limits-and-risks">Limits and risks</h2>
+<p>The scripts in this chapter work on this board, with this version of KiCad. Keep five limits in mind when you use them or commission your own.</p>
+<ol type="1">
+<li><strong>The file format changes between major versions.</strong> In a board saved by KiCad 10, a track gives its net by name, as in <code>(net "/AREF")</code>. Boards from two earlier formats give a number, as in <code>(net 1)</code>, and list the names elsewhere in the file. A script that looks for names doesn’t find any in the older files. You can convert a board with <code>kicad-cli pcb upgrade</code>. The reverse isn’t possible, because KiCad doesn’t open a file from a newer version. Each time that you install a new major version, run every test again before you rely on the scripts.</li>
+<li><strong>A change in the text isn’t checked.</strong> A text editor accepts anything that you type, and so does a script. You don’t know whether the change is correct until you run the ERC, and the DRC with <code>--refill-zones</code>.</li>
+<li><strong>An open project overwrites your change.</strong> Never edit a file that KiCad has open.</li>
+<li><strong>A script checks only what you told it to check.</strong> <code>check_nets.py</code> knows four groups of pins on this board. If you move the I2C bus to other pins, change its list too, and take the new pins from the datasheet again. It doesn’t know anything about the other nets.</li>
+<li><strong>KiCad’s Python interfaces are changing.</strong> This is why I’ve used the files and <code>kicad-cli</code> in this chapter. KiCad’s older Python module, <code>pcbnew</code>, is deprecated, and the current plan is to remove it in KiCad 11. Its replacement is the IPC API, where IPC means ‘inter-process communication’, the exchange of messages between two running programs. It works in KiCad 10 only while KiCad is running, and only with the PCB Editor.</li>
+</ol>
+
+<p>Not every check needs a script. If you’ll do something once, on one sheet, do it in KiCad. By the time that you’ve written a specification, audited the script and tested it, you could have finished. Commission a script when you’ll repeat the check after every change, when the check is easy to forget, or when a mistake is expensive. The island check meets all three. You’d have to repeat it after every change near the bridge, KiCad doesn’t remind you, and the mistake shows only when someone cuts the board.</p>
+<p>Rev A of the datalogger is finished. The I2C bus and the serial link are checked against the datasheets, the layout is checked against your rules, and the files come from a tagged commit that you can return to. The scripts are ready for the next revision, and we’ll use them again in Chapter 10, Project: MCU Datalogger Rev B, Adding a Radio. KiCad has another way to work with scripts, which controls the program while it’s running. Chapter 9, Extending KiCad Live: the IPC API, explains why that way has to wait for KiCad 11.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p><strong>ENIG</strong>: Electroless Nickel Immersion Gold, a surface finish of nickel under a thin layer of gold. It leaves the pads flat.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

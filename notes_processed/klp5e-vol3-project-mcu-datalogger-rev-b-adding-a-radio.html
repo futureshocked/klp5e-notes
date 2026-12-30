@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project: MCU Datalogger Rev B, Adding a Radio — KiCad Like a Pro, 5th Edition — Volume 3</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #1a1a1a;
+    background: #ffffff;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  .note-eyebrow {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    margin: 0 0 0.4em 0;
+  }
+
+  h1.note-title {
+    font-size: 1.9em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #0f172a;
+    margin: 0 0 0.8em 0;
+    padding-bottom: 0.3em;
+    border-bottom: 3px solid #0f766e;
+  }
+
+  h2 {
+    font-size: 1.45em;
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2.2em;
+    margin-bottom: 0.5em;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  h3 { font-size: 1.15em; font-weight: 700; color: #0f766e; margin-top: 1.6em; margin-bottom: 0.4em; }
+  h4 { font-size: 1em; font-weight: 700; color: #475569; margin-top: 1.2em; margin-bottom: 0.3em; }
+
+  p { margin-top: 0.9em; margin-bottom: 0; }
+
+  ul, ol { padding-left: 1.6em; margin-top: 0.6em; margin-bottom: 0.6em; }
+  li { margin-bottom: 0.25em; }
+
+  a { color: #1d4ed8; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  strong { font-weight: 700; }
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.4em auto 0.4em;
+  }
+
+  figure { margin: 1.4em 0; }
+  figure img { margin-bottom: 0.4em; }
+  figcaption { font-size: 0.9em; color: #64748b; text-align: center; }
+
+  code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 0.86em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 1.1em 0;
+  }
+  pre code { background: none; padding: 0; font-size: 0.86em; color: #0f172a; }
+
+  blockquote {
+    margin: 1.1em 0;
+    padding: 0.4em 1.1em;
+    border-left: 4px solid #cbd5e1;
+    color: #475569;
+    font-style: italic;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 0.95em; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 700; text-align: left; padding: 10px 14px; border: 1px solid #e2e8f0; }
+  td { padding: 9px 14px; border: 1px solid #e2e8f0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .figure-pending {
+    margin: 1.4em 0;
+    padding: 22px 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.9em;
+    text-align: center;
+  }
+
+  .draft-pending {
+    margin: 1.6em 0;
+    padding: 28px 22px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: #64748b;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.92em;
+    font-style: italic;
+    text-align: center;
+  }
+
+  /* ---- Image lightbox: small thumbnail + "View full size" button, opening a
+     full-screen overlay. Ported from klp5e-kicad's ImageLightbox.astro; the
+     thumbnail keeps this template's existing block+margin:auto centering
+     (matches the plain `img` rule above) and the button is centered via the
+     figure's text-align, since this template (unlike the source component)
+     always centers standalone images. ---- */
+  .lightbox-figure {
+    display: block;
+    text-align: center;
+    margin: 1.4em auto 0.4em;
+  }
+
+  .lightbox-thumbnail {
+    display: block;
+    margin: 0 auto;
+    max-width: var(--lightbox-max-width, 50%);
+    max-height: var(--lightbox-max-height, 350px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-thumbnail:hover { opacity: 0.85; }
+
+  .lightbox-view-btn {
+    display: inline-block;
+    margin: 0.5rem 0 0;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--btn-bg, #0f766e);
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+  }
+
+  .lightbox-view-btn:hover { opacity: 0.9; }
+  .lightbox-view-btn:focus-visible {
+    outline: 2px solid var(--btn-bg, #0f766e);
+    outline-offset: 2px;
+  }
+
+  /* ---- Foldable internal TOC (inserted after the first paragraph). Uses native
+     <details>/<summary> so it works without JS and degrades gracefully. ---- */
+  .note-toc {
+    margin: 1.4em 0 2em;
+    padding: 0.9em 1.2em;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+  }
+  .note-toc > summary {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #0f766e;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+  }
+  .note-toc > summary::-webkit-details-marker { display: none; }
+  .note-toc > summary::before {
+    content: "▾";
+    font-size: 0.9em;
+    transition: transform 0.2s ease;
+  }
+  .note-toc:not([open]) > summary::before { transform: rotate(-90deg); }
+  .note-toc[open] > summary { margin-bottom: 0.6em; }
+  .note-toc ul { margin: 0; padding-left: 1.2em; }
+  .note-toc li { margin-bottom: 0.2em; }
+  .note-toc a { color: #1d4ed8; }
+
+  /* Nested H3 entries inside the TOC: indented, disc markers, muted. */
+  .note-toc .note-toc-sub {
+    margin: 0.2em 0 0.4em;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+  .note-toc .note-toc-sub li { margin-bottom: 0.15em; }
+  .note-toc .note-toc-sub a { font-size: 0.95em; color: #475569; }
+
+  /* ---- A-Z term index (Mini Encyclopedia note only). Same <details> chrome as
+     .note-toc, but each row is a letter followed by that letter's terms flowing
+     inline and wrapping, so 50+ entries stay compact instead of running down the
+     page one per line. ---- */
+  .note-term-index > ul { padding-left: 0; list-style: none; }
+  .note-term-index > ul > li {
+    display: flex;
+    gap: 0.7em;
+    align-items: baseline;
+    margin-bottom: 0.35em;
+  }
+  .note-term-index .note-term-letter {
+    flex: 0 0 1.1em;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #0f766e;
+  }
+  .note-term-index .note-toc-sub {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.15em 0.9em;
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+  }
+  .note-term-index .note-toc-sub li { margin-bottom: 0; }
+
+  /* ---- In-page jump targets (TOC rows, A-Z terms, footnote markers). These
+     carry data-jump instead of href="#id": an href would resolve against the
+     note's own URL and publish the notes host in the status bar and on the
+     clipboard, which is the exposure coding_plans/notes-content-protection.md
+     exists to close. Without an href they lose the link cursor and the focus
+     ring, so both are restored here. ---- */
+  .note-jump { cursor: pointer; }
+  .note-jump:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Smooth-scroll to anchors when TOC links are clicked. Native CSS; no JS. */
+  html { scroll-behavior: smooth; }
+
+  /* ---- Per-reader licence line (step 3 of coding_plans/notes-content-protection.md).
+     This element is NOT emitted by the build: functions/_middleware.js injects it at
+     the edge, as the last child of <body> — deliberately OUTSIDE
+     [data-lightbox-wrapper], so the planned language switcher (which swaps that
+     wrapper's contents via fetch) cannot make the attribution vanish.
+     The middleware also emits these same declarations as an inline style=""
+     attribute, so notes built before this rule existed still render correctly.
+     KEEP THE TWO IN STEP: WATERMARK_STYLE in functions/_middleware.js.
+     font-family uses single quotes to match that inline attribute byte for byte. */
+  .note-licence {
+    margin: 3rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #64748b;
+    text-align: center;
+  }
+
+  /* Offset anchored headers so they don't hide under any sticky iframe top. */
+  h2[id], h3[id] { scroll-margin-top: 1.5em; }
+
+</style>
+</head>
+<body>
+<div class="lightbox-wrapper" data-lightbox-wrapper>
+<p class="note-eyebrow">KiCad Like a Pro, 5th Edition — Volume 3</p>
+<h1 class="note-title">Project: MCU Datalogger Rev B, Adding a Radio</h1>
+<p>You completed the MCU datalogger, this volume’s project, in Chapter 8, Automating KiCad: kicad-cli and Python on the Files. In this chapter, we’ll modify it to demonstrate how to make a new revision of a finished board. The datalogger has a microcontroller, two sensors that measure temperature, humidity and pressure, a memory for the readings, and a USB connection to a computer. The completed version is Rev A, and its Git tag is <code>v1.0</code>. </p>
+<details class="note-toc" open>
+  <summary>In this chapter:</summary>
+  <ul>
+    <li><a class="note-jump" data-jump="sec:c10-why-rev-b" role="link" tabindex="0">Why a board gets a Rev B</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-tag-and-branch" role="link" tabindex="0">Tagging v1.0 and branching for Rev B</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-placing-module-datasheet" role="link" tabindex="0">Placing the radio module by the manufacturer’s guidelines</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-radio-sheet" role="link" tabindex="0">A radio sheet, and a regulator that can feed it</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="changing-the-regulator" role="link" tabindex="0">Changing the regulator</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-current-limits-of-usb" role="link" tabindex="0">The current limits of USB</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-new-sheet" role="link" tabindex="0">The new sheet</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-parts-around-the-module" role="link" tabindex="0">The parts around the module</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="checking-the-pins" role="link" tabindex="0">Checking the pins</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-pin-gate-swap" role="link" tabindex="0">Choosing the radio’s pins, and swapping them on the board</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="bringing-the-new-parts-to-the-board" role="link" tabindex="0">Bringing the new parts to the board</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="swapping-en-and-boot" role="link" tabindex="0">Swapping EN and BOOT</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="carrying-the-swap-back-to-the-schematic" role="link" tabindex="0">Carrying the swap back to the schematic</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="swapping-the-serial-lines" role="link" tabindex="0">Swapping the serial lines</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-updating-layout" role="link" tabindex="0">Updating the layout from the changed schematic</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-outline-and-the-pours" role="link" tabindex="0">The outline and the pours</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-places-of-the-parts" role="link" tabindex="0">The places of the parts</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="routing-the-new-part" role="link" tabindex="0">Routing the new part</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="comparing-the-new-board-with-the-old-one" role="link" tabindex="0">Comparing the new board with the old one</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-antenna-keepout" role="link" tabindex="0">The antenna keep-out on four layers</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-routing-usb-pair" role="link" tabindex="0">Checking the USB pair after the change</a>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-finding-fixing-defects" role="link" tabindex="0">Finding and fixing the defect</a>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-repair" role="link" tabindex="0">The repair</a></li>
+      </ul>
+      <ul class="note-toc-sub">
+        <li><a class="note-jump" data-jump="the-same-mistake-on-a-finished-board" role="link" tabindex="0">The same mistake on a finished board</a></li>
+      </ul>
+    </li>
+    <li><a class="note-jump" data-jump="sec:c10-outputs-merge" role="link" tabindex="0">Outputs for Rev B, and merging back</a>
+    </li>
+  </ul>
+</details>
+
+<p>To read Rev A’s data, you have to connect a cable. Rev B adds a radio module, so that the datalogger can send its readings without one. The module needs more current than Rev A’s regulator can supply, and more room than Rev A’s board has, so one new function changes the power supply, the outline and the pins of the microcontroller (Figure 10.1). In a new design, you’d decide all of that at the start. Here, most of the board already works and must stay as it is, and that makes a revision a different kind of work. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_rev-a-and-rev-b_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.1: Rev A is at the left, and Rev B is at the right, at the same scale. The new part of the board is the lowest 16 mm, and the radio module’s antenna goes past the edge. KiCad’s library has no 3D model of the module, so its outline is drawn here.</p>
+<p>In this chapter, you’ll learn how to:</p>
+<ol type="1">
+<li>Decide what goes into a revision, and write it down before you start.</li>
+<li>Place a radio module by its manufacturer’s guidelines.</li>
+<li>Swap two pins on the board, and carry the swap back to the schematic.</li>
+<li>Update a routed board, and list everything that differs from the version before it.</li>
+<li>Find a wiring mistake that the ERC and the DRC can’t detect.</li>
+</ol>
+<p>We won’t write the firmware, for the microcontroller or for the radio. Where the board needs something from the firmware, I’ll say what it is.</p>
+<p>You can continue with your own project from Chapter 8 if it has the tag <code>v1.0</code>. In that case, copy only the <a href="https://github.com/futureshocked/KLP-5e-Vol3-Projects/tree/main/datalogger/tools" target="_blank" rel="noopener noreferrer"><code>datalogger/tools/</code></a> folder again from the volume’s repository, because two of the scripts have been extended for Rev B. If you don’t have the project, set it up from the repository: </p>
+<ol type="1">
+<li>Copy the folder <code>datalogger/stages/14-rev-a-final/</code> to the place where you keep your projects, and name the copy <code>datalogger</code>.</li>
+<li>Copy the folder <code>datalogger/tools/</code>, and put it beside your <code>datalogger</code> folder, not inside it.</li>
+<li>Open a terminal in your <code>datalogger</code> folder, and give the project a repository and the tag:</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> init <span class="at">-b</span> main</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Start from stage 14&quot;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> v1.0 <span class="at">-m</span> <span class="st">&quot;Datalogger Rev A&quot;</span></span></code></pre></div>
+
+<p>The repository has five more stages for this chapter. Each one holds the project at the end of a step, so that you can compare it with your own or continue from it.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Stage folder</th>
+<th>What’s finished</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>15-rev-b-schematic/</code></td>
+<td>The schematic of Rev B, before any pin is swapped</td>
+</tr>
+<tr>
+<td><code>16-rev-b-outline-module/</code></td>
+<td>The swapped pins, the new outline, and the new parts in place</td>
+</tr>
+<tr>
+<td><code>17-rev-b-routed/</code></td>
+<td>The routing</td>
+</tr>
+<tr>
+<td><code>18-rev-b-antenna-rule/</code></td>
+<td>The design rule that protects the antenna</td>
+</tr>
+<tr>
+<td><code>19-rev-b-final/</code></td>
+<td>Rev B, ready for its manufacturing files</td>
+</tr>
+</tbody>
+</table>
+
+<h2 id="sec:c10-why-rev-b">Why a board gets a Rev B</h2>
+<p>A board gets a new revision for one of a few reasons. It has a fault, or one of its parts can’t be bought any more. Someone wants a new function. Or the same board could be made at a lower cost. Whatever the reason is, write it in one sentence before you open KiCad. For the datalogger, the sentence is “Rev B sends its readings by radio.”</p>
+<p>That sentence helps you to decide which changes belong in the revision. You know the board better now than when you drew it, and you’ll see many things that you’d do differently. Each change is small, but each one can also break something that works. If you make changes as you think of them, then nobody can say afterwards what Rev B is, and when it fails you don’t know where to look.</p>
+<p>The usual way to prevent this is the ‘engineering change notice’, or ECN. An ECN describes one change. It records what changes, why, and what else the change affects. In a company, an ECN is a form with a number and signatures. For your own project, a table in the repository is enough, as long as you fill it in before you make the change. Table 10.1 is the one for Rev B.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Change</th>
+<th>Decision</th>
+<th>Reason</th>
+<th>What else it affects</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a radio module, an ESP32-C6-MINI-1</td>
+<td>Accepted</td>
+<td>The purpose of Rev B</td>
+<td>The four changes below, a new sheet, and a design rule for the antenna</td>
+</tr>
+<tr>
+<td>Replace the regulator U2 with a 1 A part</td>
+<td>Accepted, forced by the radio</td>
+<td>Rev A’s regulator gives 300 mA, and the module needs a supply of 500 mA</td>
+<td>U2’s footprint, its three capacitors, and the width of <code>+5V</code></td>
+</tr>
+<tr>
+<td>Make the board 16 mm longer</td>
+<td>Accepted, forced by the radio</td>
+<td>The module doesn’t fit on Rev A</td>
+<td>The ground and <code>+3V3</code> pours, one mounting hole, and the case</td>
+</tr>
+<tr>
+<td>Move <code>FRAM_WP</code> to another pin of U3</td>
+<td>Accepted, forced by the radio</td>
+<td>The radio’s serial link needs the pin that <code>FRAM_WP</code> uses</td>
+<td>The end of one track, and one line of the firmware</td>
+</tr>
+<tr>
+<td>Add four test points</td>
+<td>Accepted, for the radio</td>
+<td>A second way to program the module</td>
+<td>Labels on the silkscreen</td>
+</tr>
+<tr>
+<td>Reroute twelve nets of Rev A, and move TP7 and TP9</td>
+<td>Accepted, as an improvement</td>
+<td>More space between tracks, fewer corners, and more distance between tracks and footprints, so that the board is easier to manufacture</td>
+<td>The routing around U1 and U3</td>
+</tr>
+<tr>
+<td>Add a 1.5 Ω resistor in series with the ferrite bead FB3</td>
+<td>Rejected</td>
+<td>It matters when the board measures a voltage, and Rev B doesn’t measure one</td>
+<td>Nothing. It stays on the list for a later revision</td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.1: The change list for Rev B.</p>
+
+<p>Look at the second column first. The radio is the purpose of the revision, and the next four rows are there because of it. It can’t work without a larger regulator, a longer board and the pin that <code>FRAM_WP</code> used. The test points aren’t strictly necessary, but with them you can program the module even when the STM32 can’t do it. It’s normal for one new function to bring other changes with it. When you accept a change, follow it through the board. Ask where its current comes from, where it fits, which pins it needs, and how you’ll test it. Each answer can add a row, and you want to find those rows now, before you’ve drawn anything.</p>
+<p>The radio doesn’t need the change in the sixth row. On Rev A, some tracks run closer to each other and to the footprints than they need to, and some have more corners than they need. The board passes its checks as it is, but wider spacing gives the fabricator more margin. I decided to improve these tracks while I had the board open for the radio. An improvement like this can be part of a revision, provided that it’s on the list with its reason. Then the person who compares the two boards later knows that the difference is intended. </p>
+<p>The last row is a change that I considered and rejected. You simulated it in Chapter 4, Simulation: Checking a Circuit Before Copper, in its section on the supply filter. FB3 and its capacitor amplify noise at 170 kHz by about 22 dB, and a resistor of 1.5 Ω removes that peak. FB3 filters the supply of the microcontroller’s analogue circuits. Those circuits measure voltages, and neither revision uses them, because the sensors send digital values. The resistor would be one more part to buy and place, with no effect on the readings. If Rev C measures a battery’s voltage, the resistor goes in. Its row stays in the table, so that nobody has to discover the peak a second time. </p>
+<p>You’ll need a rule for the ideas that come while you work. If a change isn’t on the list, don’t make it. When you notice something, stop and write it down. Then decide whether it belongs in this revision or in the next one. If it belongs in this one, it gets a row with a reason, like the others.</p>
+<p>Before you start, check the lifecycle status of each part on the BOM again, in the way that Chapter 3, Project: MCU Datalogger, Schematic, describes in its section on sourcing the parts. If you find a part that nobody sells any more, its replacement gets a row of its own in the table. A revision is the best time to replace a part, because you’re going to check and order the board again in any case. Do the same check for the parts that you add. The radio module and the new regulator were both listed as active when I looked in December 2026. </p>
+<h2 id="sec:c10-tag-and-branch">Tagging v1.0 and branching for Rev B</h2>
+<p>The tag <code>v1.0</code> marks the commit that Rev A’s manufacturing files were made from. If somebody reports a problem with a Rev A board next year, that tag gives you the design of the board they’re holding. Rev B must not disturb it, so all of the work in this chapter goes on a branch. If you’re not sure about branches, read Chapter 2, Version Control with Git, in its section on branches.</p>
+<p>Close KiCad completely first, because an open editor can write the old branch’s files over the new branch’s. </p>
+<p>Open a terminal in the <code>datalogger</code> folder, and create the branch:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch <span class="at">-c</span> rev-b v1.0</span></code></pre></div>
+<p><code>git status</code> should end with “nothing to commit, working tree clean”. Name the tag as the start point, so that Rev B starts from the board that you ordered. In your own projects, <code>main</code> may have newer commits than that board. </p>
+<p>Rev A had two layouts in Chapter 6, one on two layers and one on four, and I chose the four-layer board partly for this chapter. You can now see the reason. The radio module needs a ground plane next to its antenna, and on the four-layer board that plane exists already, on <code>In1.Cu</code>. It only has to grow with the board. On the two-layer board, tracks cut the ground pour into pieces, and you’d have to start Rev B by moving them. The decision is described in Chapter 6, Project: MCU Datalogger, Layout Two Ways, in its section on choosing a board. </p>
+<p>Now change the revision, before you change anything else:</p>
+<ol type="1">
+<li>On the root sheet, open “Page Settings…” and type <code>B</code> in “Revision”. Tick “Export to other sheets” beside it. </li>
+<li>Do the same in the “Page Settings…” of the PCB Editor. The board has a title block of its own, and it doesn’t take the letter from the schematic. </li>
+</ol>
+<p>It’s a small step, but it’s easily forgotten, and then every plot of the new board is marked as Rev A. The revision also goes into the job file that you send to the fabricator. If the files of both boards are marked “A”, it’s easy to send the wrong ones. </p>
+<p>To return to Rev A at any time, commit your work, close KiCad, and type <code>git switch --detach v1.0</code>. Your folder then holds Rev A as it was ordered. The <code>--detach</code> option is needed because a tag isn’t a branch. It lets you look at a commit without being on any branch. <code>git switch rev-b</code> brings you back. If something goes wrong on the way, Appendix B, Git Beyond the Basics, has recipes for undoing it. </p>
+<h2 id="sec:c10-placing-module-datasheet">Placing the radio module by the manufacturer’s guidelines</h2>
+<p>The radio is an ESP32-C6-MINI-1, made by Espressif. It’s a small board of its own, 13.2 × 16.6 mm, with a microcontroller that handles Wi-Fi and Bluetooth, its flash memory and an antenna. A metal shield covers everything except the antenna. I chose a module instead of a bare radio chip because the radio part of the design is already done. The antenna and the circuit that connects to it are the manufacturer’s work, and you don’t have to design either. </p>
+<p>However, the module works well only if its place on the board is right. An antenna works through the space around it. Copper near the antenna absorbs part of its energy and moves its frequency. The board under it does the same to a lesser degree. So the module’s place comes before the schematic in this chapter. The board’s outline depends on that place, and the outline shows whether the plan is possible at all.</p>
+<p>Before you place a radio module, read its manufacturer’s design guide as well as its datasheet. The datasheet of our module marks the antenna on its drawing, and gives you the pads and the dimensions, but it doesn’t show where on a board to put the module. That information is in a second document, the “ESP32-C6 Hardware Design Guidelines”.<a data-jump="fn1" tabindex="0" class="footnote-ref note-jump" id="fnref1" role="doc-noteref"><sup>1</sup></a> If you stop at the datasheet, you’ll miss the rules that matter the most. </p>
+<p>These are the guidelines’ four requirements for our board:</p>
+<ol type="1">
+<li><strong>The antenna goes past the edge of your board.</strong> Its feed point, the end where the signal enters the antenna, should be close to the edge.</li>
+<li><strong>If the antenna can’t go past the edge, cut the board away.</strong> The cut goes on both sides of the antenna and beyond it. A module in the middle of the board, with a hole under the antenna, isn’t acceptable.</li>
+<li><strong>The module needs ground copper near the antenna.</strong> It should be joined by many ground vias.</li>
+<li><strong>The antenna needs a clear distance to the housing.</strong> Leave 15 mm in all directions.</li>
+</ol>
+
+<p>An ‘antenna keep-out’ is the area around an antenna in which you don’t allow copper, on any layer. Figure 10.2 compares the possible places by what happens to that area.</p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_antenna-positions_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.2: Four places for the module, compared by Espressif’s guidelines. In the first, the antenna is outside the board. In the second, the board is cut away around it. The other two leave board or copper too close to the antenna.</p>
+<p>The next question is which edge of the datalogger to use. Look at what’s on each edge of Rev A. The USB connector J1 is on the left edge, and a cable with a metal shell plugs into it. The sensor island fills the top right corner. A transmitter produces heat, and the sensors must stay away from it. J2 is on the right edge, for a cable to another sensor. The bottom edge is free, so the board can grow downwards there. </p>
+<p>The guidelines also cover the position along that edge. Their placement figure shows the best positions at the corners, turned so that the antenna’s feed point is at the corner’s side. Our antenna points down, so the figure has to be turned by 180°, and the recommended corner becomes the one at the bottom left. Be careful with the dimensions in that figure. They belong to a larger module, whose antenna is 6 mm long, while ours is 5.4 mm. Take the positions from the guidelines, and the dimensions from the datasheet of the part that you’re going to buy. </p>
+<p>The outline follows from the module. Our board keeps its width of 50 mm, and grows from 26.5 to 42.5 mm (Figure 10.3). The size comes from the module’s pads. If the antenna is wholly past the edge, then the module’s last pads end 0.3 mm from the edge of the board, and that’s the smallest distance between copper and the board’s edge that our rules allow. On a board that’s 1 mm longer, 1 mm of the antenna would be over the board. On a board that’s 1 mm shorter, there’d be no room for the last pads. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_new-outline_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.3: The new outline to scale. The board grows by 16 mm at the bottom, and the module sits in the new corner with its antenna past the edge. The dashed area is the 15 mm that the antenna needs on each side.</p>
+<p>This place has three consequences, and you should know them before you accept it.</p>
+<ol type="1">
+<li><strong>A longer board.</strong> The area grows by 60%, from 13.25 to 21.25 cm².</li>
+<li><strong>A fragile end.</strong> The last 5.4 mm of the module have no board under them. If the datalogger falls on that end, the impact goes into the antenna.</li>
+<li><strong>A larger case.</strong> The antenna needs 15 mm of space, so the case can’t fit closely around the board. The case that we’ll make in Chapter 11, Advanced Recipes, in its section on the enclosure, is for Rev A’s 50 × 26.5 mm. Rev B doesn’t fit in it.</li>
+</ol>
+
+<p>The alternative keeps the antenna over the board’s own rectangle, with the board cut away on both sides and beyond it. It protects the antenna better during handling, but the board gets longer by the size of the cut, and the cut takes away space that parts could use. On a board that stays inside a case, I prefer the antenna past the edge, and it’s also Espressif’s first choice. </p>
+<p>You now have the module’s corner, its direction and the new outline, and you haven’t drawn anything yet. Let’s continue with the schematic.</p>
+<h2 id="sec:c10-radio-sheet">A radio sheet, and a regulator that can feed it</h2>
+<p>Start with the power, as you did in Chapter 3. The budget there, in the section on planning the power, gave about 46 mA for <code>+3V3</code> in the worst case, from a regulator that can supply 300 mA. The module’s datasheet specifies a supply that can deliver at least 0.5 A.<a data-jump="fn2" tabindex="0" class="footnote-ref note-jump" id="fnref2" role="doc-noteref"><sup>2</sup></a> It also gives the peak current for each kind of radio. Wi-Fi in its 802.11b mode has the highest, 382 mA, and Bluetooth needs up to 309 mA. Table 10.2 is the budget for Rev B. </p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Rail</th>
+<th>Load in Rev A, worst case</th>
+<th>The radio’s peak</th>
+<th>Load in Rev B</th>
+<th>Source</th>
+<th>Limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+3V3</code></td>
+<td>about 46 mA</td>
+<td>382 mA</td>
+<td>about 428 mA</td>
+<td>U2, Rev A’s AP7375</td>
+<td>300 mA: too small</td>
+</tr>
+<tr>
+<td><code>+3V3</code></td>
+<td>about 46 mA</td>
+<td>382 mA</td>
+<td>about 428 mA</td>
+<td>U2, Rev B’s AP7361C</td>
+<td>1 A</td>
+</tr>
+<tr>
+<td><code>+5V</code></td>
+<td>about 60 mA</td>
+<td>382 mA</td>
+<td>about 440 mA</td>
+<td>A USB 2.0 port</td>
+<td>500 mA</td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.2: The power budget with the radio. The regulator takes from <code>+5V</code> the same current that it delivers to <code>+3V3</code>, so the radio’s peak appears on both rails.</p>
+
+<p>U2 needs a replacement. I chose the AP7361C-33E from the same manufacturer, Diodes Incorporated. It delivers 1 A, and it needs about 0.36 V between its input and its output to do that. On the datalogger, the difference is 1.7 V, from 5 V to 3.3 V. The regulator comes in several packages, and the choice between them depends on the heat. At the radio’s peak, U2 turns 1.7 V × 0.428 A = 0.73 W into heat. In Rev A’s SOT-23 package, with its 164 °C/W, the chip would get about 120 °C hotter than the air. The new part comes in the larger SOT-223, with 110 °C/W, and the rise is about 80 °C. Its limit is 150 °C, so it has a margin even in hot air. The radio also doesn’t transmit all the time, so the average heat is lower than this peak. </p>
+<p>A new regulator can also need different capacitors. The AP7361C needs at least 1 µF at its input and 2.2 µF at its output. C7 is 2.2 µF and C10 is 4.7 µF, so both can stay. As you saw in Chapter 4, a capacitor keeps less than its value when there’s a DC voltage across it, but neither C7 nor C10 works alone. C1, 4.7 µF, is on <code>+5V</code> too, and the radio’s C30 adds 22 µF to <code>+3V3</code>. </p>
+<p>Before you order the regulator, compare every letter of its order code with the datasheet, because the order of the pins depends on it. In the AP7361C-33E-13, pin 1 is the input, pin 2 is ground, and pin 3 is the output. In the AP7361C-33ER-13, pin 1 is ground, pin 2 is the output, and pin 3 is the input. Both have the same package, and one letter is the only difference between the two codes. KiCad’s symbol and footprint fit the first one. If you order the second, it fits on the pads, and the board doesn’t work. </p>
+<h3 id="changing-the-regulator">Changing the regulator</h3>
+<p>KiCad can replace a symbol in place, so you don’t have to delete U2 and draw it again. On the <code>usb_power</code> sheet, do the following:</p>
+<ol type="1">
+<li>Select U2, and choose Edit &gt; “Change Symbols…”. The dialogue opens with “Change selected symbol(s)” chosen.</li>
+<li>In “New library identifier:”, type <code>Regulator_Linear:AP7361C-33E</code>.</li>
+<li>Click “Change”. The message at the bottom of the dialogue should be “Change symbol U2 from ‘datalogger:AP7375-33SR’ to ‘Regulator_Linear:AP7361C-33E’: OK”. Close the dialogue.</li>
+</ol>
+
+<p>The new symbol has its pins in the same places as the old one, so every wire is still connected (Figure 10.4). Now compare each of U2’s fields with the part that you want to buy. KiCad took the footprint, the datasheet and the description from the new symbol. The value and the MPN are still those of the old part, <code>AP7375-33SR</code> and <code>AP7375-33SR-7</code>. If you leave them, the board has the footprint of the new regulator, and the BOM orders the old one. Set the value to <code>AP7361C-33E</code> and the MPN to <code>AP7361C-33E-13</code>. In the dialogue, the ticks under “Update Fields” set which fields are replaced. KiCad keeps the ticks from the last time, so on your computer it may replace other fields than it did on mine. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_regulator_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.4: The regulator in Rev A, at the left, and in Rev B. The symbol and the value are new. No wire has moved. The note beside U2 is still the old one.</p>
+<p>Whenever you replace a part, read the notes around it as well. KiCad doesn’t connect a note with the part that it describes, so a note doesn’t change when you change the symbol, and the ERC doesn’t check it. The note beside U2 is now wrong. Its text is “3V3 LDO, 300mA max output current”, and the new regulator gives 1 A. Change <code>300mA</code> to <code>1A</code> in the note. Stages 15 to 19 still have the old note, so you’ll see this difference if you compare your schematic with mine. </p>
+<p>The regulator isn’t the only part that has to carry the new current. Follow it from the USB connector to the module:</p>
+<ol type="1">
+<li><strong>The ferrite bead FB2.</strong> It’s rated at 2 A, so it can stay.</li>
+<li><strong>The VBUS track.</strong> It’s 0.25 mm wide and 7 mm long. KiCad’s calculator allows 0.86 A for that width, about twice what we need, so it can stay too.</li>
+<li><strong>The <code>+5V</code> track to U2.</strong> It would also be wide enough at 0.25 mm. But U2 moves, and this track has to be routed again in any case, so I’ll make it 0.35 mm wide. The calculator allows 1.10 A for that.</li>
+<li><strong>The <code>+3V3</code> plane.</strong> It’s a wide area of copper on <code>In2.Cu</code>, and you only have to connect U2’s output to it with several vias.</li>
+</ol>
+
+<h3 id="the-current-limits-of-usb">The current limits of USB</h3>
+<p>The new total on <code>+5V</code>, about 440 mA, is below the 500 mA that a USB 2.0 port supplies. However, USB has two more rules for a device that takes its power from the cable, and Rev B doesn’t follow either of them by itself.</p>
+<p>The first rule is that the device sends the computer a figure for the current that it needs. On our board, U1 sends it. In a new FT232R, this figure is set to 90 mA, FTDI’s default. You can change it in the chip’s memory with FT_PROG, a free program from FTDI. Set it to at least 440 mA, and to no more than 500 mA. You do this once for each board, with the board connected to a computer. </p>
+<p>The second rule is that a device takes no more than 100 mA until the computer has accepted it, in a step called ‘configuration’. The FT232R has an output for this purpose, PWREN#, which can switch off the rest of a board until the configuration is finished. </p>
+<p>Rev B doesn’t use PWREN#, and U3 doesn’t receive a signal when the configuration has happened. So the firmware has to follow this rule. One way is to pull <code>C6_EN</code> low as soon as U3 starts, so that the module stays off until U3 receives its first message from the computer. That message comes through U1’s serial link, and the computer can only send it after it has configured U1. </p>
+<h3 id="the-new-sheet">The new sheet</h3>
+<p>For the radio addition, we’ll create a new sheet, because the radio has its own supply parts and only a few signals to the microcontroller. We’ll do this in the way that Chapter 1, Hierarchical and Multi-Sheet Schematics, describes in its section on sheets and sheet pins. Four signals cross the boundary:</p>
+<table>
+<thead>
+<tr>
+<th>Hierarchical label</th>
+<th>From</th>
+<th>To</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USART_3_STM_TX</code></td>
+<td>U3</td>
+<td>Radio</td>
+<td>Serial data to the module</td>
+</tr>
+<tr>
+<td><code>USART_3_STM_RX</code></td>
+<td>Radio</td>
+<td>U3</td>
+<td>Serial data from the module</td>
+</tr>
+<tr>
+<td><code>C6_EN</code></td>
+<td>U3</td>
+<td>Radio</td>
+<td>Starts and stops the module</td>
+</tr>
+<tr>
+<td><code>C6_BOOT</code></td>
+<td>U3</td>
+<td>Radio</td>
+<td>Chooses how the module starts</td>
+</tr>
+</tbody>
+</table>
+<p>The names of the serial lines are from the microcontroller’s point of view, as they are on the rest of the board. <code>USART_3_STM_TX</code> is the line on which the STM32 transmits. The module receives on that line, so it goes to the module’s RXD pin. </p>
+<p>Start with the microcontroller’s side, on the <code>mcu</code> sheet. <code>FRAM_WP</code> is on pin 25, and we need that pin for the radio. Delete the no-connect flags of pins 16, 17, 22 and 26. Move the <code>FRAM_WP</code> label from pin 25 to pin 26, and give the other pins their hierarchical labels, each on a short wire: </p>
+<table>
+<thead>
+<tr>
+<th>Pin of U3</th>
+<th>Port</th>
+<th>Label</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16</td>
+<td>PB0</td>
+<td><code>C6_EN</code></td>
+<td>“Output”</td>
+</tr>
+<tr>
+<td>17</td>
+<td>PB1</td>
+<td><code>C6_BOOT</code></td>
+<td>“Output”</td>
+</tr>
+<tr>
+<td>22</td>
+<td>PB10</td>
+<td><code>USART_3_STM_TX</code></td>
+<td>“Output”</td>
+</tr>
+<tr>
+<td>25</td>
+<td>PB11</td>
+<td><code>USART_3_STM_RX</code></td>
+<td>“Input”</td>
+</tr>
+<tr>
+<td>26</td>
+<td>PB12</td>
+<td><code>FRAM_WP</code></td>
+<td>As it was</td>
+</tr>
+</tbody>
+</table>
+
+<p>The next section explains why I chose these pins. On the root sheet, add a sheet with the name <code>radio</code> and the file name <code>radio.kicad_sch</code>, and draw the parts of Table 10.3 in it. Then place the four hierarchical labels inside the sheet. The shape of a label shows the direction of the signal for the sheet that the label is on. So on this sheet, <code>USART_3_STM_RX</code> is an “Output”, because the module sends on that line, and the other three are “Input”. These are the opposite of their shapes on <code>mcu</code>.</p>
+<p>Next, give the sheet symbols of <code>mcu</code> and <code>radio</code> their new pins. Each pin has the same shape as its label inside the sheet. Finally, wire the four pairs on the root (Figure 10.5). </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_root-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 10.5: The root sheet of Rev B. <code>radio</code> is the seventh child sheet, and four wires connect it to <code>mcu</code>. Its supply comes through power symbols, so it doesn’t need a sheet pin.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Reference</th>
+<th>Value</th>
+<th>MPN</th>
+<th>Connections</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U7</td>
+<td>ESP32-C6-MINI-1-N4</td>
+<td>ESP32-C6-MINI-1-N4</td>
+<td>Pin 3 <code>+3V3</code>; 8 <code>C6_EN</code>; 22 <code>C6_IO8</code>; 23 <code>C6_BOOT</code>; 30 <code>USART_3_STM_TX</code>; 31 <code>C6_TXD0</code>; every GND pin <code>GND</code></td>
+</tr>
+<tr>
+<td>R39</td>
+<td>10k</td>
+<td>CR0402-FX-1002GLF</td>
+<td><code>+3V3</code> to <code>C6_EN</code></td>
+</tr>
+<tr>
+<td>C29</td>
+<td>1u</td>
+<td>C1005X5R1E105K050BC</td>
+<td><code>C6_EN</code> to <code>GND</code></td>
+</tr>
+<tr>
+<td>R40</td>
+<td>10k</td>
+<td>CR0402-FX-1002GLF</td>
+<td><code>+3V3</code> to <code>C6_BOOT</code></td>
+</tr>
+<tr>
+<td>R41</td>
+<td>10k</td>
+<td>CR0402-FX-1002GLF</td>
+<td><code>+3V3</code> to <code>C6_IO8</code></td>
+</tr>
+<tr>
+<td>R42</td>
+<td>499R</td>
+<td>CR0402-FX-4990GLF</td>
+<td><code>C6_TXD0</code> to <code>USART_3_STM_RX</code></td>
+</tr>
+<tr>
+<td>C30</td>
+<td>22u</td>
+<td>C2012X5R1A226M125AB</td>
+<td><code>+3V3</code> to <code>GND</code></td>
+</tr>
+<tr>
+<td>C31</td>
+<td>100n</td>
+<td>CC0402KRX5R9BB104</td>
+<td><code>+3V3</code> to <code>GND</code></td>
+</tr>
+<tr>
+<td>TP14</td>
+<td><code>C6_TXD0</code></td>
+<td>none</td>
+<td><code>C6_TXD0</code></td>
+</tr>
+<tr>
+<td>TP15</td>
+<td><code>USART_3_STM_TX</code></td>
+<td>none</td>
+<td><code>USART_3_STM_TX</code></td>
+</tr>
+<tr>
+<td>TP16</td>
+<td><code>C6_EN</code></td>
+<td>none</td>
+<td><code>C6_EN</code></td>
+</tr>
+<tr>
+<td>TP17</td>
+<td><code>C6_BOOT</code></td>
+<td>none</td>
+<td><code>C6_BOOT</code></td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.3: The parts of the <code>radio</code> sheet. U7’s symbol is <code>RF_Module:ESP32-C6-MINI-1</code>, and it brings its own footprint. The resistors and the capacitors are 0402, except for C30, which is 0805. The test points use the footprint of TP1 to TP13, and like them, they’re left out of the BOM and the position files.</p>
+
+<p><code>C6_IO8</code> and <code>C6_TXD0</code> are local labels, because these two nets stay on the sheet. Put a no-connect flag on every pin of U7 that the table doesn’t name. When you annotate, keep the existing references, so that only the new parts get numbers. Figure 10.6 shows the finished sheet. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_radio-sheet_v10.png" style="width:100.0%" /></p>
+<p>Figure 10.6: The <code>radio</code> sheet. U7 is in the centre, with a no-connect flag on each unused pin. The four hierarchical labels are the sheet’s connections to <code>mcu</code>, and the four test points are on the lines that program the module.</p>
+<h3 id="the-parts-around-the-module">The parts around the module</h3>
+<p>Each of the small parts is there because one of the module’s pins needs it. The values come from the module’s datasheet and from the guidelines. </p>
+<ol type="1">
+<li><strong>EN, pin 8.</strong> The module runs when EN is high, and stops when it’s low. The pin must not be left floating. R39 pulls it up, and C29 delays the rise, so that the supply is stable before the module starts. U3 can pull the line low to stop or restart the module.</li>
+<li><strong>IO9, pin 23.</strong> The module reads this pin when it starts. If it’s high, the module runs the program in its flash memory. If it’s low, the module waits for a new program. R40 keeps it high, and U3 can pull it low. Don’t add a large capacitor here, because it would hold the pin low for too long after power-up.</li>
+<li><strong>IO8, pin 22.</strong> R41 pulls it up.</li>
+<li><strong>TXD0, pin 31.</strong> R42, 499 Ω, is in series with the module’s transmit pin. The guidelines recommend it.</li>
+<li><strong>The supply, pin 3.</strong> C30 gives the module the current for the start of each transmission, and C31 handles the fast noise.</li>
+</ol>
+
+<p>Check that R41 is on your sheet, because you won’t notice at first if it’s missing. For a normal start, the module ignores IO8, so a board without R41 works on the bench as long as the module already has a program. To accept a new program, the module needs IO9 low and IO8 high at the same time. IO8 floats by default, so without R41 the module may not enter this mode. You’d discover the missing resistor on the day that you try to update the firmware. </p>
+<p>The four lines also give the module its program. The STM32 pulls <code>C6_BOOT</code> low, restarts the module with <code>C6_EN</code>, and sends the new program over the serial link. For that, the STM32 needs firmware of its own that can do this work. If it doesn’t have that yet, use the test points. TP14 to TP17 are on the same four lines, and with them you can connect a USB-to-serial adapter and program the module directly. While you do, the STM32 must not drive these lines. </p>
+<h3 id="checking-the-pins">Checking the pins</h3>
+<p>Run the ERC. It should report 0 violations. </p>
+<p>Next, compare each connected pin of U7 with the pin table in the module’s datasheet. This is a ‘pin check’, and it’s good practice for every part that has many pins. Read the number and the name from the datasheet, and then find that number on the symbol, not the other way round. U7 has six connected pins that aren’t ground, so it takes only a few minutes. You have to do this check yourself, because the ERC can’t. It compares the types of the pins on a net, and it doesn’t have the information about which pin a signal should go to. </p>
+<p>The pin check is important for a module like this, because almost every pin has a pin number and an IO number, and the two are different. Pin 23 is IO9, and pin 29 is IO23. When I drew this sheet, I read “23” and put <code>C6_BOOT</code> on IO23, which is pin 29. The ERC didn’t report it, because both pins are ordinary inputs and outputs. I found the mistake with the pin check. Without it, the board would have worked until the first attempt to program the module. </p>
+<p>Compare the footprint of U7 with the drawing in the datasheet too, as you did for the parts in Chapter 3. </p>
+<p>When everything matches, save, close KiCad, and commit:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Rev B: radio sheet, 1 A regulator, FRAM_WP on PB12&quot;</span></span></code></pre></div>
+<p>Your project is now at stage 15, <code>15-rev-b-schematic/</code>. </p>
+<h2 id="sec:c10-pin-gate-swap">Choosing the radio’s pins, and swapping them on the board</h2>
+<p>Before you route a board, check that the pins you chose in the schematic suit the places of the parts. A schematic shows which pins are connected, and you can put its symbols anywhere on the sheet, so it can be tidy with any choice of pins. In the layout, each part has a real place and size, and the tracks have to fit between the parts. The board is made from the layout, so that’s where your choice of pins has to work. The ERC can’t do this check, because it doesn’t use the places of the parts. </p>
+<p>Figure 10.7 shows an example. A microcontroller, marked MCU, is connected to three buttons, three LEDs and a display. The two schematics differ only in the pins that each group uses, and both are easy to read. With the pins of schematic A, no group is next to its own pins, and the connections cross each other. To route this layout, you’d need many vias and perhaps more layers, and a small board may not have the room for them. With the pins of schematic B, each group is next to its own pins, and none of the connections cross. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_pin-choice_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.7: Two schematics and the layouts that follow from them. The parts are in the same places in both layouts. The lines are the connections that the tracks have to make.</p>
+<p>A microcontroller gives you a choice of pins for most signals, so you can often change a schematic like A into one like B. In this section, you’ll first find out which pins are able to do each job. Then you’ll look at the connections on the board, and exchange pins where two connections cross.</p>
+<p>First, look at the table of pin functions in the microcontroller’s datasheet.<a data-jump="fn3" tabindex="0" class="footnote-ref note-jump" id="fnref3" role="doc-noteref"><sup>3</sup></a> A serial link needs a USART, a circuit inside the chip that sends and receives serial data. The USART’s signals are available only on certain pins. The link to U1 already uses one of them. USART3 is free. On this package, its transmit signal is on PB10, pin 22, and its receive signal is on PB11, pin 25. Both are near U3’s lower right corner, and the new part of the board is below it. </p>
+<p>Pin 25 was taken in Rev A. <code>FRAM_WP</code>, the line that protects the memory U4 against writing, was on it. This line is an ordinary output, and any free pin can drive it. Pin 26 is its neighbour, 0.5 mm away, so <code>FRAM_WP</code> moved there and only the end of its track has to change. The two control lines, <code>C6_EN</code> and <code>C6_BOOT</code>, are ordinary outputs as well. I put them on two free pins at the lower edge, 16 and 17, without knowing which one should have which signal. </p>
+<h3 id="bringing-the-new-parts-to-the-board">Bringing the new parts to the board</h3>
+<p>To see which connections cross, you need the parts on the board. Open the board from the Project Manager, and press “F8”. Don’t click “Update PCB” yet. Under the list, beside “Show:”, untick “Infos”, and read what’s left (Figure 10.8). It has 30 lines: </p>
+<ol type="1">
+<li>Twelve lines add the new parts.</li>
+<li>Four lines add new nets.</li>
+<li>Five lines reconnect pins of U3. They’re 16, 17, 22, 25 and 26, the pins that you changed.</li>
+<li>Nine lines are about U2, with its new footprint, value, fields and connections.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_update-pcb_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.8: Everything that KiCad is going to change on the board. Each line belongs to a row of Table 10.1. The line about “Do not place” isn’t true, as the text explains.</p>
+<p>Compare this list with your change list. Every line should belong to one of the rows in Table 10.1. If you see a line that you can’t explain, click “Close” and find the reason in the schematic before you go on. Take the time to read all of it, because after the update you’d have to look for an unwanted change on the board itself. </p>
+<p>Click “Update PCB”, and close the dialogue. The new parts now move with the pointer. Click below the board to put them down, and then move each one roughly to its place in Table 10.4, in the next section. The board still ends at its old edge, so they’re outside it for now. U2’s larger footprint has appeared at the old regulator’s place, on top of its neighbours. Leave it there until the next section. </p>
+<p>Then open U2’s properties on the board, and check that “Do not populate” isn’t ticked. This check is needed because one of the lines isn’t true. “Add U2 ‘Do not place’ fabrication attribute.” means that U2 won’t be fitted. The schematic doesn’t have that setting, and KiCad doesn’t make the change. On 10.0.9, I found that U2 is still an ordinary part after the update, and the assembler will fit it. </p>
+<h3 id="swapping-en-and-boot">Swapping EN and BOOT</h3>
+<p>Use the ratsnest to help you find connections that cross. The lines of pins 16 and 17, on U3’s lower edge, both go to the left. <code>C6_EN</code> goes from pin 16 to TP16. <code>C6_BOOT</code> starts at pin 17, to the right of it, and goes farther, to R40. This is why the two lines cross (Figure 10.9). If you route them like this, one of them has to pass under the other, and that takes two vias. If you exchange the two signals at U3, the lines don’t cross. You can do that, because both pins are ordinary outputs, and you set what each one does in the firmware. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_ratsnest-crossed_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.9: The connections of <code>C6_EN</code> and <code>C6_BOOT</code> at U3. At the left, they cross. At the right, after the swap, they run side by side.</p>
+<p>This exchange is a ‘pin swap’. Two pins of one part that can do the same job trade their nets, so that the tracks become simpler. In the PCB Editor, it’s one command:</p>
+<ol type="1">
+<li>Click pad 16 of U3, and check its number in the message panel. Do the same with pad 17. The pads are 0.5 mm apart, and it’s easy to take the wrong one. I once swapped 25 and 26 in this way.</li>
+<li>Select both pads. If KiCad selects the whole part, untick “Footprints” in the Selection Filter.</li>
+<li>Right-click one of the pads, and choose “Swap Pad Nets” (Figure 10.10).</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_swap-pad-nets_v10.png" style="width:65.0%" /></p>
+<p>Figure 10.10: Two pads of U3 selected, and “Swap Pad Nets” in the right-click menu.</p>
+<p>KiCad exchanges the two nets immediately, and the lines don’t cross any more. The pads don’t have any tracks yet, so there’s nothing else to change. </p>
+<h3 id="carrying-the-swap-back-to-the-schematic">Carrying the swap back to the schematic</h3>
+<p>The board and the schematic no longer match. The schematic still has <code>C6_EN</code> on pin 16, and if you press “F8” now, KiCad offers to put the board back. So make the same swap in the schematic, before you do anything else: </p>
+<ol type="1">
+<li>On the <code>mcu</code> sheet, select pins 16 and 17 of U3. If you can’t select a pin, untick everything except “Pins” in the Selection Filter.</li>
+<li>Right-click one of the two pins, and choose “Swap Pin Labels” (Figure 10.11). The names on the two labels change places.</li>
+<li>Save, and run the DRC with the parity test. It shouldn’t report a net conflict, and “F8” shouldn’t have anything to change.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_swap-pin-labels_v10.png" style="width:65.0%" /></p>
+<p>Figure 10.11: The same swap in the schematic. “Swap Pin Labels” exchanges the names on the labels, also when the labels are at the ends of wires, as they are here.</p>
+<p>KiCad has a command that looks as if it does this for you, Tools &gt; “Update Schematic from PCB…”. Don’t use it for this swap. The labels in our project are on a child sheet, and the command doesn’t change them there. It places two new labels on the root sheet, connected to nothing, and the pins of U3 stay as they were. The ERC then reports two errors about unconnected labels. </p>
+<p>There’s also a preference called “Allow unconstrained pin swaps”, under “Editing Options” for the Schematic Editor. With it ticked, the same command exchanges the two pins inside U3’s symbol. The nets are then right, but the symbol isn’t the library’s any more. Your next colleague sees an STM32 with two pins in unusual places, and the ERC warns that the symbol doesn’t match its library. “Swap Pin Labels” changes only the names on the wires, so the symbol stays as it was. </p>
+<p>The PCB Editor has a related command, “Swap Gate Nets”. It’s for parts that have several equal circuits in one package, for example two amplifiers, each with its own three pins. A ‘gate swap’ exchanges one whole circuit for another. No part of the datalogger is built like that, so we don’t need it here. </p>
+<h3 id="swapping-the-serial-lines">Swapping the serial lines</h3>
+<p>Now look at U3’s lower right corner. The two serial lines cross as well. Pin 22 connects to TP15, and pin 25 connects to R42, and the two lines meet on the way. I treated them like the first pair. I selected pads 22 and 25, chose “Swap Pad Nets”, and the lines didn’t cross any more. Then I selected pins 22 and 25 on the <code>mcu</code> sheet, and chose “Swap Pin Labels”. </p>
+<p>Do the same on your board. Then run the ERC, and the DRC with the parity test. The ERC reports 0 violations, and the parity test doesn’t find a net conflict. Neither of the two pairs crosses now. </p>
+<h2 id="sec:c10-updating-layout">Updating the layout from the changed schematic</h2>
+<p>The pins are settled, and the next task is the layout. The schematic change in Chapter 6 was one test point, in its section on updating the layout. This one changes the outline, the pours, the regulator’s place and a corner of the board that didn’t exist before. The order of the work matters. Draw the outline first, then the pours, then place the parts, and route last, because each step depends on the one before it.</p>
+<p>Before you start, press “F8” once more. After the two swaps, it shouldn’t have anything to change. If it does, the board and the schematic don’t match, and you should find out why before you add more copper. </p>
+<h3 id="the-outline-and-the-pours">The outline and the pours</h3>
+<p>All positions in this section are in millimetres from the board’s top left corner, as in Chapter 6. The outline is made of separate lines, and only three of them have to change. Select each line, and type the new value in the Properties panel: </p>
+<ol type="1">
+<li>On the bottom edge, set both “Start Y” and “End Y” to 42.5.</li>
+<li>On the left edge, change the 26.5 in “Start Y” to 42.5.</li>
+<li>On the right edge, change the 26.5 in “End Y” to 42.5.</li>
+</ol>
+
+<p>If your lines were drawn in the other direction, then “Start” and “End” are exchanged. In each case, the value to change is the 26.5. </p>
+<p>Next, change the pours. Type these corners in the “Edit Corners…” window of each zone: </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Layers</th>
+<th>Corners (X, Y)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GND</code></td>
+<td><code>F.Cu</code>, <code>In1.Cu</code>, <code>B.Cu</code></td>
+<td>(0, 0) (38, 0) (38, 10) (50, 10) (50, 42.5) (0, 42.5)</td>
+</tr>
+<tr>
+<td><code>+3V3</code></td>
+<td><code>In2.Cu</code></td>
+<td>(0, 27) (10, 27) (10, 0) (38, 0) (38, 10) (50, 10) (50, 42.5) (0, 42.5)</td>
+</tr>
+<tr>
+<td><code>VBUS</code></td>
+<td><code>In2.Cu</code></td>
+<td>Unchanged</td>
+</tr>
+</tbody>
+</table>
+
+<p>In Rev A, <code>+3V3</code> was at the right of the VBUS pour on <code>In2.Cu</code>. The new part of the board is below both of them, and the module needs <code>+3V3</code> there. So the <code>+3V3</code> pour now goes round the VBUS pour in the shape of an L (Figure 10.12). VBUS stays where it is, because nothing at the bottom of the board uses it. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_in2-l-shape_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.12: The second inner layer of Rev B. <code>+3V3</code> reaches the new part of the board below the VBUS pour, so the module has its supply under it.</p>
+<h3 id="the-places-of-the-parts">The places of the parts</h3>
+<p>Table 10.4 lists the parts that need a place, with their coordinates in my design. Remember that you don’t have to copy these coordinates precisely. You’re free to design your board as you choose, with my design as a prototype, as long as you follow the principles that we’ve discussed. The antenna goes past the edge of the board, the module has ground copper and ground vias near the antenna, and the small parts are close to the pins that they serve. Only U7’s Y value has to be precise, because the new outline depends on it. </p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>X</th>
+<th>Y</th>
+<th>Rotation</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U7</td>
+<td>8.6</td>
+<td>36.9</td>
+<td>180</td>
+<td>New; the antenna points down</td>
+</tr>
+<tr>
+<td>C30</td>
+<td>17.4</td>
+<td>35.6</td>
+<td>90</td>
+<td>New</td>
+</tr>
+<tr>
+<td>C31</td>
+<td>16.4</td>
+<td>39.8</td>
+<td>90</td>
+<td>New</td>
+</tr>
+<tr>
+<td>C29</td>
+<td>16.5</td>
+<td>33.3</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>R39</td>
+<td>16.5</td>
+<td>32.2</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>R40</td>
+<td>4.6</td>
+<td>29.9</td>
+<td>90</td>
+<td>New</td>
+</tr>
+<tr>
+<td>R41</td>
+<td>5.8</td>
+<td>29.9</td>
+<td>90</td>
+<td>New</td>
+</tr>
+<tr>
+<td>R42</td>
+<td>1.0</td>
+<td>34.2</td>
+<td>90</td>
+<td>New</td>
+</tr>
+<tr>
+<td>TP14</td>
+<td>11.8</td>
+<td>29.45</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>TP15</td>
+<td>9.45</td>
+<td>29.35</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>TP16</td>
+<td>17.4</td>
+<td>30.1</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>TP17</td>
+<td>2.7</td>
+<td>29.6</td>
+<td>0</td>
+<td>New</td>
+</tr>
+<tr>
+<td>U2</td>
+<td>24.2</td>
+<td>36.0</td>
+<td>0</td>
+<td>Moved</td>
+</tr>
+<tr>
+<td>C7</td>
+<td>20.3</td>
+<td>31.3</td>
+<td>0</td>
+<td>Moved</td>
+</tr>
+<tr>
+<td>C8</td>
+<td>20.3</td>
+<td>30.2</td>
+<td>0</td>
+<td>Moved</td>
+</tr>
+<tr>
+<td>C10</td>
+<td>18.9</td>
+<td>38.3</td>
+<td>90</td>
+<td>Moved</td>
+</tr>
+<tr>
+<td>MP3</td>
+<td>46.4</td>
+<td>38.9</td>
+<td>0</td>
+<td>Moved</td>
+</tr>
+<tr>
+<td>TP7</td>
+<td>40.6</td>
+<td>22.6</td>
+<td>0</td>
+<td>Moved, as an improvement</td>
+</tr>
+<tr>
+<td>TP9</td>
+<td>12.75</td>
+<td>18.8</td>
+<td>0</td>
+<td>Moved, as an improvement</td>
+</tr>
+</tbody>
+</table>
+<p>Table 10.4: The new places, in millimetres and degrees, read from the finished board. Every part of Rev A that isn’t in the table stays where it was.</p>
+
+<p>U2 moves because its new package is larger, and because the new part of the board has the copper to take its heat. Its capacitors go with it. Each of the radio’s small parts is next to the pin that it serves. C30 and C31 are at the supply pin, R39 and C29 at EN, R40 and R41 at IO9 and IO8, and R42 at TXD0. The test points are above the module, where a probe can reach them. MP3 is a mounting hole, and it belongs near a corner. TP7 and TP9 are in the change list too, with the rerouted nets. Don’t move anything else. If a part of Rev A looks slightly out of line, leave it. It’s connected, checked, and in the same place on a board that’s been ordered. </p>
+<p>Hide the new parts’ references, as you did for the others in Chapter 6. Then give the four test points a readable name on the front silkscreen, because nobody can work out from <code>TP15</code> what to connect there. Place the text <code>TXD0</code> beside TP14, <code>RXD0</code> beside TP15, <code>EN</code> beside TP16 and <code>BOOT</code> beside TP17. The names are the module’s, because these points are for programming the module. Place each label as a separate text, and leave the reference of the test point as it is. I changed the references at first, and then the board didn’t match the schematic any more. </p>
+<p>Delete the tracks and vias that led to the old places of U2 and its capacitors. Refill the zones, and run the DRC. It isn’t clean yet, and it shouldn’t be. On my board, it listed 26 unconnected items, the connections that you’re about to route. It also listed two “Track has unconnected end” warnings for <code>FRAM_WP</code>, whose track still ends at pin 25, and two “Silkscreen clipped by board edge” warnings. I moved TP7 and TP9 later, when I rerouted their nets. If you’ve already moved them, as Table 10.4 shows, expect one more unconnected item and one more loose end. </p>
+<p>The silkscreen warnings come from U7. The module’s outline is drawn on the silkscreen, and it crosses the edge of the board, because the module does. This is the design, not a mistake. Exclude each warning with a comment that gives this reason. My comment is “The antenna end of U7 extends past the edge by design (Espressif’s guidelines).” An exclusion without a reason looks the same as a problem that somebody wanted to hide. </p>
+<p>Save both editors, close KiCad, and commit:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Rev B: outline, module and swapped pins&quot;</span></span></code></pre></div>
+<p>Your project is now at stage 16, <code>16-rev-b-outline-module/</code>. </p>
+<h3 id="routing-the-new-part">Routing the new part</h3>
+<p>Route in this order, from the connection that has the fewest choices to the one that has the most:</p>
+<ol type="1">
+<li><strong>The supply.</strong> Route <code>+5V</code> to U2, 0.35 mm wide, with C7 and C8 next to the regulator’s input. Connect U2’s output to the <code>+3V3</code> plane with at least three vias.</li>
+<li><strong>The module’s supply pin.</strong> Connect pin 3 to C30 and C31, and connect both to the plane.</li>
+<li><strong>Ground.</strong> Place vias around the module’s centre pads, and a row of vias along the board’s edge, next to the antenna.</li>
+<li><strong>The four signals.</strong> Route the two serial lines, <code>C6_EN</code> and <code>C6_BOOT</code>.</li>
+<li><strong>The end of <code>FRAM_WP</code>.</strong> Delete the last piece of its track, and connect it to pin 26.</li>
+<li><strong>The improvements.</strong> Reroute the nets of Rev A that are on your change list, one at a time.</li>
+</ol>
+
+<p>The guidelines recommend the ground vias of the third step, near the antenna. Rev A had 35 ground vias, and Rev B has 80. </p>
+<p>Use ground for these stitching vias, not <code>+3V3</code>. I placed some on <code>+3V3</code>, because the supply also seemed to need a good connection. The DRC then reported the warning “Via is not connected or connected on only one layer”. In this part of the board, only <code>In2.Cu</code> has <code>+3V3</code>, so a <code>+3V3</code> via there doesn’t join anything. The ground pour is on three layers, and a ground via joins all three. </p>
+<p>When the last track is in place, refill the zones, and run the DRC with the parity test. I moved a track after my last refill, and had to do the check again. Figure 10.13 shows the routed board. For this board, the DRC reports 0 violations and 0 unconnected items, and the ERC reports 0 violations. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_routed_v10.png" style="width:100.0%" /></p>
+<p>Figure 10.13: Rev B with its routing, the front at the left and the back at the right. The row of ground vias next to the antenna is at the bottom left.</p>
+<p>Your tracks will differ from mine, and that doesn’t matter as long as the checks pass. If you’d like to see mine, open stage 17 beside your board.</p>
+<h3 id="comparing-the-new-board-with-the-old-one">Comparing the new board with the old one</h3>
+<p>Before you commit the new layout, compare it with Rev A, to find any change that you didn’t want to make. Perhaps you moved a part when you wanted to move the view, or deleted a track of Rev A together with an old one. The DRC can’t find such a change, because it only checks that Rev B follows the rules.</p>
+<p>Plot the Gerbers of both versions, and look at each copper layer in the XOR view of the Gerber Viewer, as Chapter 2, Version Control with Git, describes in its section on comparing two revisions. Go through the differences one at a time, and find the row of Table 10.1 that explains each. </p>
+<p>I also counted them with a script that compares the two board files, on the board as it is at the end of this chapter. Rev A has 108 footprints, and 101 of them are in the same place on Rev B. It has 934 tracks and vias, and 839 of them are identical. These are the differences: </p>
+<ol type="1">
+<li><strong>Seven parts moved.</strong> U2, C7, C8, C10 and MP3 had to. TP7 and TP9 are the improvements.</li>
+<li><strong>Four nets changed because of the radio.</strong> They’re <code>+5V</code>, <code>+3V3</code>, <code>GND</code> and <code>FRAM_WP</code>.</li>
+<li><strong>Twelve nets were rerouted as an improvement.</strong> Six of them are lines of U1, the USB bridge. The others are <code>FTDI_USER_PB</code>, <code>JTDI</code>, <code>SWDIO-JTMS</code>, <code>LD2</code>, the line to the LED LD1, and the analogue supply of U3.</li>
+<li><strong>The outline and two pours grew.</strong> <code>GND</code> and <code>+3V3</code> now end at the new bottom edge, and <code>+3V3</code> also has its new part below VBUS.</li>
+<li><strong>Two labels moved.</strong> They’re the silkscreen labels of TP9 and TP10. The line that led to them is gone.</li>
+</ol>
+
+<p>The parts that aren’t on the list are as important. The sensor island, its bridges, the USB pair and the VBUS pour are the same on both boards. What you learned about them on Rev A is still true on Rev B. </p>
+<p>Commit this step as stage 17, <code>17-rev-b-routed/</code>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Rev B: routed&quot;</span></span></code></pre></div>
+
+<h2 id="sec:c10-antenna-keepout">The antenna keep-out on four layers</h2>
+<p>When a board has an antenna, check the area under it on every copper layer. On a two-layer board, you can do that by looking at both sides. On a four-layer board, two of the layers are hidden, and it’s easy to miss a mistake there. In this section, you’ll look at what protects the antenna now, and add a rule that protects it when someone changes the board later.</p>
+<p>KiCad’s footprint for the module already contains a keep-out. It’s a rule area called “Antenna”, and it covers the antenna and 15 mm on each side of it and beyond it. It’s on all copper layers, and it doesn’t allow tracks, vias, pads, copper pours or footprints. If you place this module over a ground pour, the pour stays out of the area without any work from you. When you use another module, open its footprint and look for such an area. A footprint from a download site, or one that you drew yourself, may not have it. </p>
+<p>To see what the area does, I made copies of Rev B on which the board and its pours go on under the antenna, down to 62.9 mm. This is the mistake that the guidelines warn about. I then changed the footprint’s area from copy to copy, filled the zones, and ran the DRC without any rule for the antenna: </p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>The footprint’s own area</th>
+<th>Copper under the antenna</th>
+<th>What the DRC reports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On all layers, as in KiCad’s library</td>
+<td>None</td>
+<td>Nothing</td>
+</tr>
+<tr>
+<td>On <code>F.Cu</code> only</td>
+<td>On <code>In1.Cu</code>, <code>In2.Cu</code> and <code>B.Cu</code></td>
+<td>One warning, “Footprint ‘ESP32-C6-MINI-1’ does not match copy in library ‘RF_Module’”</td>
+</tr>
+<tr>
+<td>Removed on the board</td>
+<td>On all four layers</td>
+<td>The same warning</td>
+</tr>
+<tr>
+<td>None, in a footprint from another library</td>
+<td>On all four layers</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table>
+
+<p>The mistake on the second copy is easy to miss. In the PCB Editor, with <code>F.Cu</code> in front, the antenna has a clean, empty area around it, and the three other layers are full of copper (Figure 10.14). The only warning is about the difference between the footprint and its library, and not about the antenna. On the last copy, even that warning is missing. The board has copper under the antenna on every layer, and the DRC doesn’t report anything. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_four-layers-under-antenna_v10.png" style="width:100.0%" /></p>
+<p>Figure 10.14: The area under the antenna on two copies of the board, layer by layer. In the top row, the footprint keeps copper away on <code>F.Cu</code> only, and the other three layers are filled. In the bottom row, KiCad’s footprint keeps it away on all four.</p>
+<p>Protect the antenna with a design rule of your own as well, and don’t depend only on the footprint. On the real Rev B, the antenna is past the edge, and there’s no copper there because there’s no board. But a board changes, as this chapter shows. Rev C could be longer, or somebody could replace the footprint with one from another library. A design rule reports both. </p>
+<p>In Chapter 7, Rules as Code: the Design Rule Language, you kept copper off the bridges with a rule area and a rule, in the section on keep-outs as rules. The antenna gets the same treatment:</p>
+<ol type="1">
+<li>Draw a rough rule area below the board’s edge, at the left.</li>
+<li>Name it <code>ANTENNA</code>, and tick all four copper layers. On the “Keepouts” tab, untick every box.</li>
+<li>Correct the corners with “Edit Corners…”. They’re (0, 42.5), (30.2, 42.5), (30.2, 62.9) and (0, 62.9). The area starts at the board’s edge, and it ends 15 mm beyond the antenna and 15 mm to the right of it. In stages 18 and 19 and in Figure 10.14, my area ends at 23.6 instead of 30.2, only 8.4 mm from the antenna. Use 30.2 on your board.</li>
+<li>Add rule 10 at the end of your custom rules, in <code>datalogger.kicad_dru</code>:</li>
+</ol>
+
+<pre><code># 10. The radio&#39;s antenna: no copper on any layer. Nothing is there today,
+#     because the antenna extends past the edge. This keeps it like that.
+(rule &quot;10 Antenna keep-out&quot;
+  (constraint disallow track via zone)
+  (condition &quot;A.intersectsArea(&#39;ANTENNA&#39;)&quot;))</code></pre>
+
+<p>The constraint doesn’t name a layer, so it applies to all of them. The area itself has no box ticked, and it doesn’t stop any copper. It’s there to give the rule a place and a name. </p>
+<p>Run the DRC. It still reports 0 violations, because nothing on the board breaks the new rule. As with the rules in Chapter 7, you don’t know yet whether rule 10 works, so make it fire on a copy: </p>
+<ol type="1">
+<li>Close KiCad, copy the <code>datalogger</code> folder, and open the board in the copy.</li>
+<li>Move the board’s bottom edge to 62.9, with the ends of the two side lines, in the same way as before.</li>
+<li>Move the bottom corners of the <code>GND</code> and <code>+3V3</code> pours to 62.9 as well.</li>
+<li>Refill the zones, and run the DRC.</li>
+</ol>
+
+<p>The DRC reports two errors, “Items not allowed (rule ‘10 Antenna keep-out’)”, one for each pour (Figure 10.15). It reports the same two on each of my four copies, including the last one, on which the DRC didn’t report anything without the rule. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_rule-10_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.15: Rule 10 on a copy of the board that goes on under the antenna. It reports the <code>GND</code> pour and the <code>+3V3</code> pour.</p>
+<p>Look at the layers of your copy, and you’ll see that there’s no copper under the antenna. KiCad’s footprint has kept it away, and rule 10 reports the two pours all the same. The rule compares the outline that you drew for a pour with the area, not the copper that fills it. So the error means that a pour is drawn across the antenna’s area. To find out whether copper is there, look at the layers. I think that the error is useful in both cases. Somebody has put board under the antenna, and that needs a decision. </p>
+<p>Delete the copy. Return to your project, save, close KiCad, and commit. This is stage 18, <code>18-rev-b-antenna-rule/</code>.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Rev B: rule 10, antenna keep-out&quot;</span></span></code></pre></div>
+
+<h2 id="sec:c10-routing-usb-pair">Checking the USB pair after the change</h2>
+<p>The USB pair runs from J1 to U1, and you routed it in Chapter 6, in the section on the USB pair. It doesn’t have to change for Rev B. The module, the regulator and the four new signals are all in other parts of the board. The best thing to do with a pair that works is to leave it alone, and then to prove that you did. </p>
+<p>Check these three things:</p>
+<ol type="1">
+<li><strong>The pair is the same as in Rev A.</strong> Compare <code>F.Cu</code> and <code>B.Cu</code> in the XOR view. No difference should be on either line. On my board, every track, via and pad of the pair is the same.</li>
+<li><strong>The two lines still run together.</strong> Rule 8 from Chapter 7 checks the width, the gap, and the length over which they run apart, for which the limit is 5 mm. The DRC should report nothing from rule 8.</li>
+<li><strong>The ground under the pair is unbroken.</strong> Show <code>In1.Cu</code> alone, and follow the path from J1 to U1. No track and no gap in the plane should cross it.</li>
+</ol>
+
+<p>You may wonder why you should check something that you didn’t touch. The first reason is that you did work near it. Several of the improved nets belong to U1, and U1 is one end of the pair. The second reason is that tools also change things. During the preparation of this chapter, I gave a trial copy of Rev B to Freerouting, the autorouter that Chapter 11, Advanced Recipes, describes in its section on autorouting. It connected all of the new parts, and on its way it also moved the USB pair. Rule 8 reported it. The two lines ran apart for 5.03 mm, and the limit is 5 mm. That small excess wouldn’t stop a USB connection from working, but without the rule I wouldn’t have known that the pair had moved. </p>
+<p>The pair doesn’t need more than this, because it’s slow. U1 works at Full Speed, 12 Mbit/s, and an edge of its signal lasts much longer than the signal takes to travel from J1 to U1. For faster signals, the width of the tracks, their gap, and their distance to the ground plane have to be calculated together, to give a certain impedance. That’s one of the subjects of Volume 4. </p>
+<h2 id="sec:c10-finding-fixing-defects">Finding and fixing the defect</h2>
+<p>Before you order a board, compare its connections between chips with the datasheets. The script <code>check_nets.py</code> does this for the connections that you list in it. The ERC and the DRC can’t, because they don’t have the information in the datasheets. Rev B is a good example. Its schematic and its layout are finished, the ERC reports 0 violations, and the DRC doesn’t report anything apart from the exclusions that you’ve commented. But if you ordered the board now, the radio wouldn’t work. </p>
+<p>In Chapter 8, <code>check_nets.py</code> compared the I2C bus and the serial link with the datasheets, in its section on testing a checker. The radio adds another serial link, so the script has to check that link as well. This is the part of the script that’s new for Rev B:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rev B adds the radio module, U7.</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>RADIO <span class="op">=</span> {</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;radio, MCU to module&quot;</span>: [<span class="st">&quot;U3.22&quot;</span>, <span class="st">&quot;U7.30&quot;</span>],    <span class="co"># USART3_TX to RXD0</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;radio, module to MCU&quot;</span>: [<span class="st">&quot;U7.31&quot;</span>, <span class="st">&quot;U3.25&quot;</span>],    <span class="co"># TXD0 to USART3_RX</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+
+<p>A serial link has two directions, so it needs two groups. Each group names the pin that sends and the pin that receives. The four pin numbers come from the two datasheets. Pin 22 of the STM32 is USART3’s transmit pin, and pin 25 is its receive pin. On the module, pin 30 is RXD0 and pin 31 is TXD0. Don’t take these numbers from your schematic. If you did, the script would match the schematic, including its mistakes. The two groups are in a list of their own, because the script also has to work on Rev A, which has no radio. It uses the list when it finds revision B in the title block, or the part U7. </p>
+<p>Run it from the folder that holds <code>datalogger</code> and <code>tools</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_nets.py datalogger</span></code></pre></div>
+<p>The four groups of Rev A are OK. The radio’s aren’t:</p>
+<pre><code>FAIL radio, MCU to module: U7.30 is on /mcu/USART_3_STM_TX,
+but U3.22 is on /mcu/USART_3_STM_RX
+FAIL radio, module to MCU: U3.25 is on /mcu/USART_3_STM_TX,
+but U7.31 is on /radio/C6_TXD0
+FAIL radio, module to MCU and radio, MCU to module are the same net
+3 fault(s)</code></pre>
+
+<p>Read the first line with the datasheet beside you. The module receives on the net <code>USART_3_STM_TX</code>. The STM32 sends on pin 22, and that pin is on the other net, <code>USART_3_STM_RX</code>. So the transmit pin of the STM32 is connected to the transmit pin of the module, and the receive pin to the receive pin (Figure 10.16). Both chips send on one line, and both wait for data on the other, where neither of them sends. The third line of the report shows that the two directions, which should be separate, meet on one net. </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_tx-rx_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.16: The radio’s serial link. At the left, as it is now, each transmit pin meets the other transmit pin. At the right, as it should be, each transmit pin goes to a receive pin.</p>
+<p>Before you swap two pins, check in the datasheet that they can do each other’s job. The second swap was made without this check, and it’s the cause of the mistake. I swapped pins 22 and 25 because their lines crossed, as I’d done with 16 and 17, and I told you to do the same. For <code>C6_EN</code> and <code>C6_BOOT</code> the swap was correct. Those are ordinary outputs, and you set in the firmware which pin does what. The pins of USART3 have fixed functions. The chip sends on pin 22 and receives on pin 25, whatever name the net has. Lines that cross on a board are sometimes supposed to cross. </p>
+<p>The ERC couldn’t find the mistake, because it only compares the types of the pins on a net. KiCad’s STM32 symbol gives both pins the type “Bidirectional”, because the firmware can use them in either direction. So the ERC doesn’t have the information that on this board pin 22 only sends. The DRC couldn’t find it either. It compares the board with the schematic, and you made the same swap in both. </p>
+<h3 id="the-repair">The repair</h3>
+<p>To repair the link, swap the two pins back, on the board and in the schematic. But the pads have tracks now, and that changes what “Swap Pad Nets” does. If you select pads 22 and 25 and choose it, KiCad opens a dialogue with the message “3 unselected pad(s) are connected to these nets. How do you want to proceed?” It lists the pads of TP15, U7 and R42, and offers two ways to go on (Figure 10.17). Click “Cancel”, because neither of them repairs the link: </p>
+<ol type="1">
+<li><strong>“Ignore Unselected Pads”</strong> changes the nets of the two pads at U3 and of the tracks, but not of the pads at the other end. The tracks now touch pads that belong to another net. The DRC reports five “Items shorting two nets” errors.</li>
+<li><strong>“Swap All Connected Pads”</strong> changes the names of everything, including the pads of U7, R42 and TP15. No copper moves, so the same pins are still connected to each other. The DRC reports nothing. Only the parity test finds that the board and the schematic differ, in five places.</li>
+</ol>
+
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_swap-prompt_v10.png" style="width:65.0%" /></p>
+<p>Figure 10.17: The dialogue that “Swap Pad Nets” opens when the pads have tracks. The three pads in the list are at the other ends of the two lines.</p>
+<p>A wrong connection in copper can only be repaired by moving copper. So take the tracks away from the two pads first:</p>
+<ol type="1">
+<li>Delete the piece of track that ends at pad 22, and the piece that ends at pad 25. Leave the rest of both lines.</li>
+<li>Swap the two pads again with “Swap Pad Nets”. This time KiCad doesn’t open the dialogue, because the pads aren’t connected to other pads.</li>
+<li>Make the same swap on the <code>mcu</code> sheet with “Swap Pin Labels”, and save.</li>
+<li>On the board, route the two missing connections to their pads. The two lines cross now, so at least one of them has to pass under the other. You may have to move a neighbouring track to make room.</li>
+<li>Press “F8”. It shouldn’t have anything to change. Then refill the zones, and run the DRC with the parity test.</li>
+</ol>
+
+<p>You swapped these pins to avoid extra vias, so let’s look at the consequences of swapping them back. On my board, the number of vias is the same. Each of the two lines had two vias before the repair, and each has two after it. The transmit line has 15 mm more track on <code>B.Cu</code>. For a serial link, that makes no difference. </p>
+<p>Now run all of the checks again. From the folder that holds <code>datalogger</code> and <code>tools</code>, type:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_nets.py datalogger</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_drc.py datalogger</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/check_island.py datalogger</span></code></pre></div>
+<p><code>check_nets.py</code> prints six OK lines, and then “OK every group is wired as listed”. <code>check_drc.py</code> reports “exclusions: 6, 6 reviewed”. Four of the six are Rev A’s, at J1. The other two are the silkscreen warnings of U7. The script has a list of the exclusions that somebody has reviewed, and for Rev B I added these two. <code>check_island.py</code> hasn’t changed, and it finds that no net falls apart when the island is cut off. </p>
+<p>Commit the repair. This is stage 19, <code>19-rev-b-final/</code>.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">&quot;Rev B: radio TX and RX on the right pins&quot;</span></span></code></pre></div>
+
+<h3 id="the-same-mistake-on-a-finished-board">The same mistake on a finished board</h3>
+<p>Without the script, you’d have found this mistake on the finished board, because the module wouldn’t have worked with the STM32. With this STM32, you could have corrected it without a new board. Its USARTs can exchange their transmit and receive pins in firmware, with a bit called <code>SWAP</code>. The firmware can change it only while the USART is switched off.<a data-jump="fn4" tabindex="0" class="footnote-ref note-jump" id="fnref4" role="doc-noteref"><sup>4</sup></a> One line of code would have made the boards work. </p>
+<p>When you add a chip to a design, add its connections to the script on the same day, while the datasheet is still open. The check takes a few seconds, and it works for any pair of pins that you put in its list. Don’t rely on a correction in firmware, because many chips don’t have a bit like <code>SWAP</code>, and most swapped pins aren’t a serial link. If <code>C6_BOOT</code> were on the wrong pin of the module, no firmware could move it. </p>
+<h2 id="sec:c10-outputs-merge">Outputs for Rev B, and merging back</h2>
+<p>Rev B passes every check, and it’s ready for <code>main</code>. Close KiCad, and type the following in the <code>datalogger</code> folder: </p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> switch main</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge <span class="at">--no-ff</span> <span class="at">-m</span> <span class="st">&quot;Merge Rev B&quot;</span> rev-b</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> tag <span class="at">-a</span> v2.0 <span class="at">-m</span> <span class="st">&quot;Datalogger Rev B&quot;</span></span></code></pre></div>
+<p>Use the option <code>--no-ff</code>, for ‘no fast-forward’, to keep Rev B visible as a branch in the history. Nothing has changed on <code>main</code> since <code>v1.0</code>, so without the option, Git would only move <code>main</code> forward to the last commit of <code>rev-b</code>. The history would then be a single line, and nobody could see where Rev B began. With it, Git makes a merge commit, and the tag <code>v2.0</code> goes on that commit (Figure 10.18). </p>
+
+<p><img src="/assets/klp5e-vol3/ch10/ch10_history_v10.png" style="width:85.0%" /></p>
+<p>Figure 10.18: The history of the two revisions. <code>rev-b</code> leaves <code>main</code> at <code>v1.0</code> and returns in the merge commit, which has the tag <code>v2.0</code>. Each step of this chapter is a commit on the branch.</p>
+<p>Check that the merge brought everything with it. <code>git diff rev-b --stat</code> shouldn’t print anything. </p>
+<p>Now make the files with the script from Chapter 8, in its section on making the outputs. You don’t have to change it for Rev B. From the folder that holds <code>datalogger</code> and <code>tools</code>, type:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> tools/make_release.py datalogger v2.0 order-v2.0</span></code></pre></div>
+<p>The script takes the design from the tag, runs the ERC and the three checks, and makes the files only if all of them pass. This matters here. When I gave it the board with the swapped serial lines, it stopped at <code>check_nets.py</code> and didn’t make a folder. For <code>v2.0</code>, it ends with these results: </p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Rev A, <code>v1.0</code></th>
+<th>Rev B, <code>v2.0</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parts to fit</td>
+<td>79</td>
+<td>87</td>
+</tr>
+<tr>
+<td>Lines on the BOM</td>
+<td>26</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>20</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+
+<p>Compare the number of parts to fit with your change list, because the difference between the two columns should be the parts that you added. The radio’s sheet has eight parts to fit, U7, four resistors and three capacitors. Its test points are only copper. U2 was replaced and not added, so 79 and 8 make 87. If the number were 88, you’d have to find out which part you didn’t plan. </p>
+<p>Open the Gerbers in the Gerber Viewer before you send them anywhere. On Rev B, look at the four copper layers near the module, and at the revision letter. If you order the assembly as well, tell the fabricator that U7 goes 5.4 mm past the edge of the board. An assembly line holds a board by its edges, often on extra strips of board, called ‘rails’, that are broken off at the end. A part that sticks out can be in their way. Ask where they’d put the rails before you order, and send them the drawing. </p>
+<p>I haven’t built Rev B. It has been designed and checked, and its files are ready, but no board had been made when I wrote this chapter. The checks show that the files match the design, and that the design matches the datasheets where we’ve compared them. How far the radio reaches, and how warm U2 gets, are things that you can only measure on a finished board.</p>
+<p>The datalogger now has two revisions, and you can return to either of them with its tag. You decided on the changes before you made them, you can name everything that differs between the two boards, and you found a mistake that the ERC and the DRC couldn’t detect. In Volume 4, we’ll continue with signals that are much faster than the ones on this board. Before that, let’s go to Chapter 11, Advanced Recipes, where you’ll find solutions for single tasks, such as a case for Rev A, that you can use in any project.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Espressif, “ESP32-C6 Hardware Design Guidelines”, PCB Layout Design, “Positioning a Module on a Base Board”: <a href="https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html" class="uri" target="_blank" rel="noopener noreferrer">https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c6/pcb-layout-design.html</a>.<a data-jump="fnref1" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Espressif, “ESP32-C6-MINI-1 &amp; MINI-1U Datasheet”, version 1.5, Tables 6-2 and 6-4 to 6-6: <a href="https://www.espressif.com/sites/default/files/documentation/esp32-c6-mini-1_mini-1u_datasheet_en.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.espressif.com/sites/default/files/documentation/esp32-c6-mini-1_mini-1u_datasheet_en.pdf</a>.<a data-jump="fnref2" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>STMicroelectronics, “STM32G474xB STM32G474xC STM32G474xE”, datasheet DS12288, revision 6, Table 12: <a href="https://www.st.com/resource/en/datasheet/stm32g474ce.pdf" class="uri" target="_blank" rel="noopener noreferrer">https://www.st.com/resource/en/datasheet/stm32g474ce.pdf</a>.<a data-jump="fnref3" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>STMicroelectronics, “RM0440”, reference manual for the STM32G4 series, revision 9, register <code>USART_CR2</code>.<a data-jump="fnref4" tabindex="0" class="footnote-back note-jump" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
+
+</div>
+<script>
+  // In-page jump handler for every [data-jump] element: TOC rows, A-Z terms and
+  // footnote markers. Two reasons these are not plain anchors. First, inside an
+  // iframe the parent page can suppress native anchor navigation, so the jump has
+  // to be scripted anyway. Second, an href="#id" resolves against the note's own
+  // URL, which publishes the notes host in the status bar and on the clipboard.
+  // scrollIntoView scrolls the nearest scrollable ancestor, the iframe's own body.
+  //
+  // Delegated at document level so it covers the term index and the footnotes,
+  // which a handler bound to the first .note-toc never reached.
+  (function () {
+    function nearest(node) {
+      // e.target can be the document itself, which has no closest().
+      return node && node.closest ? node.closest('[data-jump]') : null;
+    }
+    function jump(el) {
+      var target = document.getElementById(el.getAttribute('data-jump'));
+      if (!target) return false;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    function initJumps() {
+      document.addEventListener('click', function (e) {
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+      // Keyboard equivalent: these are focusable but not real links, so Enter
+      // and Space have to be wired by hand.
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+        var el = nearest(e.target);
+        if (el && jump(el)) e.preventDefault();
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initJumps);
+    } else {
+      initJumps();
+    }
+  })();
+</script>
+<script>
+  (function () {
+    function initLightbox() {
+      var wrappers = document.querySelectorAll('[data-lightbox-wrapper]');
+      wrappers.forEach(function (wrapper) {
+        var images = wrapper.querySelectorAll('img');
+
+        images.forEach(function (img) {
+          if (img.closest('.lightbox-figure')) return;
+          var src = img.getAttribute('src');
+          if (!src) return;
+
+          var figure = document.createElement('div');
+          figure.className = 'lightbox-figure';
+
+          var thumbnail = document.createElement('img');
+          thumbnail.src = src;
+          thumbnail.alt = img.alt || '';
+          thumbnail.className = 'lightbox-thumbnail';
+          var loading = img.getAttribute('loading');
+          if (loading) thumbnail.setAttribute('loading', loading);
+
+          var button = document.createElement('button');
+          button.className = 'lightbox-view-btn';
+          button.type = 'button';
+          button.textContent = 'View full size (opens in new tab)';
+          button.setAttribute('aria-label', 'View full size image in new tab');
+
+          function openFullSize() {
+            fetch(src)
+              .then(function (response) { return response.blob(); })
+              .then(function (blob) {
+                var blobUrl = URL.createObjectURL(blob);
+                window.open(blobUrl, '_blank');
+              });
+          }
+          thumbnail.addEventListener('click', openFullSize);
+          button.addEventListener('click', openFullSize);
+
+          figure.appendChild(thumbnail);
+          figure.appendChild(button);
+          img.replaceWith(figure);
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initLightbox);
+    } else {
+      initLightbox();
+    }
+  })();
+</script>
+<!-- te-notes-autoheight v1 -->
+<script>
+  function sendHeight() {
+    window.parent.postMessage({ iframeHeight: document.documentElement.scrollHeight }, '*');
+  }
+  // Send on own load events
+  document.addEventListener('DOMContentLoaded', sendHeight);
+  window.addEventListener('load', sendHeight);
+  // Respond to ping from parent (parent pings once it is ready)
+  window.addEventListener('message', function (e) {
+    if (e.data && e.data.type === 'ping') sendHeight();
+  });
+  // Fallback: retry for 3 seconds in case both sides miss each other
+  var _a = 0;
+  var _iv = setInterval(function () {
+    sendHeight(); if (++_a >= 6) clearInterval(_iv);
+  }, 500);
+</script>
+</body>
+</html>

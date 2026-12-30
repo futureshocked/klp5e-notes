@@ -376,6 +376,20 @@
 
 <p><img src="/assets/klp5e-vol3/ch05/ch05_return-current-paths_v10.png" style="width:85.0%" /></p>
 <p>Figure 5.1: The return current of one track, in three cases. (a) At DC, the return current takes the shortest route across the ground copper, from the load back to the source. (b) At high frequency, the return current flows directly under the track (it’s drawn beside the track here, so that you can see both), and the loop between the two is as small as it can be. (c) A slot, which is a gap in the copper of the ground plane, lies across the track’s path. The track is on the layer above, so it crosses over the slot, but the return current has to flow around the end of it. The hatched area is the loop that the detour opens. Redrawn after Texas Instruments, SCAA082A, Figure 6.</p>
+<p>You can try the three cases yourself in the return-current explorer, an interactive version of Figure 5.1, at <a href="https://techexplorations.com/kicad/tools/return-current/" target="_blank" rel="noopener noreferrer">techexplorations.com/kicad/tools/return-current</a>. Raise the frequency from DC, and the return current gathers under the track. You can also cut a slot in the plane, or move the plane away from the track.</p>
+<div class="interactive">
+<style>
+.interactive-frame { width: 100%; border: 0; display: block; }
+.interactive-return-current { height: 2260px; }
+@media (max-width: 480px) { .interactive-return-current { height: 2360px; } }
+.interactive-link { font-size: .9em; text-align: right; margin-top: .25rem; }
+</style>
+<iframe class="interactive-frame interactive-return-current" src="https://techexplorations.com/kicad/tools/return-current/embed/" title="Where does the return current flow?" loading="lazy">
+</iframe>
+<p class="interactive-link">
+<a href="https://techexplorations.com/kicad/tools/return-current/" target="_blank" rel="noopener noreferrer">Open the explorer in a new tab</a>
+</p>
+</div>
 <p>On a two-layer board, that condition is hard to meet. Remember the back pour of Volume 2’s LED matrix array. Inside the display band, the routing cut it into ten fragments, and each cell’s driver sat on a different fragment from its own decoupling capacitors (Volume 2, Chapter 7, at Figure 7.65). The stitching vias you added there gave the return current a way between the fragments. However, the current still had to leave the back copper to get there.</p>
 <p>A four-layer board meets that condition with a plane. A ‘plane’ is a copper layer given over to one net, usually ground or a supply, and unbroken except where something has to pass through it. The ground plane lies under every track on the layer next to it, whatever route the track takes.</p>
 <p>A plane also lies much closer to the tracks than the far copper of a two-layer board (Figure 5.2). The table below compares the distance from a track on F.Cu to the nearest return copper below it. </p>
